@@ -272,8 +272,8 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 #side{box-shadow:0 -12px 32px -14px rgba(42,37,33,.35)}
 
 .tiles image{transition:opacity .25s}
-.t-map image{filter:sepia(.18) saturate(.9)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .t-map image{filter:brightness(1.35) contrast(1.1)}}
+.t-map image{filter:sepia(.22) saturate(.85) brightness(1.02)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .t-map image{filter:invert(1) hue-rotate(180deg) sepia(.35) saturate(.7) brightness(.85) contrast(.95)}}
 .online .credit{display:none!important}
 .attrib{display:none;position:absolute;left:.6rem;bottom:1.9rem;font-size:.6rem;color:var(--muted);background:color-mix(in srgb,var(--bg) 75%,transparent);padding:.1rem .4rem;border-radius:6px;pointer-events:none}
 .online .attrib{display:block}
@@ -290,7 +290,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 :root[data-theme="dark"]{--road:#6b5a43;--road2:#4a3f31}
 .road.major{stroke:var(--road);stroke-width:1.7}
 .road.minor{stroke:var(--road2);stroke-width:1}
-.t-map image{filter:sepia(.18) saturate(.9)}
+.t-map image{filter:sepia(.22) saturate(.85) brightness(1.02)}
 
 .leg{stroke:var(--route-c,#2a2521);stroke-width:2.6;filter:drop-shadow(0 0 1.5px var(--bg))}
 :root{--route-c:#2a2521}
@@ -1040,7 +1040,7 @@ document.getElementById("locate").onclick=locate;
 
 // ---------- online: live street + satellite tiles ----------
 let tilesOn=true,tq=0;
-const TILE={map:(z,x,y,dark)=>`https://${"abcd"[(x+y)%4]}.basemaps.cartocdn.com/${dark?"dark_all":"rastertiles/voyager"}/${z}/${x}/${y}@2x.png`,
+const TILE={map:(z,x,y,dark)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
   sat:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`};
 const isDark=()=>getComputedStyle(document.documentElement).colorScheme.includes("dark");
 function queueTiles(now){if(now){renderTiles();return}if(tq)return;tq=requestAnimationFrame(()=>{tq=0;renderTiles()})}
@@ -1049,16 +1049,16 @@ function renderTiles(){
   if(!online||T.k<2.6){gTiles.selectAll("image").remove();return}
   const sat=document.body.classList.contains("sat"),dark=isDark();
   const s=proj.scale()*T.k,ww=2*Math.PI*s,c=T.apply(proj([0,0])),left=c[0]-ww/2,top=c[1]-ww/2;
-  let z=Math.round(Math.log2(ww/256))+(sat&&devicePixelRatio>1?1:0);z=Math.max(1,Math.min(sat?19:20,z));
+  let z=Math.round(Math.log2(ww/256))+(devicePixelRatio>1?1:0);z=Math.max(1,Math.min(19,z));
   const n=2**z,ts=ww/n,list=[];
   const x0=Math.floor(-left/ts),x1=Math.floor((W-left)/ts),y0=Math.max(0,Math.floor(-top/ts)),y1=Math.min(n-1,Math.floor((H-top)/ts));
   if((x1-x0+1)*(y1-y0+1)>400)return;
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const xx=((x%n)+n)%n;list.push({k:`${sat?"s":"m"}${dark?"d":""}/${z}/${xx}/${y}`,u:sat?TILE.sat(z,xx,y):TILE.map(z,xx,y,dark),x:left+x*ts,y:top+y*ts})}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const xx=((x%n)+n)%n;list.push({k:`${sat?"s":"m"}/${z}/${xx}/${y}`,u:sat?TILE.sat(z,xx,y):TILE.map(z,xx,y,dark),x:left+x*ts,y:top+y*ts})}
   gTiles.attr("class","tiles "+(sat?"t-sat":"t-map"));
   gTiles.selectAll("image").data(list,d=>d.k).join(e=>e.append("image").attr("preserveAspectRatio","none").style("opacity",0)
       .on("load",function(){d3.select(this).style("opacity",1)}).on("error",function(){this.remove()}).attr("href",d=>d.u))
     .attr("x",d=>d.x).attr("y",d=>d.y).attr("width",ts+.6).attr("height",ts+.6);
-  document.getElementById("attrib").textContent=sat?"Imagery © Esri, Maxar, Earthstar Geographics":"© OpenStreetMap contributors © CARTO";
+  document.getElementById("attrib").textContent=sat?"Imagery © Esri, Maxar, Earthstar Geographics":"Map © Esri, HERE, Garmin, © OpenStreetMap contributors";
 }
 function setOnline(){fetchRates();document.body.classList.toggle("offline",!navigator.onLine);renderTiles();applyLOD();renderOverlay();if(selected)fetchWx(selected)}
 addEventListener("online",setOnline);addEventListener("offline",setOnline);
@@ -1095,14 +1095,14 @@ async function saveOffline(btn){
 // ---------- quietly save street maps for today and tomorrow ----------
 function autoSave(){
   if(!navigator.onLine||!("serviceWorker" in navigator))return;const td=todayStr(),t2=new Date(parseD(td).getTime()+864e5),tm=todayStrOf(t2);
-  const ids=[...new Set([cityForDate(td),cityForDate(tm)].filter(Boolean).map(c=>c.id))];let done={};try{done=JSON.parse(localStorage.getItem("autosave")||"{}")}catch(e){}
+  const ids=[...new Set([cityForDate(td),cityForDate(tm)].filter(Boolean).map(c=>c.id))];let done={};try{done=JSON.parse(localStorage.getItem("autosave2")||"{}")}catch(e){}
   const dark=isDark(),urls=[];
-  ids.forEach(id=>{const key=id+(dark?"d":"");if(done[key])return;done[key]=1;const c=byId[id],pts=[];
+  ids.forEach(id=>{const key=id;if(done[key])return;done[key]=1;const c=byId[id],pts=[];
     c.days.forEach(d=>d.s.forEach(s=>{if(s.num&&d3.geoDistance([s[2],s[3]],c.ll)*6371<15)pts.push([s[2],s[3]])}));if(!pts.length)pts.push(c.ll);
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[Math.min(...xs)-.008,Math.min(...ys)-.005,Math.max(...xs)+.008,Math.max(...ys)+.005];
     for(let z=11;z<=16;z++){const a=lon2t(b[0],z),bx=lon2t(b[2],z),ay=lat2t(b[3],z),by=lat2t(b[1],z);if((bx-a+1)*(by-ay+1)>160)continue;
       for(let x=a;x<=bx;x++)for(let y=ay;y<=by;y++)urls.push(TILE.map(z,x,y,dark))}});
-  try{localStorage.setItem("autosave",JSON.stringify(done))}catch(e){}
+  try{localStorage.setItem("autosave2",JSON.stringify(done))}catch(e){}
   let i=0;const next=()=>{if(i>=urls.length||!navigator.onLine)return;fetch(urls[i++]).catch(()=>{}).finally(()=>setTimeout(next,60))};setTimeout(next,4000);
 }
 addEventListener("load",()=>setTimeout(autoSave,3000));
