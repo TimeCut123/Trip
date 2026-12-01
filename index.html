@@ -648,7 +648,7 @@ const CITIES = [
     ["~12:30 pm","Drop-off at Santa Claus Village",25.8472,66.5435]]},
    {d:"2027-01-03",s:[
     ["10:00 am","Snowman World (incl. with Arctic SnowHotel)",25.8440,66.5420],
-    ["1:30 pm","Transfer to Arctic SnowHotel & Glass Igloos",25.3700,66.5900,"Pick-up from Santa Claus Village"]]},
+    ["1:30 pm","Transfer to Arctic SnowHotel & Glass Igloos",25.2300,66.5600,"Pick-up from Santa Claus Village"]]},
    {d:"2027-01-04",s:[
     ["","Arktikum science museum",25.7240,66.5076,"Arctic life and northern lights exhibits",1],
     ["","SantaPark (underground Christmas park)",25.8285,66.5285,"",1],
@@ -891,9 +891,10 @@ function renderOverview(){
   const now=nowCard();
   content.innerHTML=`<div class="head"><h2>The route</h2><p>16 cities, 9 countries, 47 days</p></div>${now}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
-  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
+  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Fix pin locations exactly</button><div id="snapOut"></div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb)sb.onclick=()=>saveOffline(sb);
+  const nb=document.getElementById("snapBtn");if(nb)nb.onclick=()=>snapPins(nb);
 }
 function renderCity(){
   const c=byId[selected],d=dayObj(),td=todayStr(),nx=nextLeg(c);
@@ -1106,6 +1107,41 @@ function autoSave(){
   let i=0;const next=()=>{if(i>=urls.length||!navigator.onLine)return;fetch(urls[i++]).catch(()=>{}).finally(()=>setTimeout(next,60))};setTimeout(next,4000);
 }
 addEventListener("load",()=>setTimeout(autoSave,3000));
+// ---------- move pins onto the real buildings (OpenStreetMap lookup) ----------
+const GENERIC=/^(lunch|dinner|breakfast|free time|back to hotel|check in|check-in|drop-off|arrive|depart|night|walk|loft|tram|train|hotel transfer)\b/i;
+function cleanName(n){
+  let t=n.replace(/\(.*?\)/g,"").replace(/^(Dinner|Lunch|Market|Arrive at|Arrive|Drop-off at|Transfer to|Walk up to|Walk to|Ferry to|Depart)\s*[:,]?\s*/i,"")
+    .replace(/\s*\+.*$/,"").replace(/\s*[:–-]\s*(drop bags|guided tour|At the Top).*$/i,"").trim();
+  if(t.includes(", "))t=t.split(", ").pop();
+  return t;
+}
+async function snapPins(btn){
+  if(!navigator.onLine){btn.textContent="Connect to the internet first";return}
+  const out=document.getElementById("snapOut");btn.disabled=true;
+  const jobs=[];CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach((st,i)=>{if(st[2]==null)return;const q=cleanName(st[1]);if(q.length<4||GENERIC.test(st[1])&&!/Fignette|Pod Anio|Maritim|Hbf|station|Santa|SnowHotel|Hostel/i.test(st[1]))return;jobs.push({c,d,i,q})})));
+  const cache={},moves=[];let done=0,miss=[];
+  for(const j of jobs){
+    const st=j.d.s[j.i],key=j.q+"|"+j.c.id;let hit=cache[key];
+    if(hit===undefined){
+      const v=[st[2]-.03,st[3]+.02,st[2]+.03,st[3]-.02].map(x=>x.toFixed(4)).join(",");
+      try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&bounded=1&viewbox=${v}&q=${encodeURIComponent(j.q)}`,{headers:{"Accept-Language":"en"}});const a=await r.json();hit=a[0]?[+a[0].lon,+a[0].lat]:null}catch(e){hit=null}
+      cache[key]=hit;await new Promise(r=>setTimeout(r,1100));
+    }
+    done++;btn.textContent=`Checking pins… ${done} of ${jobs.length}`;
+    if(!hit){miss.push(st[1]);continue}
+    const m=d3.geoDistance([st[2],st[3]],hit)*6371000;
+    if(m>5&&m<2500){moves.push({j,from:[st[2],st[3]],to:hit,m})}
+  }
+  moves.forEach(mv=>{const st=mv.j.d.s[mv.j.i];st[2]=+mv.to[0].toFixed(6);st[3]=+mv.to[1].toFixed(6)});
+  const days=new Set(moves.map(mv=>mv.j.d));days.forEach(d=>{const c=moves.find(mv=>mv.j.d===d).j.c;saveDay(c,d)});
+  renumber();draw();
+  const avg=moves.length?Math.round(moves.reduce((a,b)=>a+b.m,0)/moves.length):0;
+  btn.disabled=false;btn.textContent="Pins checked ✓";
+  out.innerHTML=`<p class="edhint">Moved ${moves.length} pins onto their real buildings (on average ${avg} m). ${jobs.length-moves.length-miss.length} were already in the right place. ${miss.length?`${miss.length} couldn’t be found automatically, so they stay where they were.`:""}</p>`+
+    (moves.length?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:"");
+  const cf=document.getElementById("copyFix");if(cf)cf.onclick=()=>{const t=JSON.stringify(moves.map(mv=>[mv.j.c.id,mv.j.d.d,mv.j.d.s[mv.j.i][1],mv.to.map(x=>+x.toFixed(6))]));navigator.clipboard?.writeText(t).then(()=>cf.textContent="Copied ✓ Paste it into your chat with Claude").catch(()=>prompt("Copy this:",t))};
+}
+
 // ---------- load the detailed map data after first paint ----------
 function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.detail;PLACES=j.places;WORLD=j.world;initGeo();draw()}).catch(()=>{})}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
