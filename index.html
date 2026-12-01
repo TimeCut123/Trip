@@ -355,6 +355,8 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .formbtns{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.3rem}
 .formbtns button{padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--border);font-weight:500}
 .formbtns .primary{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+
+.tilesup .l-urban,.tilesup .l-roadsMinor,.tilesup .l-roadsMajor,.tilesup .l-rivers,.tilesup .l-lakes{display:none}
 </style>
 </head>
 <body>
@@ -748,21 +750,30 @@ function initGeo(){
 }
 initGeo();
 let W=0,H=0,proj,path,T=d3.zoomIdentity,selected=null,selDay=null,hlStop=null;
-const zoom=d3.zoom().scaleExtent([.03,8000]).on("zoom",e=>{T=e.transform;gRoot.attr("transform",T);gTop.attr("transform",T);applyLOD();renderOverlay();queueTiles();if(typeof drawMe==="function")drawMe()});
+let baseT=d3.zoomIdentity,vpath=null,rbT=0;
+function relT(){const r=T.k/baseT.k;return `translate(${T.x-baseT.x*r},${T.y-baseT.y*r}) scale(${r})`}
+// redraw map shapes at the current zoom, clipped to the screen, so the phone never has to scale huge shapes
+function renderBase(){
+  if(!proj)return;baseT=T;const t=proj.translate();
+  const p2=d3.geoMercator().scale(proj.scale()*T.k).translate([t[0]*T.k+T.x,t[1]*T.k+T.y]).clipExtent([[-60,-60],[W+60,H+60]]);
+  vpath=d3.geoPath(p2);drawShapes();gRoot.attr("transform",null);gTop.attr("transform",null);
+}
+const zoom=d3.zoom().scaleExtent([.03,8000]).on("zoom",e=>{T=e.transform;const rt=relT();gRoot.attr("transform",rt);gTop.attr("transform",rt);clearTimeout(rbT);rbT=setTimeout(renderBase,140);applyLOD();renderOverlay();queueTiles();if(typeof drawMe==="function")drawMe()});
 svg.call(zoom).on("dblclick.zoom",null);
 const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function layout(){
   W=wrap.clientWidth;H=wrap.clientHeight;svg.attr("viewBox",`0 0 ${W} ${H}`);
   proj=d3.geoMercator().fitExtent([[30,30],[W-30,H-30]],{type:"MultiPoint",coordinates:CITIES.filter(c=>c.id!=="dubai").map(c=>c.ll)});
-  path=d3.geoPath(proj);zoom.scaleExtent([W/(proj.scale()*2*Math.PI),8000]);draw();
+  path=d3.geoPath(proj);zoom.scaleExtent([W/(proj.scale()*2*Math.PI),8000]);baseT=T;draw();
 }
 function drawSat(){
   const d=Object.values(SAT);L.sat.selectAll("image").data(document.body.classList.contains("sat")?d:[]).join("image").attr("preserveAspectRatio","none").attr("href",v=>v[0])
    .each(function(v){const [a,b,c,e]=v[1],p0=proj([a,e]),p1=proj([c,b]);d3.select(this).attr("x",p0[0]).attr("y",p0[1]).attr("width",p1[0]-p0[0]).attr("height",p1[1]-p0[1])});
 }
-function one(g,cls,geo){g.selectAll("path").data([geo]).join("path").attr("class",cls).attr("d",path)}
-function draw(){
+function one(g,cls,geo){g.selectAll("path").data([geo]).join("path").attr("class",cls).attr("d",vpath||path)}
+function draw(){renderBase();drawDay();applyLOD();renderOverlay()}
+function drawShapes(){
   one(L.land,"land",world);drawSat();
   if(D){one(L.land2,"land",D.land);one(L.urban,"urban",D.urban);one(L.lakes,"water",D.lakes);
   one(L.rivers,"river",D.rivers);one(L.roadsMinor,"road minor",D.roadsMinor);one(L.roadsMajor,"road major",D.roadsMajor)}
@@ -770,8 +781,7 @@ function draw(){
   const legs=LEGS.map(l=>({m:l[2],geo:{type:"LineString",coordinates:[byId[l[0]].ll,byId[l[1]].ll]}}));
   legs.push({m:"train",geo:{type:"LineString",coordinates:[byId.strasbourg.ll,COLMAR.ll]}});
   legs.forEach((f,i)=>{const l=LEGS[i];f.done=l?byId[l[1]].days[0].d<=todayStr():byId.strasbourg.days[2].d<todayStr()});
-  L.legs.selectAll("path").data(legs).join("path").attr("class",f=>"leg "+f.m+(f.done?" done":"")).attr("d",f=>path(f.geo));
-  drawDay();applyLOD();renderOverlay();
+  L.legs.selectAll("path").data(legs).join("path").attr("class",f=>"leg "+f.m+(f.done?" done":"")).attr("d",f=>(vpath||path)(f.geo));
 }
 function dayObj(){return selected&&selDay?byId[selected].days.find(d=>d.d===selDay):null}
 function dayPts(){const d=dayObj();return d?d.s.filter(s=>s.num):[]}
@@ -1047,7 +1057,7 @@ const isDark=()=>getComputedStyle(document.documentElement).colorScheme.includes
 function queueTiles(now){if(now){renderTiles();return}if(tq)return;tq=requestAnimationFrame(()=>{tq=0;renderTiles()})}
 function renderTiles(){
   if(!proj)return;const online=navigator.onLine&&tilesOn;document.body.classList.toggle("online",online);
-  if(!online||T.k<2.6){gTiles.selectAll("image").remove();return}
+  if(!online||T.k<2.6){gTiles.selectAll("image").remove();document.body.classList.remove("tilesup");return}
   const sat=document.body.classList.contains("sat"),dark=isDark();
   const s=proj.scale()*T.k,ww=2*Math.PI*s,c=T.apply(proj([0,0])),left=c[0]-ww/2,top=c[1]-ww/2;
   let z=Math.round(Math.log2(ww/256))+(devicePixelRatio>1?1:0);z=Math.max(1,Math.min(19,z));
@@ -1057,7 +1067,7 @@ function renderTiles(){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const xx=((x%n)+n)%n;list.push({k:`${sat?"s":"m"}/${z}/${xx}/${y}`,u:sat?TILE.sat(z,xx,y):TILE.map(z,xx,y,dark),x:left+x*ts,y:top+y*ts})}
   gTiles.attr("class","tiles "+(sat?"t-sat":"t-map"));
   gTiles.selectAll("image").data(list,d=>d.k).join(e=>e.append("image").attr("preserveAspectRatio","none").style("opacity",0)
-      .on("load",function(){d3.select(this).style("opacity",1)}).on("error",function(){this.remove()}).attr("href",d=>d.u))
+      .on("load",function(){d3.select(this).style("opacity",1);document.body.classList.add("tilesup")}).on("error",function(){this.remove()}).attr("href",d=>d.u))
     .attr("x",d=>d.x).attr("y",d=>d.y).attr("width",ts+.6).attr("height",ts+.6);
   document.getElementById("attrib").textContent=sat?"Imagery © Esri, Maxar, Earthstar Geographics":"Map © Esri, HERE, Garmin, © OpenStreetMap contributors";
 }
