@@ -441,6 +441,17 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .phr small{display:block;font-size:.78rem;color:var(--gold);letter-spacing:.02em}
 .phr .ar{font-family:system-ui,sans-serif}
 .spk{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-2);font-size:1rem}
+
+/* pull-up panel */
+.grabzone{padding:.55rem 0 .35rem;margin-bottom:-.2rem;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.grabzone .grab{margin:0 auto;width:44px;height:5px;transition:width .2s,background .2s}
+.grabzone:active .grab{width:56px}
+@media (max-width:899px){
+  body.expanded #side{position:fixed;left:0;right:0;bottom:0;top:0;margin:0;z-index:30;padding-top:env(safe-area-inset-top,0px);border-radius:0}
+  body.expanded.dragging #side,body.dragging #side{transition:none;border-radius:22px 22px 0 0;left:0;right:0;bottom:0;margin:0;z-index:30}
+  body.expanded header{visibility:hidden}
+}
+.editbtn.bottom{display:block;width:100%;margin:1.6rem 0 .4rem;padding:.7rem 1rem;border-radius:14px;text-align:center;font-size:.86rem}
 </style>
 </head>
 <body>
@@ -452,7 +463,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 </header>
 <main>
   <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
-  <div id="side"><div class="grab" aria-hidden="true"></div>
+  <div id="side"><div class="grabzone" id="grab" role="button" tabindex="0" aria-label="Expand or collapse the details"><div class="grab"></div></div>
     <nav class="scroller" id="strip" aria-label="Cities"></nav>
     <section id="panel" aria-live="polite"><div class="inner" id="content"></div></section>
   </div>
@@ -697,10 +708,11 @@ function renderCity(){
   fetchWx(c.id);const fc=forecast(c.id,selDay);
   html+=`<div class="facts">${wxCard(c,selDay)}${co?`<div class="fact" data-sheet="money" role="button" tabindex="0"><span class="lab">Money<i class="chev">›</i></span><b>${esc(co[0])}</b><span>Converter, tips and plugs</span></div><div class="fact" data-sheet="say" role="button" tabindex="0"><span class="lab">Say<i class="chev">›</i></span><b>${esc(co[1])}</b><span>Hello / Thank you, and more</span></div>`:""}</div>`;
   html+=`<div class="scroller" id="days" role="tablist">${pills}</div>`;
-  html+=`<div class="daytitle">${fmtD(d.d)}${d.title?`, ${esc(d.title)}`:""}${d.d===td?`<span class="badge">Today</span>`:d.d<td?`<span class="badge done">Done</span>`:""}<button type="button" class="editbtn" id="editBtn">${editing?"Finish":"Edit"}</button></div>`;
+  html+=`<div class="daytitle">${fmtD(d.d)}${d.title?`, ${esc(d.title)}`:""}${d.d===td?`<span class="badge">Today</span>`:d.d<td?`<span class="badge done">Done</span>`:""}</div>`;
   html+=renderStops(c,d);
   if(d.s.length&&d.s.every(s=>s[5]))html=html.replace('<ol class="stops">','<p class="empty">Nothing booked yet. Some ideas:</p><ol class="stops">');
   if(nx)html+=`<div class="next"><b>Next: ${esc(byId[nx[1]].name)}</b><br>${MODE[nx[2]]}, ${esc(nx[3])}. ${esc(nx[4])}.</div>`;
+  html+=`<button type="button" class="editbtn bottom" id="editBtn">${editing?"Finish editing":"Edit this day"}</button>`;
   content.innerHTML=html;
   content.querySelectorAll("#days .pill").forEach(b=>b.onclick=()=>selectDay(b.dataset.d));
   content.querySelectorAll("button.nm").forEach(b=>b.onclick=()=>focusStop(+b.dataset.n,true));
@@ -761,7 +773,7 @@ function renderStops(c,d){
   return h;
 }
 function wireEdit(c,d){
-  const eb=document.getElementById("editBtn");if(eb)eb.onclick=()=>{editing=!editing;renderCity()};
+  const eb=document.getElementById("editBtn");if(eb)eb.onclick=()=>{editing=!editing;renderCity();if(editing){const t=document.querySelector("#content .daytitle");t&&t.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"})}};
   if(!editing)return;
   content.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm(`Delete “${d.s[i][1]}”?`))return;d.s.splice(i,1);changed(c,d)});
   content.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i<1)return;[d.s[i-1],d.s[i]]=[d.s[i],d.s[i-1]];changed(c,d)});
@@ -799,7 +811,7 @@ function openEditor(c,d,i){
     dlg.close();changed(c,d)};
   dlg.showModal();setTimeout(()=>f.n.focus(),50);
 }
-function focusStop(n,zoomIn){
+function focusStop(n,zoomIn){if(zoomIn&&document.body.classList.contains("expanded"))setExpanded(false);
   hlStop=hlStop===n&&!zoomIn?null:n;drawStops();sizePins();
   content.querySelectorAll(".stop").forEach(li=>li.classList.toggle("hl",li.id==="stop-"+hlStop));
   const s=dayObj().s.find(x=>x.num===n);
@@ -1091,6 +1103,50 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
 document.getElementById("sheetClose").onclick=closeSheet;
 document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 document.getElementById("sheet").addEventListener("close",()=>{if(window.speechSynthesis)speechSynthesis.cancel()});
+
+
+// ---------- pull the details panel up to full screen ----------
+(function(){
+  const side=document.getElementById("side"),grab=document.getElementById("grab");
+  const mobile=()=>window.innerWidth<900;
+  let drag=null;
+  window.setExpanded=function(on){
+    const before=side.getBoundingClientRect().top;
+    side.style.top="";side.style.position="";
+    document.body.classList.toggle("expanded",!!on);grab.setAttribute("aria-expanded",on?"true":"false");
+    if(!mobile()||reduce())return;
+    // slide smoothly from where it was to where it ends up
+    const after=side.getBoundingClientRect().top;side.style.transition="none";side.style.transform=`translateY(${before-after}px)`;
+    requestAnimationFrame(()=>{side.style.transition="transform .32s cubic-bezier(.2,.8,.2,1)";side.style.transform="";setTimeout(()=>{side.style.transition=""},350)});
+  };
+  const topMin=()=>0;
+  grab.addEventListener("pointerdown",e=>{
+    if(!mobile())return;const r=side.getBoundingClientRect();
+    drag={y0:e.clientY,top0:document.body.classList.contains("expanded")?topMin():r.top,restTop:document.body.classList.contains("expanded")?null:r.top,moved:false};
+    if(drag.restTop==null){document.body.classList.remove("expanded");drag.restTop=side.getBoundingClientRect().top;document.body.classList.add("expanded")}
+    grab.setPointerCapture(e.pointerId);
+  });
+  grab.addEventListener("pointermove",e=>{
+    if(!drag)return;const dy=e.clientY-drag.y0;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
+    const t=Math.max(topMin(),Math.min(window.innerHeight-90,drag.top0+dy));
+    document.body.classList.add("dragging");side.style.position="fixed";side.style.top=t+"px";
+  });
+  const end=e=>{
+    if(!drag)return;const d=drag;drag=null;document.body.classList.remove("dragging");
+    if(!d.moved){setExpanded(!document.body.classList.contains("expanded"));return}
+    const t=parseFloat(side.style.top)||d.top0,dy=e.clientY-d.y0;
+    // flick or past the halfway point decides
+    const goUp=dy<-60||(dy<=60&&t<d.restTop*0.6);
+    setExpanded(goUp);
+  };
+  grab.addEventListener("pointerup",end);grab.addEventListener("pointercancel",end);
+  grab.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setExpanded(!document.body.classList.contains("expanded"))}});
+  // drag down from the top of the list (when already scrolled to the top) also closes it
+  const panel=document.getElementById("panel");let py=null;
+  panel.addEventListener("touchstart",e=>{py=document.body.classList.contains("expanded")&&panel.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  panel.addEventListener("touchmove",e=>{if(py!=null&&e.touches[0].clientY-py>90){py=null;setExpanded(false)}},{passive:true});
+  window.addEventListener("resize",()=>{if(!mobile())setExpanded(false)});
+})();
 
 // ---------- save street maps for offline ----------
 function lon2t(l,z){return Math.floor((l+180)/360*2**z)}
