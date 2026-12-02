@@ -488,6 +488,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .aboutlink{display:inline-block;margin-top:.3rem;padding:.15rem 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.82rem;letter-spacing:.02em;cursor:pointer}.about{font-size:1.02rem;line-height:1.6;margin:.2rem 0 .8rem}.aboutwhen{font-size:.85rem;color:var(--muted);margin:0 0 1rem}.aboutbtns{display:flex;gap:.6rem}.aboutbtns .savebtn{flex:1;text-align:center;text-decoration:none;margin:0}
 .me .beam{fill:url(#beamGrad);pointer-events:none}
 #compassmsg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:2px;border-radius:20px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#compassmsg[hidden]{display:none}#compassmsg button{border:0;padding:8px 13px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;background:rgba(24,21,18,.88);color:#f6f1e9}#compassmsg .go{background:#2f7bd8;color:#fff}
+.locate.compassbtn{transform:translateY(-48px)}.compassbtn.on{color:#fff;background:#2f7bd8;border-color:#2f7bd8}
 </style>
 </head>
 <body>
@@ -498,7 +499,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
   <button class="pill" id="allBtn" type="button">Route</button>
 </header>
 <main>
-  <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden></button><div id="compassmsg" hidden><button type="button" class="go">Show which way I’m facing</button><button type="button" class="no">Not now</button></div><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
+  <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden></button><button type="button" class="locate compassbtn" id="compassBtn" aria-label="Show which way I’m facing" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 5.5l2.6 6.5H9.4z" fill="currentColor" stroke="none"/><path d="M12 18.5l-2.6-6.5h5.2z" stroke-linejoin="round"/></svg></button><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
   <div id="side"><div class="grabzone" id="grab" role="button" tabindex="0" aria-label="Expand or collapse the details"><div class="grab"></div></div>
     <nav class="scroller" id="strip" aria-label="Cities"></nav>
     <section id="panel" aria-live="polite"><div class="inner" id="content"></div></section>
@@ -510,7 +511,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 <script src="libs.js"></script>
 <script>
 document.getElementById("nojs").remove();
-const APPV=26;
+const APPV=27;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -735,11 +736,10 @@ function renderOverview(){
   const now=nowCard();
   content.innerHTML=`<div class="head"><h2>The route</h2><p>16 cities, 9 countries, 47 days</p></div>${now}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
-  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div>${IOSPERM&&noCompass()?`<button type="button" class="savebtn" id="cmpBtn">Turn on the direction compass</button>`:""}<div class="next">App version ${APPV}</div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
+  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div class="next">App version ${APPV}</div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb){sb.onclick=()=>saveOffline();paintSave()}
   const nb=document.getElementById("snapBtn");if(nb)nb.onclick=()=>geoCheck(true);
-  const cb=document.getElementById("cmpBtn");if(cb)cb.onclick=()=>{try{localStorage.removeItem("noCompass")}catch(e){}cb.remove();startCompass()};
 }
 function renderCity(){
   const c=byId[selected],d=dayObj(),td=todayStr(),nx=nextLeg(c);
@@ -906,24 +906,23 @@ function setHeading(h){if(h==null||isNaN(h))return;const ang=(screen.orientation
   if(smooth==null)smooth=h;else{let d=((h-smooth+540)%360)-180;smooth=(smooth+d*.25+360)%360}heading=smooth;
   if(!hq)hq=requestAnimationFrame(()=>{hq=0;const b=gMe.select("path.beam");if(!b.empty())b.attr("transform",`rotate(${heading})`).style("display",null)})}
 function onOrient(e){if(e.webkitCompassHeading!=null)setHeading(e.webkitCompassHeading);else if(e.absolute&&e.alpha!=null)setHeading(360-e.alpha)}
-function startCompass(){if(compassOn)return;compassOn=true;
+function startCompass(){if(compassOn)return;compassOn=true;setCompassBtn();
   const go=()=>{addEventListener("deviceorientationabsolute",onOrient);addEventListener("deviceorientation",onOrient)};
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
-    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{compassOn=false;toast("To show which way you're facing, allow Motion & Orientation access")}}).catch(()=>{compassOn=false})}
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{compassOn=false;setCompassBtn();toast("To show which way you're facing, tap Allow when your phone asks")}}).catch(()=>{compassOn=false;setCompassBtn()})}
   else go()}
-// iPhones ask for Motion permission every time the app opens, so only ask when you tap the button.
-// "Not now" hides it for good; the beam then follows your walking direction from GPS instead.
-function noCompass(){try{return localStorage.getItem("noCompass")==="1"}catch(e){return false}}
-function compassNudge(){if(!IOSPERM||compassOn||noCompass())return;
-  const m=document.getElementById("compassmsg");if(!m)return;m.hidden=false;
-  m.querySelector(".go").onclick=()=>{m.hidden=true;startCompass()};
-  m.querySelector(".no").onclick=()=>{m.hidden=true;try{localStorage.setItem("noCompass","1")}catch(e){}toast("OK. The beam will follow your walking direction instead. Turn the compass back on from the Route page.")}}
-function locate(){if(!IOSPERM)startCompass();compassNudge();
+// compass button: tap to show which way you're facing, tap again to turn it off
+function setCompassBtn(){const b=document.getElementById("compassBtn");if(b){b.classList.toggle("on",compassOn);b.setAttribute("aria-pressed",compassOn)}}
+function stopCompass(){compassOn=false;removeEventListener("deviceorientationabsolute",onOrient);removeEventListener("deviceorientation",onOrient);heading=null;smooth=null;gMe.select("path.beam").style("display","none");setCompassBtn();try{localStorage.setItem("compassPref","0")}catch(e){}}
+document.getElementById("compassBtn").onclick=()=>{if(compassOn){stopCompass();return}
+  startCompass();setTimeout(setCompassBtn,600);try{localStorage.setItem("compassPref","1")}catch(e){}
+  if(watchId===null)locate();else if(myPos)fitPoints(box(myPos,.012,.007),6000,44)};
+function locate(){
   const btn=document.getElementById("locate");
   if(!navigator.geolocation){toast("Location isn’t available on this device");return}
   if(watchId!==null&&myPos){fitPoints(box(myPos,.012,.007),6000,44);return}
   btn.classList.add("busy");firstFix=true;
-  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];if(!compassOn&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;btn.classList.remove("busy");btn.classList.add("on");drawMe();
+  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];if(compassOn&&smooth==null&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;btn.classList.remove("busy");btn.classList.add("on");drawMe();
       if(firstFix){firstFix=false;fitPoints(box(myPos,.012,.007),6000,44)}
       if(selected&&!editing&&!document.querySelector(".stops input"))renderCityKeepScroll()},
     e=>{btn.classList.remove("busy");watchId=null;toast(e.code===1?"Location is turned off for this site. Allow it in Settings → Safari → Location.":"Couldn’t find your location. Try again outside.")},
@@ -932,6 +931,7 @@ function locate(){if(!IOSPERM)startCompass();compassNudge();
 let lastRC=0;function renderCityKeepScroll(){if(Date.now()-lastRC<20000)return;lastRC=Date.now();const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st}
 function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el)}el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),4000)}
 document.getElementById("locate").onclick=locate;
+try{if(!IOSPERM&&localStorage.getItem("compassPref")==="1")startCompass()}catch(e){}
 
 // ---------- online: live street + satellite tiles ----------
 let tilesOn=true,tq=0;
