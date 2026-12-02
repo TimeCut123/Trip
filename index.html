@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://services.arcgisonline.com" crossorigin><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -483,6 +483,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .wxchart .sl{stroke:var(--ink);stroke-width:1.2}
 .wxchart .sd{fill:var(--gold);stroke:var(--bg);stroke-width:2}
 .geostat{display:inline-block!important}.geostat[hidden]{display:none!important}
+#mapmsg{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(24,21,18,.86);color:#f6f1e9;border:0;border-radius:20px;padding:8px 14px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#mapmsg[hidden]{display:none}#mapmsg.tap{background:#9b7a3e}
 </style>
 </head>
 <body>
@@ -493,7 +494,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
   <button class="pill" id="allBtn" type="button">Route</button>
 </header>
 <main>
-  <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
+  <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden onclick="retryTiles()"></button><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
   <div id="side"><div class="grabzone" id="grab" role="button" tabindex="0" aria-label="Expand or collapse the details"><div class="grab"></div></div>
     <nav class="scroller" id="strip" aria-label="Cities"></nav>
     <section id="panel" aria-live="polite"><div class="inner" id="content"></div></section>
@@ -901,8 +902,13 @@ document.getElementById("locate").onclick=locate;
 
 // ---------- online: live street + satellite tiles ----------
 let tilesOn=true,tq=0;
-const TILE={map:(z,x,y,dark)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
-  sat:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`};
+// three street-map sources: if one is slow or blocked, the map switches to the next by itself
+const HOSTS=["https://server.arcgisonline.com","https://services.arcgisonline.com"];
+let prov=0;try{prov=+sessionStorage.getItem("prov")||0}catch(e){}
+const TILE={map:(z,x,y,p=prov)=>p>=2?`https://tile.openstreetmap.org/${z}/${x}/${y}.png`:`${HOSTS[p]}/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
+  sat:(z,x,y,p=prov)=>`${HOSTS[Math.min(p,1)]}/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`};
+let provFails=0;
+function nextProv(){if(prov>=2)return false;prov++;provFails=0;try{sessionStorage.setItem("prov",prov)}catch(e){}failed.clear();retries.clear();return true}
 const isDark=()=>getComputedStyle(document.documentElement).colorScheme.includes("dark");
 // while a finger is moving the map, just slide the tiles already on screen; only download new ones once it pauses
 let tileTimer=0;
@@ -910,7 +916,7 @@ function queueTiles(now){if(now){clearTimeout(tileTimer);renderTiles();return}if
 function tileFrame(){const s=proj.scale()*T.k,ww=2*Math.PI*s,c=T.apply(proj([0,0]));return {ww,left:c[0]-ww/2,top:c[1]-ww/2}}
 function repositionTiles(){if(!proj)return;const f=tileFrame();gTiles.selectAll("image").each(function(d){if(!d)return;const tsz=f.ww/2**d.z;this.setAttribute("x",f.left+d.x*tsz);this.setAttribute("y",f.top+d.y*tsz);this.setAttribute("width",tsz+.6);this.setAttribute("height",tsz+.6)})}
 function renderTiles(){
-  if(!proj)return;const online=navigator.onLine&&tilesOn;document.body.classList.toggle("online",online);
+  if(!proj)return;if(failed.size&&Date.now()-(renderTiles.last||0)>20000){failed.clear();retries.clear()}renderTiles.last=Date.now();const online=navigator.onLine&&tilesOn;document.body.classList.toggle("online",online);
   if(!online||T.k<2.6){gTiles.selectAll("image").remove();curTiles=[];prevTiles=[];curZ=null;document.body.classList.remove("tilesup");return}
   const sat=document.body.classList.contains("sat"),pre=sat?"s":"m",url=(z,x,y)=>sat?TILE.sat(z,x,y):TILE.map(z,x,y);
   const {ww,left,top}=tileFrame();
@@ -933,13 +939,23 @@ function renderTiles(){
   gTiles.selectAll("image").data(all,d=>d.k+"@"+d.x).join(e=>e.append("image").attr("preserveAspectRatio","none").style("opacity",d=>loaded.has(d.k)?1:0)
       .on("load",function(e,d){loaded.add(d.k);failed.delete(d.k);d3.select(this).style("opacity",1);checkTiles()})
       .on("error",function(e,d){const el=this,tries=(retries.get(d.k)||0)+1;retries.set(d.k,tries);
-        if(tries<=2&&navigator.onLine)setTimeout(()=>{if(el.isConnected)el.setAttribute("href",d.u+(d.u.includes("?")?"&":"?")+"r="+tries)},800*tries);
-        else{failed.add(d.k);checkTiles()}})
-      .attr("href",d=>d.u))
+        if(!navigator.onLine){failed.add(d.k);checkTiles();return}
+        if(tries===1){setTimeout(()=>{if(el.isConnected)el.setAttribute("href",d.u+(d.u.includes("?")?"&":"?")+"r=1")},700);return}
+        // this source keeps failing: after a few tiles, switch every tile to the next source
+        if(++provFails>=3&&nextProv()){showMapMsg();queueTiles(true);return}
+        if(tries<=3){const u=TILE[d.k[0]==="s"?"sat":"map"](d.z,((d.x%2**d.z)+2**d.z)%2**d.z,d.y,Math.min(2,prov+1));setTimeout(()=>{if(el.isConnected)el.setAttribute("href",u)},600);return}
+        failed.add(d.k);checkTiles()})
+      .attr("href",d=>d.u).attr("data-p",prov))
     .order();
+  // tiles still waiting from an old source: point them at the current one
+  gTiles.selectAll("image").filter(function(d){return d&&!loaded.has(d.k)&&+this.getAttribute("data-p")!==prov}).attr("data-p",prov).attr("href",d=>d.u);
   repositionTiles();checkTiles();
-  document.getElementById("attrib").textContent=sat?"Imagery © Esri, Maxar, Earthstar Geographics":"Map © Esri, HERE, Garmin, © OpenStreetMap contributors";
+  document.getElementById("attrib").textContent=sat?"Imagery © Esri, Maxar, Earthstar Geographics":prov>=2?"Map © OpenStreetMap contributors":"Map © Esri, HERE, Garmin, © OpenStreetMap contributors";
 }
+// if the street map still won't come, say so and offer a retry (built-in roads and towns stay visible meanwhile)
+let msgT=0;
+function showMapMsg(fail){const m=document.getElementById("mapmsg");if(!m)return;m.textContent=fail?"Street map can't load right now · Tap to retry":"Street map slow · trying another source…";m.hidden=false;m.classList.toggle("tap",!!fail);clearTimeout(msgT);if(!fail)msgT=setTimeout(()=>m.hidden=true,3500)}
+function retryTiles(){prov=0;provFails=0;try{sessionStorage.removeItem("prov")}catch(e){}failed.clear();retries.clear();gTiles.selectAll("image").filter(d=>d&&!loaded.has(d.k)).remove();document.getElementById("mapmsg").hidden=true;queueTiles(true)}
 let curTiles=[],prevTiles=[],curZ=null;const loaded=new Set(),failed=new Set(),retries=new Map();
 function checkTiles(){
   const ok=curTiles.filter(t=>loaded.has(t.k)).length,bad=curTiles.filter(t=>failed.has(t.k)).length;
@@ -947,6 +963,7 @@ function checkTiles(){
   if(done&&prevTiles.length&&bad===0){prevTiles=[];gTiles.selectAll("image").filter(d=>d&&d.back).remove()}
   // only hide the built-in roads once the street map has fully loaded; if any tile fails they stay as a backup
   document.body.classList.toggle("tilesup",!!done&&bad===0);
+  if(done&&bad>curTiles.length/2&&prov>=2&&navigator.onLine)showMapMsg(true);
 }
 function setOnline(){fetchRates();document.body.classList.toggle("offline",!navigator.onLine);renderTiles();applyLOD();renderOverlay();if(selected)fetchWx(selected)}
 addEventListener("online",setOnline);setInterval(()=>{if(document.visibilityState==="visible")fetchRates()},10*60e3);addEventListener("offline",setOnline);

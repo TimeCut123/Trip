@@ -1,5 +1,5 @@
 // Trip Map offline support
-const V="trip-v17", CORE=["./","index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v18", CORE=["./","index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=3000;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -10,7 +10,7 @@ self.addEventListener("fetch",e=>{
     // app files: show saved copy instantly, refresh it in the background
     e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r,{ignoreSearch:true})||(r.mode==="navigate"?await c.match("index.html"):null);
       const net=fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>hit);return hit||net}));return}
-  if(/arcgisonline\.com/.test(u.host)){
+  if(/arcgisonline\.com|tile\.openstreetmap\.org/.test(u.host)){
     // map tiles: saved copy first, otherwise download and keep
     e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(r.url);if(hit)return hit;
       try{let res;try{res=await fetch(r.url,{mode:"cors"})}catch(x){res=await fetch(r)}
