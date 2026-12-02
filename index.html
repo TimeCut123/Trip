@@ -486,6 +486,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 #mapmsg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(24,21,18,.86);color:#f6f1e9;border:0;border-radius:20px;padding:8px 14px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#mapmsg[hidden]{display:none}#mapmsg.tap{background:#9b7a3e}
 .savebtn.saved{border-color:transparent;background:color-mix(in srgb,var(--accent) 12%,transparent)}.savebtn small{font-size:.75em;opacity:.7;margin-left:.3em}
 .aboutlink{display:inline-block;margin-top:.3rem;padding:.15rem 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.82rem;letter-spacing:.02em;cursor:pointer}.about{font-size:1.02rem;line-height:1.6;margin:.2rem 0 .8rem}.aboutwhen{font-size:.85rem;color:var(--muted);margin:0 0 1rem}.aboutbtns{display:flex;gap:.6rem}.aboutbtns .savebtn{flex:1;text-align:center;text-decoration:none;margin:0}
+.me .beam{fill:url(#beamGrad);pointer-events:none}
 </style>
 </head>
 <body>
@@ -886,15 +887,32 @@ function drawMe(){
   const p=T.apply(proj(myPos)),s=proj.scale()*T.k,mpp=6371000*Math.cos(myPos[1]*Math.PI/180)/s,ar=Math.min(300,myAcc/mpp);
   gMe.attr("transform",`translate(${p})`);
   gMe.selectAll("circle.acc").data([0]).join("circle").attr("class","acc").attr("r",ar>12?ar:0);
+  // the blue beam showing which way you're facing (like Google Maps)
+  gMe.selectAll("path.beam").data([0]).join("path").attr("class","beam").attr("d",BEAM).attr("transform",`rotate(${heading==null?0:heading})`).style("display",heading==null?"none":null);
   gMe.selectAll("circle.pulse").data([0]).join("circle").attr("class","pulse").attr("r",9);
   gMe.selectAll("circle.dot").data([0]).join("circle").attr("class","dot").attr("r",7);
 }
-function locate(){
+// ---------- compass: which way the phone is pointing ----------
+let heading=null,smooth=null,compassOn=false,hq=0;
+const BEAM=(()=>{const r=60,a=32*Math.PI/180;return `M0,0 L${(-r*Math.sin(a)).toFixed(1)},${(-r*Math.cos(a)).toFixed(1)} A${r},${r} 0 0 1 ${(r*Math.sin(a)).toFixed(1)},${(-r*Math.cos(a)).toFixed(1)} Z`})();
+(function(){const svg=d3.select("#map"),defs=svg.select("defs").empty()?svg.insert("defs",":first-child"):svg.select("defs");
+  const g=defs.append("radialGradient").attr("id","beamGrad").attr("cx",0).attr("cy",0).attr("r",60).attr("gradientUnits","userSpaceOnUse");
+  g.append("stop").attr("offset","0%").attr("stop-color","#2f7bd8").attr("stop-opacity",.6);g.append("stop").attr("offset","100%").attr("stop-color","#2f7bd8").attr("stop-opacity",0)})();
+function setHeading(h){if(h==null||isNaN(h))return;const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+ang+360)%360;
+  if(smooth==null)smooth=h;else{let d=((h-smooth+540)%360)-180;smooth=(smooth+d*.25+360)%360}heading=smooth;
+  if(!hq)hq=requestAnimationFrame(()=>{hq=0;const b=gMe.select("path.beam");if(!b.empty())b.attr("transform",`rotate(${heading})`).style("display",null)})}
+function onOrient(e){if(e.webkitCompassHeading!=null)setHeading(e.webkitCompassHeading);else if(e.absolute&&e.alpha!=null)setHeading(360-e.alpha)}
+function startCompass(){if(compassOn)return;compassOn=true;
+  const go=()=>{addEventListener("deviceorientationabsolute",onOrient);addEventListener("deviceorientation",onOrient)};
+  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{compassOn=false;toast("To show which way you're facing, allow Motion & Orientation access")}}).catch(()=>{compassOn=false})}
+  else go()}
+function locate(){startCompass();
   const btn=document.getElementById("locate");
   if(!navigator.geolocation){toast("Location isn’t available on this device");return}
   if(watchId!==null&&myPos){fitPoints(box(myPos,.012,.007),6000,44);return}
   btn.classList.add("busy");firstFix=true;
-  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];myAcc=p.coords.accuracy;btn.classList.remove("busy");btn.classList.add("on");drawMe();
+  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];if(heading==null&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;btn.classList.remove("busy");btn.classList.add("on");drawMe();
       if(firstFix){firstFix=false;fitPoints(box(myPos,.012,.007),6000,44)}
       if(selected&&!editing&&!document.querySelector(".stops input"))renderCityKeepScroll()},
     e=>{btn.classList.remove("busy");watchId=null;toast(e.code===1?"Location is turned off for this site. Allow it in Settings → Safari → Location.":"Couldn’t find your location. Try again outside.")},
