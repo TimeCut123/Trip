@@ -154,7 +154,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#ff5c7a;--bg:#0a0e14;--sea:#07101b;--land:#121923;--urban:#1a2230;--chip:#141b26;--border:#222b38}}
 :root[data-theme="dark"]{--accent:#ff5c7a;--bg:#0a0e14;--sea:#07101b;--land:#121923;--urban:#1a2230;--chip:#141b26;--border:#222b38}
 body{position:relative}
-header{position:absolute;top:0;left:0;right:0;z-index:6;padding:.75rem 1rem 1.6rem;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 94%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent 100%);pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:6;padding:calc(.75rem + env(safe-area-inset-top,0px)) calc(1rem + env(safe-area-inset-right,0px)) 1.6rem calc(1rem + env(safe-area-inset-left,0px));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 94%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,transparent 100%);pointer-events:none}
 header>*{pointer-events:auto}
 header h1{font-family:var(--serif);font-weight:400;font-size:1.55rem;letter-spacing:-.01em;line-height:1}
 .sub{margin-top:.2rem;font-size:.76rem;letter-spacing:.01em}
@@ -483,7 +483,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .wxchart .sl{stroke:var(--ink);stroke-width:1.2}
 .wxchart .sd{fill:var(--gold);stroke:var(--bg);stroke-width:2}
 .geostat{display:inline-block!important}.geostat[hidden]{display:none!important}
-#mapmsg{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(24,21,18,.86);color:#f6f1e9;border:0;border-radius:20px;padding:8px 14px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#mapmsg[hidden]{display:none}#mapmsg.tap{background:#9b7a3e}
+#mapmsg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(24,21,18,.86);color:#f6f1e9;border:0;border-radius:20px;padding:8px 14px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#mapmsg[hidden]{display:none}#mapmsg.tap{background:#9b7a3e}
 </style>
 </head>
 <body>
