@@ -1300,8 +1300,9 @@ async function geoCheck(manual){
   if(geoRunning)return;if(!navigator.onLine){if(manual)toast("Connect to the internet first");return}
   geoRunning=true;const stat=document.getElementById("geoStat"),out=document.getElementById("snapOut");
   // group stops that share a spot (e.g. every SnowHotel activity) so each place is looked up once
-  const groups=new Map();
-  CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach(st=>{if(st[2]==null)return;const o=ORIG[CITIES.indexOf(c)][c.days.indexOf(d)].find(x=>x[1]===st[1])||st;
+  const groups=new Map(),td=todayStr();
+  // only the city you're in now and the ones still to come; places already finished are skipped
+  CITIES.filter(c=>c.days[c.days.length-1].d>=td).forEach(c=>c.days.forEach(d=>d.s.forEach(st=>{if(st[2]==null)return;const o=ORIG[CITIES.indexOf(c)][c.days.indexOf(d)].find(x=>x[1]===st[1])||st;
     const g=o[2].toFixed(4)+","+o[3].toFixed(4);if(!groups.has(g))groups.set(g,{ll:[o[2],o[3]],stops:[],addr:null,name:null});const G=groups.get(g);G.stops.push([c,d,st]);
     if(st[6]&&!G.addr)G.addr=st[6];if(!G.name&&!(GENERIC.test(st[1])&&!st[6]))G.name=cleanName(st[1])})));
   const list=[...groups.values()].filter(G=>G.addr||(G.name&&G.name.length>3));
