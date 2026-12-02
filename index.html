@@ -482,12 +482,13 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 #wxSvg{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .wxchart .sl{stroke:var(--ink);stroke-width:1.2}
 .wxchart .sd{fill:var(--gold);stroke:var(--bg);stroke-width:2}
+.geostat{display:inline-block!important}.geostat[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="nojs" style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:2rem;background:#f6f1e9;color:#2a2521;font-family:system-ui,-apple-system,sans-serif;text-align:center"><div><div style="font-size:1.4rem;font-weight:300;letter-spacing:.02em;margin-bottom:.6rem">Europe Christmas</div><div style="font-size:1rem;line-height:1.5;color:#7a6f63;max-width:22rem">This interactive map can’t run in a file preview.<br>Open the shared link in Safari or Chrome, or open this file in a web browser on a computer.</div></div></div>
 <header>
-  <div class="ttl"><h1>Europe Christmas</h1><div class="sub"><span id="sub"></span><span class="offbadge">Offline</span></div></div>
+  <div class="ttl"><h1>Europe Christmas</h1><div class="sub"><span id="sub"></span><span class="offbadge">Offline</span><span class="offbadge geostat" id="geoStat" hidden></span></div></div>
   <button class="pill" id="todayBtn" type="button">Today</button>
   <button class="pill" id="allBtn" type="button">Route</button>
 </header>
@@ -536,6 +537,10 @@ function range(c){const a=c.days[0].d,b=c.days[c.days.length-1].d;return a===b?s
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
 function mapsUrl(name,c,s){const dest=s?(s[6]||`${s[3]},${s[2]}`):name+", "+(c.short||c.name);return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest)}
 // number stops with coordinates per city
+let GEO={};try{GEO=JSON.parse(localStorage.getItem("geo1")||"{}")}catch(e){}
+const stopKey=(c,d,s)=>`${c.id}|${d.d}|${s[1]}`;
+function applyGeo(){CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach(s=>{const g=GEO[stopKey(c,d,s)];if(g&&s[2]!=null){s[2]=g[0];s[3]=g[1]}})))}
+applyGeo();
 const ORIG=JSON.parse(JSON.stringify(CITIES.map(c=>c.days.map(d=>d.s))));
 let EDITS={};try{EDITS=JSON.parse(localStorage.getItem("edits2")||"{}")}catch(e){}
 CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e)d.s=e}));
@@ -722,10 +727,10 @@ function renderOverview(){
   const now=nowCard();
   content.innerHTML=`<div class="head"><h2>The route</h2><p>16 cities, 9 countries, 47 days</p></div>${now}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
-  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Fix pin locations exactly</button><div id="snapOut"></div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
+  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb)sb.onclick=()=>saveOffline(sb);
-  const nb=document.getElementById("snapBtn");if(nb)nb.onclick=()=>snapPins(nb);
+  const nb=document.getElementById("snapBtn");if(nb)nb.onclick=()=>geoCheck(true);
 }
 function renderCity(){
   const c=byId[selected],d=dayObj(),td=todayStr(),nx=nextLeg(c);
@@ -1256,32 +1261,42 @@ function cleanName(n){
   if(t.includes(", "))t=t.split(", ").pop();
   return t;
 }
-async function snapPins(btn){
-  if(!navigator.onLine){btn.textContent="Connect to the internet first";return}
-  const out=document.getElementById("snapOut");btn.disabled=true;
-  const jobs=[];CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach((st,i)=>{if(st[2]==null)return;const q=cleanName(st[1]);if(q.length<4||GENERIC.test(st[1])&&!/Fignette|Pod Anio|Maritim|Hbf|station|Santa|SnowHotel|Hostel/i.test(st[1]))return;jobs.push({c,d,i,q})})));
-  const cache={},moves=[];let done=0,miss=[];
-  for(const j of jobs){
-    const st=j.d.s[j.i],key=j.q+"|"+j.c.id;let hit=cache[key];
-    if(hit===undefined){
-      const v=[st[2]-.03,st[3]+.02,st[2]+.03,st[3]-.02].map(x=>x.toFixed(4)).join(",");
-      try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&bounded=1&viewbox=${v}&q=${encodeURIComponent(j.q)}`,{headers:{"Accept-Language":"en"}});const a=await r.json();hit=a[0]?[+a[0].lon,+a[0].lat]:null}catch(e){hit=null}
-      cache[key]=hit;await new Promise(r=>setTimeout(r,1100));
-    }
-    done++;btn.textContent=`Checking pins… ${done} of ${jobs.length}`;
-    if(!hit){miss.push(st[1]);continue}
-    const m=d3.geoDistance([st[2],st[3]],hit)*6371000;
-    if(m>5&&m<2500){moves.push({j,from:[st[2],st[3]],to:hit,m})}
+// Look every pin up on OpenStreetMap (from this phone, which has internet) and move it onto the real place.
+// Uses the exact address from the calendar when there is one. Runs once by itself, about 2–3 minutes in the background.
+let geoRunning=false;
+async function geoCheck(manual){
+  if(geoRunning)return;if(!navigator.onLine){if(manual)toast("Connect to the internet first");return}
+  geoRunning=true;const stat=document.getElementById("geoStat"),out=document.getElementById("snapOut");
+  // group stops that share a spot (e.g. every SnowHotel activity) so each place is looked up once
+  const groups=new Map();
+  CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach(st=>{if(st[2]==null)return;const o=ORIG[CITIES.indexOf(c)][c.days.indexOf(d)].find(x=>x[1]===st[1])||st;
+    const g=o[2].toFixed(4)+","+o[3].toFixed(4);if(!groups.has(g))groups.set(g,{ll:[o[2],o[3]],stops:[],addr:null,name:null});const G=groups.get(g);G.stops.push([c,d,st]);
+    if(st[6]&&!G.addr)G.addr=st[6];if(!G.name&&!(GENERIC.test(st[1])&&!st[6]))G.name=cleanName(st[1])})));
+  const list=[...groups.values()].filter(G=>G.addr||(G.name&&G.name.length>3));
+  let done=0,moved=0,same=0,miss=[];
+  for(const G of list){
+    if(!navigator.onLine)break;
+    const q=G.addr||G.name,r=G.addr?.3:.05,v=[G.ll[0]-r,G.ll[1]+r*.6,G.ll[0]+r,G.ll[1]-r*.6].map(x=>x.toFixed(4)).join(",");
+    let best=null;
+    try{const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=${v}&q=${encodeURIComponent(q)}`,{headers:{"Accept-Language":"en"}});
+      const a=await res.json();a.forEach(x=>{const p=[+x.lon,+x.lat],m=d3.geoDistance(p,G.ll)*6371000;if(!best||m<best.m)best={p,m}})}catch(e){}
+    done++;if(stat){stat.hidden=false;stat.textContent=`Checking pins ${done}/${list.length}`}
+    if(best&&best.m<(G.addr?8000:2500)){
+      if(best.m>8)moved++;else same++;
+      G.stops.forEach(([c,d,st])=>{GEO[stopKey(c,d,st)]=[+best.p[0].toFixed(6),+best.p[1].toFixed(6)]});
+    }else miss.push(G.stops[0][2][1]);
+    await new Promise(r=>setTimeout(r,1100));     // OpenStreetMap asks for at most 1 lookup a second
   }
-  moves.forEach(mv=>{const st=mv.j.d.s[mv.j.i];st[2]=+mv.to[0].toFixed(6);st[3]=+mv.to[1].toFixed(6)});
-  const days=new Set(moves.map(mv=>mv.j.d));days.forEach(d=>{const c=moves.find(mv=>mv.j.d===d).j.c;saveDay(c,d)});
-  renumber();draw();
-  const avg=moves.length?Math.round(moves.reduce((a,b)=>a+b.m,0)/moves.length):0;
-  btn.disabled=false;btn.textContent="Pins checked ✓";
-  out.innerHTML=`<p class="edhint">Moved ${moves.length} pins onto their real buildings (on average ${avg} m). ${jobs.length-moves.length-miss.length} were already in the right place. ${miss.length?`${miss.length} couldn’t be found automatically, so they stay where they were.`:""}</p>`+
-    (moves.length?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:"");
-  const cf=document.getElementById("copyFix");if(cf)cf.onclick=()=>{const t=JSON.stringify(moves.map(mv=>[mv.j.c.id,mv.j.d.d,mv.j.d.s[mv.j.i][1],mv.to.map(x=>+x.toFixed(6))]));navigator.clipboard?.writeText(t).then(()=>cf.textContent="Copied ✓ Paste it into your chat with Claude").catch(()=>prompt("Copy this:",t))};
+  try{localStorage.setItem("geo1",JSON.stringify(GEO));localStorage.setItem("geoDone1",String(Date.now()))}catch(e){}
+  applyGeo();renumber();draw();if(selected)renderCity();else renderOverview();
+  geoRunning=false;if(stat)stat.hidden=true;
+  toast(`Pins checked: ${moved} moved onto the real place, ${same} already right${miss.length?`, ${miss.length} not found`:""}`);
+  if(out)out.innerHTML=`<p class="edhint">Moved ${moved} pins onto the real place. ${same} were already right.${miss.length?` Couldn’t find: ${miss.map(esc).join(", ")}.`:""}</p>`+(moved?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:"");
+  const cf=document.getElementById("copyFix");if(cf)cf.onclick=()=>{const t=JSON.stringify(GEO);navigator.clipboard?.writeText(t).then(()=>cf.textContent="Copied ✓ Paste it into your chat with Claude").catch(()=>prompt("Copy this:",t))};
 }
+// first time online with this version: check every pin by itself, a few seconds after opening
+addEventListener("load",()=>setTimeout(()=>{let d=null;try{d=localStorage.getItem("geoDone1")}catch(e){}if(!d)geoCheck(false)},6000));
+addEventListener("online",()=>{let d=null;try{d=localStorage.getItem("geoDone1")}catch(e){}if(!d)setTimeout(()=>geoCheck(false),3000)});
 
 // ---------- load the detailed map data after first paint ----------
 function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.detail;PLACES=j.places;WORLD=j.world;initGeo();draw()}).catch(()=>{})}
