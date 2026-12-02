@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<style>html{background:#2a2521}</style>
+<style>html{background:#2a2521}.wxchart .sb{fill:color-mix(in srgb,#cfe3ff 85%,#7fa9d9)}
+.snowline{margin:.75rem 0 0;padding:.6rem .75rem;border-radius:12px;background:color-mix(in srgb,#9cc3f0 16%,transparent);border:1px solid color-mix(in srgb,#9cc3f0 35%,transparent);font-size:.9rem;line-height:1.4}
+.snowline span{color:#5f95d0;margin-right:.15rem}
+.wxgrid .snowy b{color:#4f86c4}
+.wxchart .k3{display:inline-block;width:10px;height:10px;border-radius:2px;background:#cfe3ff;margin:0 .35rem 0 .7rem;vertical-align:-1px;box-shadow:inset 0 0 0 1px #9cc3f0}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://services.arcgisonline.com" crossorigin><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -638,7 +643,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=35;
+const APPV=36;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -1226,7 +1231,7 @@ const HR={};try{Object.assign(HR,JSON.parse(localStorage.getItem("hr")||"{}"))}c
 const hrBusy={};
 function fetchHourly(id){
   const c=byId[id];if(!c||!navigator.onLine||hrBusy[id])return;const h=HR[id];if(h&&Date.now()-h.t<3600e3)return;hrBusy[id]=1;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset,precipitation_sum,snowfall_sum,precipitation_probability_max,precipitation_hours,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=16`)
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,snow_depth,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_probability_max,precipitation_hours,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=16`)
    .then(r=>r.json()).then(j=>{if(!j.hourly)return;HR[id]={t:Date.now(),h:j.hourly,d:j.daily};
      // keep the 4 most recently loaded cities on the phone for offline use
      const keep=Object.entries(HR).sort((a,b)=>b[1].t-a[1].t).slice(0,4);const o=Object.fromEntries(keep);
@@ -1235,6 +1240,23 @@ function fetchHourly(id){
 }
 const WXI=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=57?"🌦️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":c<=86?"🌨️":"⛈️";
 const hhmm=s=>{const [h,m]=s.slice(11,16).split(":").map(Number);return `${h%12||12}${m?":"+String(m).padStart(2,"0"):""} ${h<12?"am":"pm"}`};
+// ---------- snow: when it falls, how much, and how deep it already is ----------
+const rainMM=(D,di)=>D.rain_sum?((D.rain_sum[di]||0)+(D.showers_sum?D.showers_sum[di]||0:0)):(D.snowfall_sum[di]>=.1?0:D.precipitation_sum[di]||0);
+function depthAt(h,i){const v=h.snow_depth&&h.snow_depth[i];return v==null?null:v*100}
+function depthTxt(h,idx,nowH){const k=idx[nowH>=0?Math.min(nowH,idx.length-1):12]??idx[0],d=depthAt(h,k);if(d==null)return "–";return d<.5?"None":`${Math.round(d)} cm`}
+function dayLen(ll,ds){const t=daylight(ll,ds);if(/polar/.test(t))return "Polar night";if(/all day/.test(t))return "24 hrs";return t.replace(" of daylight","").replace(" hrs"," h").replace(" hr"," h")}
+function snowLine(H,D,di,idx,nowH){
+  const h=H.h,sh=idx.filter(i=>(h.snowfall[i]||0)>=.05),tot=D.snowfall_sum[di]||0,dep=depthAt(h,idx[nowH>=0?Math.min(nowH,idx.length-1):12]??idx[0]);
+  if(!sh.length&&tot<.1&&!(dep>=.5))return "";
+  const fh=x=>x%24===0?"midnight":x===12?"midday":x<12?x+" am":(x-12)+" pm",hl=i=>fh(+h.time[i].slice(11,13));
+  let t="";
+  if(sh.length){const a=sh[0],b=sh[sh.length-1],end=+h.time[b].slice(11,13)+1;
+    const when=sh.length>=20?"on and off all day":a===b?`around ${hl(a)}`:`from ${hl(a)} to ${fh(end)}`;
+    t=`Snow ${when}${tot>=.1?`, about ${Math.round(tot*10)/10} cm`:", only light flurries"}.`}
+  else if(tot>=.1)t=`About ${Math.round(tot*10)/10} cm of snow.`;
+  else t="No new snow expected.";
+  if(dep>=.5)t+=` ${Math.round(dep)} cm already on the ground.`;
+  return `<p class="snowline"><span aria-hidden="true">❄</span> ${t}</p>`}
 function weatherSheet(c,ds){
   fetchHourly(c.id);fetchWx(c.id);
   const pills=c.days.map(x=>{const t=parseD(x.d);return `<button class="pill${x.d===ds?" on":""}" type="button" data-wd="${x.d}">${WD[t.getDay()].slice(0,3)} ${t.getDate()}</button>`}).join("");
@@ -1244,13 +1266,17 @@ function weatherSheet(c,ds){
     const D=H.d,idx=[];H.h.time.forEach((t,i)=>{if(t.startsWith(ds))idx.push(i)});
     const nowH=ds===todayStr()?new Date().getHours():-1,code=D.weather_code[di];
     h+=`<div class="wxtop"><div class="wxbig">${WXI(code)}</div><div><b>${Math.round(D.temperature_2m_max[di])}° / ${Math.round(D.temperature_2m_min[di])}°</b><span>${WXC(code)}</span></div></div>
+    ${snowLine(H,D,di,idx,nowH)}
     <div class="wxgrid">
-      <div><span class="lab">Chance of rain</span><b>${D.precipitation_probability_max[di]??"–"}%</b></div>
-      <div><span class="lab">${D.snowfall_sum[di]>=.1?"Snow":"Rain"} total</span><b>${D.snowfall_sum[di]>=.1?`${Math.round(D.snowfall_sum[di]*10)/10} cm`:`${Math.round(D.precipitation_sum[di]*10)/10} mm`}</b></div>
+      <div><span class="lab">Chance of rain or snow</span><b>${D.precipitation_probability_max[di]??"–"}%</b></div>
+      <div><span class="lab">Rain</span><b>${rainMM(D,di)>=.1?`${Math.round(rainMM(D,di)*10)/10} mm`:"None"}</b></div>
+      <div class="${D.snowfall_sum[di]>=.1?"snowy":""}"><span class="lab">Snowfall</span><b>${D.snowfall_sum[di]>=.1?`${Math.round(D.snowfall_sum[di]*10)/10} cm`:"None"}</b></div>
+      <div><span class="lab">Snow on the ground</span><b>${depthTxt(H.h,idx,nowH)}</b></div>
       <div><span class="lab">Wet hours</span><b>${Math.round(D.precipitation_hours[di]||0)}</b></div>
+      <div><span class="lab">Max wind</span><b>${Math.round(D.wind_speed_10m_max[di])} km/h</b></div>
       <div><span class="lab">Sunrise</span><b>${hhmm(D.sunrise[di])}</b></div>
       <div><span class="lab">Sunset</span><b>${hhmm(D.sunset[di])}</b></div>
-      <div><span class="lab">Max wind</span><b>${Math.round(D.wind_speed_10m_max[di])} km/h</b></div>
+      <div><span class="lab">Daylight</span><b>${dayLen(c.ll,ds)}</b></div>
     </div>${wxChart(H.h,idx,nowH)}
     ${nowH>0?`<button type="button" class="linkbtn earlier" id="wxEarlier">Show earlier hours</button>`:""}<ol class="hours${nowH>0?" hidepast":""}">${idx.map(i=>{const hr=+H.h.time[i].slice(11,13),p=H.h.precipitation_probability[i],mm=H.h.precipitation[i],sn=H.h.snowfall[i];
       return `<li class="${hr===nowH?"nowh":""}${hr<nowH?" past":""}"><span class="hh">${hr===nowH?"Now":hhmm(H.h.time[i])}</span><span class="wi">${WXI(H.h.weather_code[i])}</span><span class="tt"><b>${Math.round(H.h.temperature_2m[i])}°</b><small>feels ${Math.round(H.h.apparent_temperature[i])}°</small></span><span class="pp"><b>${p??"–"}%</b><small>${sn>=.1?`${Math.round(sn*10)/10} cm snow`:mm>=.1?`${Math.round(mm*10)/10} mm`:"dry"}</small></span><span class="ww">${Math.round(H.h.wind_speed_10m[i])}<small> km/h</small></span></li>`}).join("")}</ol>
@@ -1271,7 +1297,7 @@ let wxScrub=null;
 function wxChart(h,idx,nowH){
   if(!idx.length)return "";const W=340,Hh=124,pad=18,top=26,tt=idx.map(i=>h.temperature_2m[i]),mn=Math.min(...tt)-1,mx=Math.max(...tt)+1;
   const x=k=>pad+k*(W-2*pad)/(idx.length-1),y=v=>top+(Hh-top-24)*(1-(v-mn)/(mx-mn||1));
-  const bars=idx.map((i,k)=>{const p=h.precipitation_probability[i]||0,bh=(Hh-top-24)*p/100;return `<rect x="${x(k)-4}" y="${Hh-22-bh}" width="8" height="${bh}" rx="2" class="rb"/>`}).join("");
+  const bars=idx.map((i,k)=>{const p=h.precipitation_probability[i]||0,bh=(Hh-top-24)*p/100;return `<rect x="${x(k)-4}" y="${Hh-22-bh}" width="8" height="${bh}" rx="2" class="${(h.snowfall[i]||0)>=.05?"sb":"rb"}"/>`}).join("");
   const line=idx.map((i,k)=>`${k?"L":"M"}${x(k).toFixed(1)},${y(h.temperature_2m[i]).toFixed(1)}`).join("");
   const labs=[0,6,12,18,23].map(k=>k<idx.length?`<text x="${x(k)}" y="${Hh-6}" text-anchor="middle">${k===0?"12am":k===12?"12pm":k<12?k+"am":(k-12)+"pm"}</text>`:"").join("");
   // temperature every 3 hours along the line
@@ -1281,14 +1307,14 @@ function wxChart(h,idx,nowH){
   return `<figure class="wxchart"><div class="wxread" id="wxRead" aria-live="polite">Touch and slide along the chart to see each hour</div>
   <svg id="wxSvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Temperature and chance of rain through the day. Touch and slide to see each hour.">${bars}${now}<path d="${line}" class="tl"/>${tv}${labs}
   <g id="wxCur" visibility="hidden"><line class="sl" y1="${top-8}" y2="${Hh-20}"/><circle class="sd" r="5"/></g></svg>
-  <figcaption><i class="k1"></i>Temperature <i class="k2"></i>Chance of rain</figcaption></figure>`;
+  <figcaption><i class="k1"></i>Temperature <i class="k2"></i>Chance of rain${idx.some(i=>(h.snowfall[i]||0)>=.05)?' <i class="k3"></i>Snow':""}</figcaption></figure>`;
 }
 function wireChart(){
   const svg=document.getElementById("wxSvg"),cur=document.getElementById("wxCur"),out=document.getElementById("wxRead");if(!svg||!wxScrub)return;
   const D=wxScrub,ln=cur.querySelector("line"),dot=cur.querySelector("circle");
   const show=k=>{cur.setAttribute("visibility","visible");ln.setAttribute("x1",D.x[k]);ln.setAttribute("x2",D.x[k]);dot.setAttribute("cx",D.x[k]);dot.setAttribute("cy",D.y[k]);
     const hr=D.hr[k],lab=hr===0?"12 am":hr<12?hr+" am":hr===12?"12 pm":(hr-12)+" pm",wet=D.sn[k]>=.1?`${Math.round(D.sn[k]*10)/10} cm snow`:D.mm[k]>=.1?`${Math.round(D.mm[k]*10)/10} mm rain`:"dry";
-    out.innerHTML=`<b>${hr===D.now?"Now":lab}</b> ${WXI(D.c[k])} <b>${Math.round(D.t[k])}°</b> <span>feels ${Math.round(D.f[k])}°</span> <span class="rp">${D.p[k]??"–"}% rain</span> <span>${wet}</span>`};
+    out.innerHTML=`<b>${hr===D.now?"Now":lab}</b> ${WXI(D.c[k])} <b>${Math.round(D.t[k])}°</b> <span>feels ${Math.round(D.f[k])}°</span> <span class="rp">${D.p[k]??"–"}% ${D.sn[k]>=.05?"snow":"rain"}</span> <span>${wet}</span>`};
   const pick=e=>{const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*D.W;let k=0,b=1e9;D.x.forEach((v,i)=>{const d=Math.abs(v-vx);if(d<b){b=d;k=i}});show(k)};
   let on=false;
   svg.addEventListener("pointerdown",e=>{on=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
