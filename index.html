@@ -441,6 +441,8 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .phr b{display:block;font-weight:500;font-size:1.02rem}
 .phr small{display:block;font-size:.78rem;color:var(--gold);letter-spacing:.02em}
 .phr .ar{font-family:system-ui,sans-serif}
+.spk.on{background:var(--gold-2);color:var(--bg)}
+.phr .gt{display:block;margin-top:.25rem;font-size:.74rem;color:var(--gold);text-decoration:underline}
 .spk{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-2);font-size:1rem}
 
 /* pull-up panel */
@@ -1132,7 +1134,7 @@ function wireConv(c){const cur=CUR[c.country];if(!cur)return;const f=document.ge
 
 // ---- phrases ----
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-const canSpeak=!IOS&&!!window.speechSynthesis;
+const canSpeak=true;   // every phone gets the button: it uses the phone’s voice, or Google Translate if there isn’t one
 function voiceFor(lang){if(!window.speechSynthesis)return null;const v=speechSynthesis.getVoices(),b=lang.split("-")[0];return v.find(x=>x.lang.replace("_","-")===lang)||v.find(x=>x.lang.toLowerCase().startsWith(b))||null}
 function saySheet(c){
   const P=PHRASES[c.country];if(!P)return "";
@@ -1141,12 +1143,31 @@ function saySheet(c){
   <h4 class="sh">Greetings</h4><ol class="phr">${P.g.map((r,i)=>row(r,i,"g")).join("")}</ol>
   <h4 class="sh">Useful phrases</h4><ol class="phr">${P.u.map((r,i)=>row(r,i,"u")).join("")}</ol>`;
 }
+let voicesReady=false;
+function loadVoices(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();if(v.length)voicesReady=true}
+if(window.speechSynthesis){loadVoices();speechSynthesis.addEventListener?.("voiceschanged",loadVoices)}
+function gtUrl(lang,text){return `https://translate.google.com/?sl=${lang.split("-")[0]}&tl=en&text=${encodeURIComponent(text)}&op=translate`}
+function sayFallback(b,P,text,why){
+  const li=b.closest("li"),old=li.querySelector(".gt");if(old)old.remove();
+  const a=document.createElement("a");a.className="gt";a.href=gtUrl(P.lang,text);a.target="_blank";a.rel="noopener";
+  a.textContent=why==="novoice"?`This phone has no ${P.name} voice. Hear it on Google Translate ›`:"Can’t hear it? Check the silent switch and volume, or hear it on Google Translate ›";
+  li.querySelector("div").appendChild(a);
+}
 function wireSay(c){const P=PHRASES[c.country];if(!P)return;
   document.querySelectorAll("#sheetBody [data-say]").forEach(b=>b.onclick=()=>{
-    if(!window.speechSynthesis){toast("Speech isn’t available on this device");return}
     const k=b.dataset.say,r=(k[0]==="g"?P.g:P.u)[+k.slice(1)],text=(r[1].includes(" · ")?r[1].split(" · ")[0]:r[1]).split(" / ").join(", ");
-    const v=voiceFor(P.lang);if(!v){toast(`This phone has no ${P.name} voice, so use the guide under each phrase`);return}
-    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=P.lang;u.voice=v;u.rate=.85;speechSynthesis.speak(u)})}
+    const synth=window.speechSynthesis;
+    if(!synth){window.open(gtUrl(P.lang,text),"_blank","noopener");return}
+    loadVoices();const v=voiceFor(P.lang);
+    // only give up straight away if the phone has listed its voices and none speak this language
+    if(voicesReady&&!v){sayFallback(b,P,text,"novoice");return}
+    // iPhones drop speech that's started straight after cancel(), so only cancel when something is playing
+    if(synth.speaking||synth.pending)synth.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=P.lang;if(v)u.voice=v;u.rate=.85;
+    let started=false;u.onstart=()=>{started=true;b.classList.add("on")};u.onend=u.onerror=()=>b.classList.remove("on");
+    synth.speak(u);if(synth.paused)synth.resume();
+    setTimeout(()=>{if(!started&&!synth.speaking)sayFallback(b,P,text,"silent")},1800);
+  })}
 if(window.speechSynthesis)speechSynthesis.getVoices();
 document.getElementById("sheetClose").onclick=closeSheet;
 document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
