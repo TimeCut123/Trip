@@ -23,6 +23,7 @@
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
@@ -446,12 +447,39 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .grabzone{padding:.55rem 0 .35rem;margin-bottom:-.2rem;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .grabzone .grab{margin:0 auto;width:44px;height:5px;transition:width .2s,background .2s}
 .grabzone:active .grab{width:56px}
-@media (max-width:899px){
-  body.expanded #side{position:fixed;left:0;right:0;bottom:0;top:0;margin:0;z-index:30;padding-top:env(safe-area-inset-top,0px);border-radius:0}
-  body.expanded.dragging #side,body.dragging #side{transition:none;border-radius:22px 22px 0 0;left:0;right:0;bottom:0;margin:0;z-index:30}
-  body.expanded header{visibility:hidden}
 }
 .editbtn.bottom{display:block;width:100%;margin:1.6rem 0 .4rem;padding:.7rem 1rem;border-radius:14px;text-align:center;font-size:.86rem}
+
+/* map fills the screen on phones; the details panel slides over it */
+@media (max-width:899px){
+  :root{--sh:40vh;--shv:40vh}
+  #mapwrap{position:fixed;inset:0;flex:none;height:auto;min-height:0}
+  #side{position:fixed;left:0;right:0;bottom:0;height:var(--sh);margin:0;z-index:20;transition:height .32s cubic-bezier(.2,.8,.2,1),border-radius .2s;will-change:height}
+  body.dragging #side{transition:none}
+  body[data-panel="max"] #side{border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+  body[data-panel="max"] header{visibility:hidden}
+  body[data-panel="min"] #strip,body[data-panel="min"] #panel{visibility:hidden}
+  .recenter{bottom:calc(var(--shv) + 14px)}
+  .locate{bottom:calc(var(--shv) + 62px)}
+  .attrib{bottom:calc(var(--shv) + 8px)}
+  .hint{bottom:calc(var(--shv) + 14px)}
+  .recenter,.locate,.attrib,.hint{transition:bottom .32s cubic-bezier(.2,.8,.2,1)}
+  body.dragging .recenter,body.dragging .locate,body.dragging .attrib,body.dragging .hint{transition:none}
+}
+@media (prefers-reduced-motion: reduce){#side,.recenter,.locate,.attrib,.hint{transition:none!important}}
+/* consistent stop text sizes */
+.stop .nm{font-size:1rem;line-height:1.3}
+.stop .t{font-size:.8rem}
+.stop .note{font-size:.84rem;line-height:1.4}
+.walk{font-size:.76rem}
+
+.wxread{min-height:2.4rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .5rem;font-size:.86rem;padding:.35rem .6rem;border:1px solid var(--border);border-radius:12px;margin-bottom:.4rem}
+.wxread b{font-weight:600}
+.wxread span{color:var(--muted);font-size:.8rem}
+.wxread .rp{color:#3d7fc4;font-weight:500}
+#wxSvg{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.wxchart .sl{stroke:var(--ink);stroke-width:1.2}
+.wxchart .sd{fill:var(--gold);stroke:var(--bg);stroke-width:2}
 </style>
 </head>
 <body>
@@ -639,7 +667,7 @@ function renderOverlay(){
 }
 function fitPoints(lls,maxK,pad){
   const xy=lls.map(p=>proj(p));const [x0,x1]=d3.extent(xy,d=>d[0]),[y0,y1]=d3.extent(xy,d=>d[1]);
-  const TOP=W>=900?70:96,BOT=W>=900?20:40,RIGHT=window.innerWidth>=900?430:0,vw=W-RIGHT;
+  const TOP=W>=900?70:96,BOT=W>=900?20:((window.sheetVisible?sheetVisible():0)+16),RIGHT=window.innerWidth>=900?430:0,vw=W-RIGHT;
   const k=Math.min(maxK,(vw-pad*2)/Math.max(x1-x0,1e-6),(H-TOP-BOT-pad*2)/Math.max(y1-y0,1e-6));
   const t=d3.zoomIdentity.translate(vw/2,TOP+(H-TOP-BOT)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
   (reduce()?svg:svg.transition().duration(800)).call(zoom.transform,t);
@@ -811,7 +839,7 @@ function openEditor(c,d,i){
     dlg.close();changed(c,d)};
   dlg.showModal();setTimeout(()=>f.n.focus(),50);
 }
-function focusStop(n,zoomIn){if(zoomIn&&document.body.classList.contains("expanded"))setExpanded(false);
+function focusStop(n,zoomIn){if(zoomIn&&panelPos!=="mid"&&window.innerWidth<900)setPanel("mid");
   hlStop=hlStop===n&&!zoomIn?null:n;drawStops();sizePins();
   content.querySelectorAll(".stop").forEach(li=>li.classList.toggle("hl",li.id==="stop-"+hlStop));
   const s=dayObj().s.find(x=>x.num===n);
@@ -820,6 +848,7 @@ function focusStop(n,zoomIn){if(zoomIn&&document.body.classList.contains("expand
 }
 function selectDay(ds){selDay=ds;editing=false;hlStop=null;renderCity();drawStops();sizePins();zoomDay();document.getElementById("panel").scrollTop=0}
 function selectCity(id){
+  if(typeof panelPos!=="undefined"&&panelPos==="min"&&window.innerWidth<900)setPanel("mid");
   selected=id;editing=false;const c=byId[id],td=todayStr();
   const tdd=c.days.find(d=>d.d===td);selDay=((tdd&&tdd.s.some(s=>s.num))?tdd:(c.days.find(d=>d.s.some(s=>s.num))||tdd||c.days[0])).d;hlStop=null;
   renderStrip();renderCity();drawStops();sizePins();zoomDay();document.getElementById("panel").scrollTop=0;
@@ -1040,19 +1069,36 @@ function weatherSheet(c,ds){
   }
   return h;
 }
+let wxScrub=null;
 function wxChart(h,idx,nowH){
-  if(!idx.length)return "";const W=340,Hh=110,pad=18,tt=idx.map(i=>h.temperature_2m[i]),mn=Math.min(...tt)-1,mx=Math.max(...tt)+1;
-  const x=k=>pad+k*(W-2*pad)/(idx.length-1),y=v=>12+(Hh-34)*(1-(v-mn)/(mx-mn||1));
-  const bars=idx.map((i,k)=>{const p=h.precipitation_probability[i]||0,bh=(Hh-34)*p/100;return `<rect x="${x(k)-4}" y="${Hh-22-bh}" width="8" height="${bh}" rx="2" class="rb"/>`}).join("");
+  if(!idx.length)return "";const W=340,Hh=124,pad=18,top=26,tt=idx.map(i=>h.temperature_2m[i]),mn=Math.min(...tt)-1,mx=Math.max(...tt)+1;
+  const x=k=>pad+k*(W-2*pad)/(idx.length-1),y=v=>top+(Hh-top-24)*(1-(v-mn)/(mx-mn||1));
+  const bars=idx.map((i,k)=>{const p=h.precipitation_probability[i]||0,bh=(Hh-top-24)*p/100;return `<rect x="${x(k)-4}" y="${Hh-22-bh}" width="8" height="${bh}" rx="2" class="rb"/>`}).join("");
   const line=idx.map((i,k)=>`${k?"L":"M"}${x(k).toFixed(1)},${y(h.temperature_2m[i]).toFixed(1)}`).join("");
   const labs=[0,6,12,18,23].map(k=>k<idx.length?`<text x="${x(k)}" y="${Hh-6}" text-anchor="middle">${k===0?"12am":k===12?"12pm":k<12?k+"am":(k-12)+"pm"}</text>`:"").join("");
-  const hi=tt.indexOf(Math.max(...tt)),lo=tt.indexOf(Math.min(...tt));
-  const now=nowH>=0&&nowH<idx.length?`<line x1="${x(nowH)}" x2="${x(nowH)}" y1="6" y2="${Hh-20}" class="nl"/>`:"";
-  return `<figure class="wxchart"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Temperature and chance of rain through the day">${bars}${now}<path d="${line}" class="tl"/>
-  <text x="${x(hi)}" y="${y(tt[hi])-5}" text-anchor="middle" class="tv">${Math.round(tt[hi])}°</text><text x="${x(lo)}" y="${y(tt[lo])+13}" text-anchor="middle" class="tv">${Math.round(tt[lo])}°</text>${labs}</svg>
+  // temperature every 3 hours along the line
+  const tv=idx.map((i,k)=>k%3===0?`<text x="${x(k)}" y="${y(tt[k])-7}" text-anchor="middle" class="tv">${Math.round(tt[k])}°</text>`:"").join("");
+  const now=nowH>=0&&nowH<idx.length?`<line x1="${x(nowH)}" x2="${x(nowH)}" y1="${top-6}" y2="${Hh-20}" class="nl"/>`:"";
+  wxScrub={W,x:idx.map((_,k)=>x(k)),y:tt.map(v=>y(v)),hr:idx.map(i=>+h.time[i].slice(11,13)),t:tt,f:idx.map(i=>h.apparent_temperature[i]),p:idx.map(i=>h.precipitation_probability[i]),mm:idx.map(i=>h.precipitation[i]),sn:idx.map(i=>h.snowfall[i]),c:idx.map(i=>h.weather_code[i]),now:nowH};
+  return `<figure class="wxchart"><div class="wxread" id="wxRead" aria-live="polite">Touch and slide along the chart to see each hour</div>
+  <svg id="wxSvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Temperature and chance of rain through the day. Touch and slide to see each hour.">${bars}${now}<path d="${line}" class="tl"/>${tv}${labs}
+  <g id="wxCur" visibility="hidden"><line class="sl" y1="${top-8}" y2="${Hh-20}"/><circle class="sd" r="5"/></g></svg>
   <figcaption><i class="k1"></i>Temperature <i class="k2"></i>Chance of rain</figcaption></figure>`;
 }
-function wireWeatherSheet(c){const eb=document.getElementById("wxEarlier");if(eb)eb.onclick=()=>{document.querySelector("#sheetBody .hours").classList.remove("hidepast");eb.remove()};document.querySelectorAll("#sheetBody [data-wd]").forEach(b=>b.onclick=()=>{sheetState.ds=b.dataset.wd;renderSheet();const on=document.querySelector("#sheetBody .sheetdays .on");on&&on.scrollIntoView({inline:"center",block:"nearest"})});
+function wireChart(){
+  const svg=document.getElementById("wxSvg"),cur=document.getElementById("wxCur"),out=document.getElementById("wxRead");if(!svg||!wxScrub)return;
+  const D=wxScrub,ln=cur.querySelector("line"),dot=cur.querySelector("circle");
+  const show=k=>{cur.setAttribute("visibility","visible");ln.setAttribute("x1",D.x[k]);ln.setAttribute("x2",D.x[k]);dot.setAttribute("cx",D.x[k]);dot.setAttribute("cy",D.y[k]);
+    const hr=D.hr[k],lab=hr===0?"12 am":hr<12?hr+" am":hr===12?"12 pm":(hr-12)+" pm",wet=D.sn[k]>=.1?`${Math.round(D.sn[k]*10)/10} cm snow`:D.mm[k]>=.1?`${Math.round(D.mm[k]*10)/10} mm rain`:"dry";
+    out.innerHTML=`<b>${hr===D.now?"Now":lab}</b> ${WXI(D.c[k])} <b>${Math.round(D.t[k])}°</b> <span>feels ${Math.round(D.f[k])}°</span> <span class="rp">${D.p[k]??"–"}% rain</span> <span>${wet}</span>`};
+  const pick=e=>{const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*D.W;let k=0,b=1e9;D.x.forEach((v,i)=>{const d=Math.abs(v-vx);if(d<b){b=d;k=i}});show(k)};
+  let on=false;
+  svg.addEventListener("pointerdown",e=>{on=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
+  svg.addEventListener("pointermove",e=>{if(on||e.pointerType==="mouse")pick(e)});
+  const stop=()=>{on=false};svg.addEventListener("pointerup",stop);svg.addEventListener("pointercancel",stop);
+  show(D.now>=0&&D.now<D.x.length?D.now:D.t.indexOf(Math.max(...D.t)));
+}
+function wireWeatherSheet(c){wireChart();const eb=document.getElementById("wxEarlier");if(eb)eb.onclick=()=>{document.querySelector("#sheetBody .hours").classList.remove("hidepast");eb.remove()};document.querySelectorAll("#sheetBody [data-wd]").forEach(b=>b.onclick=()=>{sheetState.ds=b.dataset.wd;renderSheet();const on=document.querySelector("#sheetBody .sheetdays .on");on&&on.scrollIntoView({inline:"center",block:"nearest"})});
   const on=document.querySelector("#sheetBody .sheetdays .on");on&&on.scrollIntoView({inline:"center",block:"nearest"})}
 
 // ---- money: Revolut converter ----
@@ -1105,47 +1151,41 @@ document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="
 document.getElementById("sheet").addEventListener("close",()=>{if(window.speechSynthesis)speechSynthesis.cancel()});
 
 
-// ---------- pull the details panel up to full screen ----------
+// ---------- details panel: three positions (map only, normal, full screen) ----------
+let panelPos="mid";
 (function(){
-  const side=document.getElementById("side"),grab=document.getElementById("grab");
+  const side=document.getElementById("side"),grab=document.getElementById("grab"),root=document.documentElement,panel=document.getElementById("panel");
   const mobile=()=>window.innerWidth<900;
+  const H={min:()=>46,mid:()=>Math.round(window.innerHeight*.40),max:()=>window.innerHeight};
+  const setH=h=>{root.style.setProperty("--sh",h+"px");root.style.setProperty("--shv",Math.min(h,H.mid())+"px")};
+  window.sheetVisible=()=>mobile()?(panelPos==="min"?H.min():H.mid()):0;
+  window.setPanel=function(pos){
+    panelPos=pos;document.body.dataset.panel=pos;grab.setAttribute("aria-label",pos==="max"?"Show the map":pos==="min"?"Show the details":"Make the details full screen");
+    if(mobile())setH(H[pos]());
+  };
+  window.setExpanded=on=>setPanel(on?"max":"mid");
   let drag=null;
-  window.setExpanded=function(on){
-    const before=side.getBoundingClientRect().top;
-    side.style.top="";side.style.position="";
-    document.body.classList.toggle("expanded",!!on);grab.setAttribute("aria-expanded",on?"true":"false");
-    if(!mobile()||reduce())return;
-    // slide smoothly from where it was to where it ends up
-    const after=side.getBoundingClientRect().top;side.style.transition="none";side.style.transform=`translateY(${before-after}px)`;
-    requestAnimationFrame(()=>{side.style.transition="transform .32s cubic-bezier(.2,.8,.2,1)";side.style.transform="";setTimeout(()=>{side.style.transition=""},350)});
-  };
-  const topMin=()=>0;
-  grab.addEventListener("pointerdown",e=>{
-    if(!mobile())return;const r=side.getBoundingClientRect();
-    drag={y0:e.clientY,top0:document.body.classList.contains("expanded")?topMin():r.top,restTop:document.body.classList.contains("expanded")?null:r.top,moved:false};
-    if(drag.restTop==null){document.body.classList.remove("expanded");drag.restTop=side.getBoundingClientRect().top;document.body.classList.add("expanded")}
-    grab.setPointerCapture(e.pointerId);
-  });
-  grab.addEventListener("pointermove",e=>{
-    if(!drag)return;const dy=e.clientY-drag.y0;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
-    const t=Math.max(topMin(),Math.min(window.innerHeight-90,drag.top0+dy));
-    document.body.classList.add("dragging");side.style.position="fixed";side.style.top=t+"px";
-  });
-  const end=e=>{
-    if(!drag)return;const d=drag;drag=null;document.body.classList.remove("dragging");
-    if(!d.moved){setExpanded(!document.body.classList.contains("expanded"));return}
-    const t=parseFloat(side.style.top)||d.top0,dy=e.clientY-d.y0;
-    // flick or past the halfway point decides
-    const goUp=dy<-60||(dy<=60&&t<d.restTop*0.6);
-    setExpanded(goUp);
-  };
+  grab.addEventListener("pointerdown",e=>{if(!mobile())return;drag={y0:e.clientY,h0:H[panelPos](),t0:performance.now(),moved:false,ly:e.clientY,lt:performance.now(),v:0};grab.setPointerCapture(e.pointerId)});
+  grab.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-drag.y0;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
+    const now=performance.now();drag.v=(e.clientY-drag.ly)/Math.max(1,now-drag.lt);drag.ly=e.clientY;drag.lt=now;
+    document.body.classList.add("dragging");setH(Math.max(H.min(),Math.min(H.max(),drag.h0-dy)))});
+  const end=()=>{if(!drag)return;const d=drag;drag=null;document.body.classList.remove("dragging");
+    const order=["min","mid","max"];
+    if(!d.moved){setPanel(panelPos==="min"?"mid":panelPos==="mid"?"max":"mid");return}
+    const h=parseFloat(getComputedStyle(root).getPropertyValue("--sh"))||H.mid();
+    let idx;
+    if(Math.abs(d.v)>.5){const cur=order.indexOf(panelPos);idx=d.v<0?Math.min(2,cur+1):Math.max(0,cur-1)}   // a flick moves one step
+    else{const dist=order.map(k=>Math.abs(H[k]()-h));idx=dist.indexOf(Math.min(...dist))}                // otherwise snap to the nearest
+    setPanel(order[idx]);};
   grab.addEventListener("pointerup",end);grab.addEventListener("pointercancel",end);
-  grab.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setExpanded(!document.body.classList.contains("expanded"))}});
-  // drag down from the top of the list (when already scrolled to the top) also closes it
-  const panel=document.getElementById("panel");let py=null;
-  panel.addEventListener("touchstart",e=>{py=document.body.classList.contains("expanded")&&panel.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
-  panel.addEventListener("touchmove",e=>{if(py!=null&&e.touches[0].clientY-py>90){py=null;setExpanded(false)}},{passive:true});
-  window.addEventListener("resize",()=>{if(!mobile())setExpanded(false)});
+  grab.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setPanel(panelPos==="max"?"mid":"max")}});
+  // pulling down when the list is already at the top steps the panel down
+  let py=null;
+  panel.addEventListener("touchstart",e=>{py=mobile()&&panelPos!=="min"&&panel.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  panel.addEventListener("touchmove",e=>{if(py!=null&&e.touches[0].clientY-py>90){py=null;setPanel(panelPos==="max"?"mid":"min")}},{passive:true});
+  // tapping the map while it's hidden under the full-screen panel can't happen; tapping the map in "map only" leaves it alone
+  window.addEventListener("resize",()=>{if(mobile())setH(H[panelPos]())});
+  setPanel("mid");
 })();
 
 // ---------- save street maps for offline ----------
