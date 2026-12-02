@@ -588,7 +588,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const finish=e=>{e.remove();de.style.background="none";document.body.classList.remove("splashIn")};
   async function plain(e){ // no logo: hold the dark screen until the app (or the holiday intro) is ready, then fade
-    e.classList.add("plain");await Promise.race([ready(),wait(5000)]);await wait(preview||holi()?700:0);e.classList.add("fade");setTimeout(()=>finish(e),450)}
+    e.classList.add("plain");const hol=preview||holi();await Promise.race([ready(),wait(5000)]);await wait(hol?1100:0);e.classList.add("fade");setTimeout(()=>finish(e),450)}
   async function play(e,fast){
     try{sessionStorage.setItem("splashAt",Date.now())}catch(x){}
     void getComputedStyle(e.querySelector(".sp-o")).opacity;e.getBoundingClientRect();requestAnimationFrame(()=>e.classList.add("go"));const t0=Date.now();
@@ -631,7 +631,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=31;
+const APPV=32;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -708,11 +708,11 @@ let baseT=d3.zoomIdentity,vpath=null,rbT=0;
 function relT(){const r=T.k/baseT.k;return `translate(${T.x-baseT.x*r},${T.y-baseT.y*r}) scale(${r})`}
 // redraw map shapes at the current zoom, clipped to the screen, so the phone never has to scale huge shapes
 function renderBase(){
-  if(!proj)return;baseT=T;const t=proj.translate();
+  window.__busyAt=performance.now();if(!proj)return;baseT=T;const t=proj.translate();
   const p2=d3.geoMercator().scale(proj.scale()*T.k).translate([t[0]*T.k+T.x,t[1]*T.k+T.y]).clipExtent([[-60,-60],[W+60,H+60]]);
   vpath=d3.geoPath(p2);drawShapes();gRoot.attr("transform",null);gTop.attr("transform",null);
 }
-const zoom=d3.zoom().scaleExtent([.03,8000]).on("zoom",e=>{T=e.transform;const rt=relT();gRoot.attr("transform",rt);gTop.attr("transform",rt);clearTimeout(rbT);rbT=setTimeout(renderBase,140);applyLOD();renderOverlay();queueTiles();if(typeof drawMe==="function")drawMe()});
+const zoom=d3.zoom().scaleExtent([.03,8000]).on("zoom",e=>{window.__busyAt=performance.now()+160;T=e.transform;const rt=relT();gRoot.attr("transform",rt);gTop.attr("transform",rt);clearTimeout(rbT);rbT=setTimeout(renderBase,140);applyLOD();renderOverlay();queueTiles();if(typeof drawMe==="function")drawMe()});
 svg.call(zoom).on("dblclick.zoom",null);
 const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -807,7 +807,8 @@ function fitPoints(lls,maxK,pad){
   const TOP=W>=900?70:96,BOT=W>=900?20:((window.sheetVisible?sheetVisible():0)+16),RIGHT=window.innerWidth>=900?430:0,vw=W-RIGHT;
   const k=Math.min(maxK,(vw-pad*2)/Math.max(x1-x0,1e-6),(H-TOP-BOT-pad*2)/Math.max(y1-y0,1e-6));
   const t=d3.zoomIdentity.translate(vw/2,TOP+(H-TOP-BOT)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
-  (reduce()?svg:svg.transition().duration(800)).call(zoom.transform,t);
+  // no zoom animation while the opening screen is still covering the map (keeps start-up quick and the intros smooth)
+  (reduce()||!window.__appReady?svg:svg.transition().duration(800)).call(zoom.transform,t);
 }
 function minSpan(pts,dx,dy){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   return [...pts,[cx-dx/2,cy-dy/2],[cx+dx/2,cy+dy/2]]}
@@ -1002,7 +1003,7 @@ function setMode(m){document.body.classList.toggle("sat",m==="sat");if(proj){dra
 setMode("map");
 document.getElementById("todayBtn").onclick=()=>{const c=cityForDate(todayStr());c?selectCity(c.id):showAll()};
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(byId[h]&&h!==selected)selectCity(h)});
-let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();selected?zoomDay():zoomAll()},120)}).observe(wrap);
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(proj&&wrap.clientWidth===W&&wrap.clientHeight===H)return;layout();selected?zoomDay():zoomAll()},120)}).observe(wrap);
 
 // ---------- live location ----------
 let myPos=null,myAcc=0,watchId=null,firstFix=true;
@@ -1489,7 +1490,10 @@ onLoaded(()=>setTimeout(()=>{let d=null;try{d=localStorage.getItem("geoDone1")}c
 addEventListener("online",()=>{let d=null;try{d=localStorage.getItem("geoDone1")}catch(e){}if(!d)setTimeout(()=>geoCheck(false),3000)});
 
 // ---------- load the detailed map data after first paint ----------
-function signalReady(){if(window.__appSignal)return;window.__appSignal=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__appReady=true;dispatchEvent(new Event("appready"))}))}
+// "ready" = the map is drawn and the phone has gone quiet (no redraw for a moment), so animations that start now run smoothly
+function signalReady(){if(window.__appSignal)return;window.__appSignal=1;const t0=performance.now();
+  const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__appReady=true;dispatchEvent(new Event("appready"))}));
+  (function wait(){const n=performance.now();if(n-(window.__busyAt||0)>200||n-t0>1600)go();else setTimeout(wait,60)})()}
 function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.detail;PLACES=j.places;WORLD=j.world;initGeo();draw();signalReady()}).catch(()=>signalReady())}
 // ---------- holiday intro: plays the first time the app is opened on Christmas Day and New Year's Day ----------
 // Uses each phone's own date, so family at home see it on their own Christmas morning.
@@ -1528,7 +1532,7 @@ function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.d
       ${kind==="ny"?`<div class="ix-count" hidden><svg viewBox="0 0 180 180"><circle class="ix-bg" cx="90" cy="90" r="86"/><circle class="ix-fg" cx="90" cy="90" r="86"/></svg><div class="ix-n"></div><div class="ix-lbl">Countdown to ${curr}</div></div>`:""}
       <div class="ix-grain"></div><div class="ix-vign"></div>
       <button type="button" class="ix-skip">Skip</button><div class="ix-tap">Tap to continue</div>`;
-    document.body.appendChild(el);document.body.classList.add("introOn");
+    document.body.appendChild(el);
     // keep the big title on one line on narrow phones (and if the fancy font isn't available)
     const fit=()=>{const t=el.querySelector(".ix-title");if(!t)return;t.style.fontSize="";const max=el.clientWidth-36;if(t.scrollWidth>max)t.style.fontSize=parseFloat(getComputedStyle(t).fontSize)*max/t.scrollWidth+"px"};
     fit();try{document.fonts&&document.fonts.ready.then(fit)}catch(e){}addEventListener("resize",fit);
@@ -1636,7 +1640,7 @@ function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.d
     }
     const auto=setTimeout(()=>close(),closeAt);timers.push(auto);
 
-    function close(){if(done)return;done=true;timers.forEach(clearTimeout);el.classList.add("ix-out");document.body.classList.remove("introOn");document.body.classList.add("introLeave");
+    function close(){if(done)return;done=true;timers.forEach(clearTimeout);el.classList.add("ix-out");document.body.classList.add("introLeave");
       setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener("resize",size);el.remove();document.body.classList.remove("introLeave");running=false},1000)}
     // tap anywhere to continue once the message is up; Skip works straight away
     el.querySelector(".ix-skip").onclick=e=>{e.stopPropagation();close()};
@@ -1644,9 +1648,11 @@ function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.d
     addEventListener("keydown",function k(e){if(e.key==="Escape"){removeEventListener("keydown",k);close()}});
   }
 
+  // wait until the map has finished loading, so the phone isn't busy and the animation runs smoothly
+  const afterReady=fn=>{if(window.__appReady)fn();else addEventListener("appready",()=>fn(),{once:true})};
   function check(){
     if(running)return;const now=new Date(),ds=dstr(now),md=ds.slice(5),kind=HOLI[md];
-    if(!kind||seen()===ds)return;markSeen(ds);build(kind,ds);
+    if(!kind||seen()===ds)return;markSeen(ds);afterReady(()=>build(kind,ds));
   }
   // live countdown if the app is open as the year ends
   setInterval(()=>{if(running||document.visibilityState!=="visible")return;const now=new Date();
@@ -1659,7 +1665,7 @@ function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.d
   if(q){const now=new Date(),y=now.getMonth()===0?now.getFullYear():now.getFullYear()+(q==="newyear"?1:0);
     const ds=q==="newyear"?`${y}-01-01`:`${now.getMonth()===0?now.getFullYear()-1:now.getFullYear()}-12-25`;
     const live=q==="midnight"?{until:Date.now()+10500}:null;
-    setTimeout(()=>build(q==="christmas"?"xmas":"ny",q==="midnight"?`${now.getFullYear()+1}-01-01`:ds,live),400);
+    afterReady(()=>build(q==="christmas"?"xmas":"ny",q==="midnight"?`${now.getFullYear()+1}-01-01`:ds,q==="midnight"?{until:Date.now()+10500}:null));
     try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}
   else setTimeout(check,350);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(check,250)});
