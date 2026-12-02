@@ -1,6 +1,6 @@
 // Trip Map offline support
-const V="trip-v19", CORE=["./","index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
-const TILES="trip-tiles2", MAXT=3000;
+const V="trip-v20", CORE=["./","index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const TILES="trip-tiles2", MAXT=15000;let puts=0;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function trim(){const c=await caches.open(TILES),k=await c.keys();if(k.length>MAXT)for(const r of k.slice(0,k.length-MAXT))await c.delete(r)}
@@ -14,7 +14,7 @@ self.addEventListener("fetch",e=>{
     // map tiles: saved copy first, otherwise download and keep
     e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(r.url);if(hit)return hit;
       try{let res;try{res=await fetch(r.url,{mode:"cors"})}catch(x){res=await fetch(r)}
-        if(res.ok){c.put(r.url,res.clone());trim()}return res}catch(err){return new Response("",{status:504})}}));return}
+        if(res.ok){c.put(r.url,res.clone());if(++puts%200===0)trim()}return res}catch(err){return new Response("",{status:504})}}));return}
   if(/fonts\.(googleapis|gstatic)\.com/.test(u.host)){
     e.respondWith(caches.open("trip-x").then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);c.put(r,res.clone());return res}));return}
   if(u.host==="api.open-meteo.com"||u.host==="archive-api.open-meteo.com"||u.host==="open.er-api.com"){
