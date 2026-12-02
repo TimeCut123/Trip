@@ -1131,11 +1131,13 @@ function wireConv(c){const cur=CUR[c.country];if(!cur)return;const f=document.ge
   const o=document.getElementById("cvOver");o.onchange=()=>{overLimit=o.checked;try{localStorage.setItem("revOver",overLimit?"1":"0")}catch(e){}renderSheet()};}
 
 // ---- phrases ----
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const canSpeak=!IOS&&!!window.speechSynthesis;
 function voiceFor(lang){if(!window.speechSynthesis)return null;const v=speechSynthesis.getVoices(),b=lang.split("-")[0];return v.find(x=>x.lang.replace("_","-")===lang)||v.find(x=>x.lang.toLowerCase().startsWith(b))||null}
 function saySheet(c){
   const P=PHRASES[c.country];if(!P)return "";
-  const row=(r,i,g)=>{const txt=r[1].includes(" · ")?r[1].split(" · "):[null,r[1]];return `<li><div><span class="en">${esc(r[0])}</span><b>${txt[0]?`<span class="ar" dir="rtl">${esc(txt[0])}</span> `:""}${esc(txt[1])}</b><small>${esc(r[2])}</small></div><button type="button" class="spk" data-say="${g}${i}" aria-label="Say ${esc(r[0])} out loud">🔊</button></li>`};
-  return `${P.note?`<p class="sheetp">${P.note}</p>`:""}<p class="sheetnote">Tap 🔊 to hear it. Capitals in the guide show which part to stress.</p>
+  const row=(r,i,g)=>{const txt=r[1].includes(" · ")?r[1].split(" · "):[null,r[1]];return `<li><div><span class="en">${esc(r[0])}</span><b>${txt[0]?`<span class="ar" dir="rtl">${esc(txt[0])}</span> `:""}${esc(txt[1])}</b><small>${esc(r[2])}</small></div>${canSpeak?`<button type="button" class="spk" data-say="${g}${i}" aria-label="Say ${esc(r[0])} out loud">🔊</button>`:""}</li>`};
+  return `${P.note?`<p class="sheetp">${P.note}</p>`:""}<p class="sheetnote">${canSpeak?"Tap 🔊 to hear it. ":""}Capitals in the guide show which part to stress.</p>
   <h4 class="sh">Greetings</h4><ol class="phr">${P.g.map((r,i)=>row(r,i,"g")).join("")}</ol>
   <h4 class="sh">Useful phrases</h4><ol class="phr">${P.u.map((r,i)=>row(r,i,"u")).join("")}</ol>`;
 }
