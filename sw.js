@@ -1,5 +1,5 @@
 // Trip Map offline support
-const V="trip-v6", CORE=["./","index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v8", CORE=["./","index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=3000;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -17,6 +17,6 @@ self.addEventListener("fetch",e=>{
         if(res.ok){c.put(r.url,res.clone());trim()}return res}catch(err){return new Response("",{status:504})}}));return}
   if(/fonts\.(googleapis|gstatic)\.com/.test(u.host)){
     e.respondWith(caches.open("trip-x").then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);c.put(r,res.clone());return res}));return}
-  if(u.host==="api.open-meteo.com"){
+  if(u.host==="api.open-meteo.com"||u.host==="archive-api.open-meteo.com"||u.host==="open.er-api.com"){
     e.respondWith(fetch(r).then(res=>{const cl=res.clone();caches.open("trip-x").then(c=>c.put(r,cl));return res}).catch(()=>caches.match(r)));return}
 });

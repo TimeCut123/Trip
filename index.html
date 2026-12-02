@@ -357,6 +357,24 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .formbtns .primary{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 
 .tilesup .l-urban,.tilesup .l-roadsMinor,.tilesup .l-roadsMajor,.tilesup .l-rivers,.tilesup .l-lakes{display:none}
+
+.conv{grid-template-columns:1fr auto 1fr}
+.convhead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem}
+.convhead .rev{color:var(--gold);letter-spacing:.05em;font-size:.72rem}
+.convover{grid-column:1/-1;display:flex!important;gap:.45rem;align-items:center;background:none!important;padding:0!important;font-size:.76rem;color:var(--muted)}
+.convover input{all:revert;accent-color:var(--gold);width:16px;height:16px}
+.convtip{grid-column:1/-1;font-size:.74rem;color:var(--muted);border-top:1px dashed var(--border);padding-top:.45rem}
+.convtip b{color:var(--ink);font-weight:500}
+
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.facts>div:first-child{grid-column:1/-1}
+
+.convreal{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.76rem;color:var(--muted)}
+.convreal .linkbtn{margin:0;white-space:nowrap}
+.convadd{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.4rem;font-size:.76rem;color:var(--muted)}
+.convadd[hidden]{display:none}
+.convadd>span,.convadd .savebtn{grid-column:1/-1}
+.convadd .savebtn{margin-top:.1rem;padding:.55rem}
 </style>
 </head>
 <body>
@@ -891,7 +909,7 @@ function nowCard(){
   const dp=nextDep();const dupe=dp&&tc&&(()=>{if(upT&&Math.abs(dp.d-upT)<6e5)return true;const day=tc.days.find(d=>d.d===td);return !dp.hasT&&dp.d.toDateString()===now.toDateString()&&day&&day.s.some(s=>/train|bus|ferry|flight|\bIC\b|ICE|EuroCity|railjet|Express|Silja|Finnair|Emirates/i.test(s[1])&&parts.join("").includes(esc(s[1])))})();
   if(dp&&!dupe){const sameDay=dp.d.toDateString()===now.toDateString();
     parts.push(`<div class="nowrow"><span class="lab">Next journey</span><b>${esc(dp.label)}</b><span class="when">${dp.hasT?`${dp.d.getHours()%12||12}:${String(dp.d.getMinutes()).padStart(2,"0")} ${dp.d.getHours()<12?"am":"pm"}, ${untilTxt(dp.d-now)}`:sameDay?"Today, time to confirm":`${shortD(todayStrOf(dp.d))}, ${untilTxt(dp.d.setHours(9)-now)}`}</span></div>`)}
-  if(tc){fetchWx(tc.id);const f=forecast(tc.id,td);if(f)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>${f[0]}° / ${f[1]}°, ${WXC(f[2])}</b></div>`)}
+  if(tc){fetchWx(tc.id);const f=forecast(tc.id,td);if(f)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>${f[0]}° / ${f[1]}°, ${WXC(f[2])}</b><span class="when" style="color:inherit;opacity:.7">Feels like ${f[3]}°${f[4]!=null?`, ${f[4]}% chance of rain`:""}${f[5]>=.5?`, ${f[5]} cm snow`:""}</span></div>`)}
   return parts.length?`<div class="now">${parts.join("")}</div>`:"";
 }
 function todayStrOf(t){return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
@@ -915,7 +933,7 @@ function renderCity(){
   const tcc=cityForDate(td);if(tcc&&tcc.id===c.id)html+=nowCard();
   const wx=WX[c.id],co=COUNTRY[c.country];
   fetchWx(c.id);const fc=forecast(c.id,selDay);
-  html+=`<div class="facts">${fc?`<div><span class="lab">Forecast</span><b>${fc[0]}° / ${fc[1]}°</b><span>${WXC(fc[2])}</span></div>`:wx?`<div><span class="lab">Usually</span><b>${wx[0]}° / ${wx[1]}°</b><span>${wx[2].includes("twilight")?wx[2]:wx[2]+" of daylight"}</span></div>`:""}${co?`<div><span class="lab">Money</span><b>${esc(co[0])}</b><span>Plug: ${esc(PLUG[c.country]||"2-pin round (type C/F)")}</span></div><div><span class="lab">Say</span><b>${esc(co[1])}</b><span>Hello / Thank you</span></div>`:""}</div>`;
+  html+=`<div class="facts">${wxCard(c,selDay)}${co?`<div><span class="lab">Money</span><b>${esc(co[0])}</b><span>Plug: ${esc(PLUG[c.country]||"2-pin round (type C/F)")}</span></div><div><span class="lab">Say</span><b>${esc(co[1])}</b><span>Hello / Thank you</span></div>`:""}</div>`;
   html+=convHtml(c);
   html+=`<div class="scroller" id="days" role="tablist">${pills}</div>`;
   html+=`<div class="daytitle">${fmtD(d.d)}${d.title?`, ${esc(d.title)}`:""}${d.d===td?`<span class="badge">Today</span>`:d.d<td?`<span class="badge done">Done</span>`:""}<button type="button" class="editbtn" id="editBtn">${editing?"Finish":"Edit"}</button></div>`;
@@ -935,13 +953,52 @@ const CUR={France:"EUR",Germany:"EUR",Lithuania:"EUR",Latvia:"EUR",Estonia:"EUR"
 const SYM={EUR:"€",CZK:"Kč",PLN:"zł",AED:"AED"};
 let RATES={EUR:1/1.66,CZK:15.1,PLN:2.56,AED:2.40},ratesLive=false;   // 1 AUD = x
 try{const r=JSON.parse(localStorage.getItem("rates")||"null");if(r){RATES=r.r;ratesLive=r.t}}catch(e){}
-function fetchRates(){if(!navigator.onLine)return;fetch("https://open.er-api.com/v6/latest/AUD").then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.EUR){["EUR","CZK","PLN","AED"].forEach(k=>RATES[k]=j.rates[k]);ratesLive=Date.now();try{localStorage.setItem("rates",JSON.stringify({r:RATES,t:ratesLive}))}catch(e){}const el=document.getElementById("convRate");if(el&&selected)renderCity()}}).catch(()=>{})}
+function fetchRates(){if(!navigator.onLine)return;if(ratesLive&&Date.now()-ratesLive<30*60e3)return;fetch("https://open.er-api.com/v6/latest/AUD").then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.EUR){["EUR","CZK","PLN","AED"].forEach(k=>RATES[k]=j.rates[k]);ratesLive=Date.now();try{localStorage.setItem("rates",JSON.stringify({r:RATES,t:ratesLive}))}catch(e){}noteMarket();const el=document.getElementById("convRate");if(el&&selected)renderCity()}}).catch(()=>{})}
 const fmt=(v,dp=2)=>isFinite(v)?v.toLocaleString("en-AU",{minimumFractionDigits:dp,maximumFractionDigits:dp}):"";
-function convHtml(c){const cur=CUR[c.country];if(!cur)return "";const r=RATES[cur],per=cur==="CZK"||cur==="PLN"||cur==="AED"?`1 AUD = ${fmt(r)} ${SYM[cur]}`:`1 € = A$${fmt(1/r)}`;
-  return `<div class="conv"><label><span>${SYM[cur]}</span><input id="cvF" inputmode="decimal" value="10" aria-label="Amount in ${cur}"></label><span class="eq">=</span><label><span>A$</span><input id="cvA" inputmode="decimal" value="${fmt(10/r)}" aria-label="Amount in AUD"></label><div class="convnote" id="convRate">${per}, ${ratesLive?"live rate":"approximate rate"}</div></div>`}
-function wireConv(c){const cur=CUR[c.country];if(!cur)return;const f=document.getElementById("cvF"),a=document.getElementById("cvA"),r=()=>RATES[cur],num=v=>parseFloat(String(v).replace(/,/g,""));
-  f.oninput=()=>{a.value=f.value?fmt(num(f.value)/r()):""};a.oninput=()=>{f.value=a.value?fmt(num(a.value)*r()):""};
-  [f,a].forEach(x=>x.onfocus=()=>x.select());}
+// Revolut Australia, Standard plan (fee schedule v3.0.0): free weekday exchange up to A$2,000 per rolling month,
+// 1% outside market hours (Fri 5pm to Sun 6pm New York time); above A$2,000: 0.5% weekdays, 1.5% outside market hours.
+let overLimit=false;try{overLimit=localStorage.getItem("revOver")==="1"}catch(e){}
+function nyClosed(d=new Date()){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hour12:false}).formatToParts(d).map(x=>[x.type,x.value]));
+  const h=+p.hour%24,w=p.weekday;return (w==="Fri"&&h>=17)||w==="Sat"||(w==="Sun"&&h<18);
+}
+function revFee(){const c=nyClosed();return overLimit?(c?.015:.005):(c?.01:0)}
+// AUD cost of 1 unit of foreign money on Revolut = mid-market price + Revolut's fee
+// The user's own Revolut payments: exact rate Revolut charged (A$ per 1 unit), when, and the market rate at that time
+let REAL={EUR:{rate:1.66,date:"2026-12-02",mkt:null,fee:0}};
+try{const r=JSON.parse(localStorage.getItem("realRev")||"null");if(r)REAL=r}catch(e){}
+function saveReal(){try{localStorage.setItem("realRev",JSON.stringify(REAL))}catch(e){}}
+function noteMarket(){Object.keys(REAL).forEach(k=>{const r=REAL[k];if(r.mkt==null&&RATES[k]&&ratesLive&&(Date.now()-parseD(r.date))<3*864e5){r.mkt=1/RATES[k];saveReal()}})}
+// Revolut's own spread vs the market feed, learnt from the user's payments (capped so a typo can't wreck it)
+function spread(){const v=Object.values(REAL).filter(r=>r.mkt).map(r=>(r.rate/(1+r.fee))/r.mkt);if(!v.length)return 1;const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.min(1.03,Math.max(.97,m))}
+const realAge=cur=>REAL[cur]?(parseD(todayStr())-parseD(REAL[cur].date))/864e5:99;
+function audPer(cur){
+  const r=REAL[cur];
+  if(r&&realAge(cur)<=1)return r.rate/(1+r.fee)*(1+revFee());                 // a payment from today or yesterday: use Revolut's real rate
+  if(!ratesLive&&r)return r.rate/(1+r.fee)*(1+revFee());                       // offline: your last real rate is the best guess
+  return (1/RATES[cur])*spread()*(1+revFee());                                 // otherwise: live market rate, adjusted to match your payments
+}
+function rateSource(cur){const r=REAL[cur];if(r&&(realAge(cur)<=1||!ratesLive))return `your real Revolut payment on ${shortD(r.date)}`;return ratesLive?`the live market rate${spread()!==1?", matched to your real Revolut payments":""}`:"an approximate rate"}
+function feeTxt(){const f=revFee(),c=nyClosed();
+  if(!f)return "No Revolut fee right now (weekday, under your A$2,000 monthly allowance)";
+  return `Includes Revolut’s ${+(f*100).toFixed(1)}% fee: ${c?"weekend rate (Fri 5pm to Sun 6pm New York time)":""}${c&&overLimit?", ":""}${overLimit?"over your A$2,000 monthly allowance":""}`}
+function convHtml(c){const cur=CUR[c.country];if(!cur)return "";const a=audPer(cur),
+  per=cur==="EUR"?`1 € = A$${fmt(a,3)}`:`A$1 = ${fmt(1/a)} ${SYM[cur]}`;
+  return `<div class="conv"><div class="convhead"><span class="rev">Revolut rate</span><span>${per}</span></div><label><span>${SYM[cur]}</span><input id="cvF" inputmode="decimal" value="10" aria-label="Amount in ${cur}"></label><span class="eq">=</span><label><span>A$</span><input id="cvA" inputmode="decimal" value="${fmt(10*a)}" aria-label="Amount in AUD"></label>
+  <div class="convnote" id="convRate">${feeTxt()}. Based on ${rateSource(cur)}.</div>
+  <div class="convreal"><span>${REAL[cur]?`Your last real rate: ${cur==="EUR"?`€1 = A$${fmt(REAL[cur].rate,3)}`:`A$1 = ${fmt(1/REAL[cur].rate)} ${SYM[cur]}`} (${shortD(REAL[cur].date)})`:"No real Revolut payment saved yet"}</span><button type="button" class="linkbtn" id="cvReal">Add a payment</button></div>
+  <div class="convadd" id="cvAdd" hidden><span>From a Revolut payment in the app:</span><label><span>${SYM[cur]}</span><input id="cvPF" inputmode="decimal" placeholder="Amount paid"></label><label><span>A$</span><input id="cvPA" inputmode="decimal" placeholder="A$ charged"></label><button type="button" class="savebtn" id="cvSave">Save rate</button></div>
+  <label class="convover"><input type="checkbox" id="cvOver"${overLimit?" checked":""}> I’ve exchanged over A$2,000 in the last month</label>
+  <div class="convtip">Tip: if a card machine or ATM asks, always choose to pay in <b>${cur==="EUR"?"euros":cur==="CZK"?"Czech koruna":cur==="PLN"?"Polish złoty":"dirhams"}</b>, never in AUD. Paying in AUD uses the shop’s worse rate instead of Revolut’s.</div></div>`}
+function wireConv(c){const cur=CUR[c.country];if(!cur)return;const f=document.getElementById("cvF"),a=document.getElementById("cvA"),num=v=>parseFloat(String(v).replace(/,/g,""));
+  f.oninput=()=>{a.value=f.value?fmt(num(f.value)*audPer(cur)):""};a.oninput=()=>{f.value=a.value?fmt(num(a.value)/audPer(cur)):""};
+  [f,a].forEach(x=>x.onfocus=()=>x.select());
+  const rb=document.getElementById("cvReal"),box=document.getElementById("cvAdd");rb.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)document.getElementById("cvPF").focus()};
+  document.getElementById("cvSave").onclick=()=>{const pf=num(document.getElementById("cvPF").value),pa=num(document.getElementById("cvPA").value);
+    if(!(pf>0&&pa>0)){toast("Enter both amounts from the Revolut payment");return}
+    REAL[cur]={rate:pa/pf,date:todayStr(),mkt:ratesLive&&RATES[cur]?1/RATES[cur]:null,fee:revFee()};saveReal();toast("Saved. The converter now uses your real Revolut rate");
+    const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st};
+  const o=document.getElementById("cvOver");o.onchange=()=>{overLimit=o.checked;try{localStorage.setItem("revOver",overLimit?"1":"0")}catch(e){}const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st};}
 function renderStops(c,d){
   if(!d.s.length&&!editing)return `<p class="empty">Nothing planned. Free day.</p>`;
   let h=d.s.length&&d.s.every(s=>s[5])&&!editing?'<p class="empty">Nothing booked yet. Some ideas:</p>':"";
@@ -1091,21 +1148,50 @@ function checkTiles(){
   document.body.classList.toggle("tilesup",!!done&&bad===0);
 }
 function setOnline(){fetchRates();document.body.classList.toggle("offline",!navigator.onLine);renderTiles();applyLOD();renderOverlay();if(selected)fetchWx(selected)}
-addEventListener("online",setOnline);addEventListener("offline",setOnline);
+addEventListener("online",setOnline);setInterval(()=>{if(document.visibilityState==="visible")fetchRates()},10*60e3);addEventListener("offline",setOnline);
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>queueTiles(true));
 
 // ---------- online: live weather forecast ----------
 const WXC=c=>c===0?"Clear":c<=3?"Partly cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":c<=86?"Snow showers":"Thunderstorms";
-const FC={};
-try{Object.assign(FC,JSON.parse(localStorage.getItem("fc")||"{}"))}catch(e){}
+const FC={},CLIM={};
+try{Object.assign(FC,JSON.parse(localStorage.getItem("fc2")||"{}"))}catch(e){}
+try{Object.assign(CLIM,JSON.parse(localStorage.getItem("clim")||"{}"))}catch(e){}
+const wxBusy={};
+// Live forecast from Open-Meteo (it blends the national weather services, e.g. Météo-France, DWD, FMI), refreshed every hour
 function fetchWx(id){
-  const c=byId[id];if(!c||!navigator.onLine)return;const f=FC[id];if(f&&Date.now()-f.t<3*3600e3)return;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=16`)
-   .then(r=>r.json()).then(j=>{const d={};j.daily.time.forEach((t,i)=>d[t]=[Math.round(j.daily.temperature_2m_max[i]),Math.round(j.daily.temperature_2m_min[i]),j.daily.weather_code[i]]);
-     FC[id]={t:Date.now(),d};try{localStorage.setItem("fc",JSON.stringify(FC))}catch(e){}
-     if(selected===id)renderCity();else if(!selected)renderOverview()}).catch(()=>{});
+  const c=byId[id];if(!c||!navigator.onLine)return;const f=FC[id];
+  if(!(f&&Date.now()-f.t<3600e3)&&!wxBusy["f"+id]){wxBusy["f"+id]=1;
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_probability_max,snowfall_sum,wind_speed_10m_max&timezone=auto&forecast_days=16`)
+   .then(r=>r.json()).then(j=>{const D=j.daily,d={};D.time.forEach((t,i)=>d[t]=[Math.round(D.temperature_2m_max[i]),Math.round(D.temperature_2m_min[i]),D.weather_code[i],Math.round(D.apparent_temperature_min[i]),D.precipitation_probability_max[i],D.snowfall_sum[i],Math.round(D.wind_speed_10m_max[i])]);
+     FC[id]={t:Date.now(),d};try{localStorage.setItem("fc2",JSON.stringify(FC))}catch(e){}wxDone(id)}).catch(()=>{}).finally(()=>wxBusy["f"+id]=0)}
+  // Beyond the 16-day forecast: the real average for these dates over the last 10 years (Open-Meteo historical weather)
+  if(!CLIM[id]&&!wxBusy["c"+id]){wxBusy["c"+id]=1;
+  fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.ll[1]}&longitude=${c.ll[0]}&start_date=2015-11-01&end_date=2025-01-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=auto`)
+   .then(r=>r.json()).then(j=>{const D=j.daily,out={};
+     c.days.forEach(day=>{const md=day.d.slice(5),hi=[],lo=[],wet=[],snow=[];
+       D.time.forEach((t,i)=>{const dd=new Date(t+"T12:00Z"),ref=new Date(t.slice(0,4)+"-"+md+"T12:00Z"),diff=Math.abs(dd-ref)/864e5;
+         if(diff<=3&&D.temperature_2m_max[i]!=null){hi.push(D.temperature_2m_max[i]);lo.push(D.temperature_2m_min[i]);wet.push(D.precipitation_sum[i]>=1?1:0);snow.push(D.snowfall_sum[i]>=.5?1:0)}});
+       if(hi.length>20){const av=a=>a.reduce((x,y)=>x+y,0)/a.length;out[day.d]=[Math.round(av(hi)),Math.round(av(lo)),Math.round(av(wet)*100),Math.round(av(snow)*100)]}});
+     CLIM[id]=out;try{localStorage.setItem("clim",JSON.stringify(CLIM))}catch(e){}wxDone(id)}).catch(()=>{}).finally(()=>wxBusy["c"+id]=0)}
 }
+function wxDone(id){const pn=document.getElementById("panel"),st=pn?pn.scrollTop:0;if(selected===id)renderCity();else if(!selected)renderOverview();if(pn)pn.scrollTop=st}
 function forecast(id,ds){const f=FC[id];return f&&f.d[ds]}
+// Daylight for a place and date, worked out from the sun's position (no internet needed)
+function daylight(ll,ds){
+  const d=parseD(ds),start=new Date(d.getFullYear(),0,0),n=Math.round((d-start)/864e5),lat=ll[1]*Math.PI/180;
+  const decl=-23.44*Math.PI/180*Math.cos(2*Math.PI*(n+10)/365),h0=-0.833*Math.PI/180;
+  const x=(Math.sin(h0)-Math.sin(lat)*Math.sin(decl))/(Math.cos(lat)*Math.cos(decl));
+  if(x>=1)return "No sunrise (polar night)";if(x<=-1)return "Sun all day";
+  const hrs=2*Math.acos(x)*180/Math.PI/15,h=Math.floor(hrs),m=Math.round((hrs-h)*60);
+  return `${h} hr${h===1?"":"s"}${m?` ${m} min`:""} of daylight`;
+}
+function wxCard(c,ds){
+  const f=forecast(c.id,ds),cl=CLIM[c.id]&&CLIM[c.id][ds],dl=daylight(c.ll,ds);
+  if(f){const extra=f[5]>=.5?`${Math.round(f[5]*10)/10} cm of snow`:f[4]!=null?`${f[4]}% chance of rain`:"";
+    return `<div><span class="lab">Forecast</span><b>${f[0]}° / ${f[1]}°</b><span>${WXC(f[2])}${extra?", "+extra:""}. Feels like ${f[3]}°. ${dl}</span></div>`}
+  if(cl)return `<div><span class="lab">Usual for this date</span><b>${cl[0]}° / ${cl[1]}°</b><span>Rain on ${cl[2]}% of days${cl[3]?`, snow on ${cl[3]}%`:""}. ${dl}. Real forecast from ${shortD(todayStrOf(new Date(parseD(ds).getTime()-15*864e5)))}</span></div>`;
+  const wx=WX[c.id];return wx?`<div><span class="lab">Rough average</span><b>${wx[0]}° / ${wx[1]}°</b><span>${dl}. Go online for the real figures</span></div>`:"";
+}
 
 // ---------- save street maps for offline ----------
 function lon2t(l,z){return Math.floor((l+180)/360*2**z)}
