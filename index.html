@@ -565,13 +565,15 @@ body.introLeave main{animation:introApp 1.1s cubic-bezier(.2,.7,.2,1)}
 #splash.open .sp-i{opacity:0;transform:rotate(45deg) scale(1.25);transition:opacity .22s ease,transform .3s ease}
 #splash.open .sp-d{opacity:0;transform:scale(.4);transition:opacity .22s ease,transform .3s ease}
 #splash.plain b,#splash.plain .sp-p{display:none}
+#splash .sp-img{position:absolute;left:0;bottom:0;width:120px;height:120px}
+#splash .sp-txt{position:absolute;left:0;right:0;bottom:6px;padding:0 10px;font:9px/1.25 -apple-system,system-ui,sans-serif;color:#2a2521;pointer-events:none;-webkit-user-select:none;user-select:none}
 body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 @keyframes splashApp{from{transform:scale(1.04)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;transition-duration:.2s!important}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-p" style="transform:rotate(45deg)"><i></i></div><div class="sp-p" style="transform:rotate(135deg)"><i></i></div><div class="sp-p" style="transform:rotate(225deg)"><i></i></div><div class="sp-p" style="transform:rotate(315deg)"><i></i></div><b class="sp-o"></b><b class="sp-i"></b><b class="sp-d"></b></div><noscript><style>#splash{display:none}html{background:none}</style></noscript>
+<div id="splash" aria-hidden="true"><div class="sp-p" style="transform:rotate(45deg)"><i></i></div><div class="sp-p" style="transform:rotate(135deg)"><i></i></div><div class="sp-p" style="transform:rotate(225deg)"><i></i></div><div class="sp-p" style="transform:rotate(315deg)"><i></i></div><b class="sp-o"></b><b class="sp-i"></b><b class="sp-d"></b><img class="sp-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%232a2521'/%3E%3C/svg%3E" width="120" height="120" alt=""><span class="sp-txt">Europe Christmas trip map. Paris, Strasbourg, Colmar, Cologne, Rothenburg, Nuremberg, Munich, Neuschwanstein, Dresden, Prague, Krakow, Warsaw, Vilnius, Riga, Tallinn, Helsinki, Rovaniemi and Dubai. Twenty-five November to ten January. Loading your map.</span></div><noscript><style>#splash{display:none}html{background:none}</style></noscript>
 <script>
 // opening animation (about 1.2 s): the logo appears, then its outer diamond opens like a window onto the map.
 // Everything moves with transforms/opacity only, so it stays smooth while the app loads underneath.
@@ -629,7 +631,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=30;
+const APPV=31;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
