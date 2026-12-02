@@ -497,7 +497,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
   <button class="pill" id="allBtn" type="button">Route</button>
 </header>
 <main>
-  <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden onclick="retryTiles()"></button><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
+  <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden></button><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
   <div id="side"><div class="grabzone" id="grab" role="button" tabindex="0" aria-label="Expand or collapse the details"><div class="grab"></div></div>
     <nav class="scroller" id="strip" aria-label="Cities"></nav>
     <section id="panel" aria-live="polite"><div class="inner" id="content"></div></section>
@@ -732,7 +732,7 @@ function renderOverview(){
   const now=nowCard();
   content.innerHTML=`<div class="head"><h2>The route</h2><p>16 cities, 9 countries, 47 days</p></div>${now}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
-  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
+  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div class="next">App version ${APPV}</div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb){sb.onclick=()=>saveOffline();paintSave()}
   const nb=document.getElementById("snapBtn");if(nb)nb.onclick=()=>geoCheck(true);
@@ -907,7 +907,10 @@ function startCompass(){if(compassOn)return;compassOn=true;
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
     DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{compassOn=false;toast("To show which way you're facing, allow Motion & Orientation access")}}).catch(()=>{compassOn=false})}
   else go()}
-function locate(){startCompass();
+function compassNudge(){if(!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"))return;
+  setTimeout(()=>{if(heading!=null||!myPos)return;const m=document.getElementById("mapmsg");if(!m)return;m.textContent="Tap to show which way you're facing";m.classList.add("tap");m.hidden=false;
+    m.onclick=()=>{m.hidden=true;m.onclick=retryTiles;compassOn=false;startCompass()}},3000)}
+function locate(){startCompass();compassNudge();
   const btn=document.getElementById("locate");
   if(!navigator.geolocation){toast("Location isn’t available on this device");return}
   if(watchId!==null&&myPos){fitPoints(box(myPos,.012,.007),6000,44);return}
@@ -976,7 +979,7 @@ function renderTiles(){
 }
 // if the street map still won't come, say so and offer a retry (built-in roads and towns stay visible meanwhile)
 let msgT=0;
-function showMapMsg(fail){const m=document.getElementById("mapmsg");if(!m)return;m.textContent=fail?"Street map can't load right now · Tap to retry":"Street map slow · trying another source…";m.hidden=false;m.classList.toggle("tap",!!fail);clearTimeout(msgT);if(!fail)msgT=setTimeout(()=>m.hidden=true,3500)}
+function showMapMsg(fail){const m=document.getElementById("mapmsg");if(!m)return;m.onclick=retryTiles;m.textContent=fail?"Street map can't load right now · Tap to retry":"Street map slow · trying another source…";m.hidden=false;m.classList.toggle("tap",!!fail);clearTimeout(msgT);if(!fail)msgT=setTimeout(()=>m.hidden=true,3500)}
 function retryTiles(){prov=0;provFails=0;try{sessionStorage.removeItem("prov")}catch(e){}failed.clear();retries.clear();gTiles.selectAll("image").filter(d=>d&&!loaded.has(d.k)).remove();document.getElementById("mapmsg").hidden=true;queueTiles(true)}
 let curTiles=[],prevTiles=[],curZ=null;const loaded=new Set(),failed=new Set(),retries=new Map();
 function checkTiles(){
@@ -1358,7 +1361,13 @@ addEventListener("online",()=>{let d=null;try{d=localStorage.getItem("geoDone1")
 
 // ---------- load the detailed map data after first paint ----------
 function loadData(){fetch("map-data.json").then(r=>r.json()).then(j=>{DETAIL=j.detail;PLACES=j.places;WORLD=j.world;initGeo();draw()}).catch(()=>{})}
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const APPV=24;
+// updates: when a new version is uploaded, swap to it straight away (one quick reload) instead of waiting for the next open
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{}));
+}
 
 layout();setOnline();requestAnimationFrame(()=>setTimeout(loadData,50));
 {const h=location.hash.slice(1);if(byId[h])selectCity(h);else showAll()}
