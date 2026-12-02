@@ -403,320 +403,14 @@ let WORLD = {"type":"Topology","objects":{"countries":{"type":"GeometryCollectio
 ;
 
 // Stops: [time, name, lng, lat, note]  (lng/lat null = no pin)
-const CITIES = [
- {id:"paris",name:"Paris",country:"France",ll:[2.3522,48.8566],stay:"Jan & Glenn’s hotel",
-  days:[
-   {d:"2026-11-25",s:[["4:35 pm","Fly out of Sydney (Kingsford Smith)",null,null,"Overnight flight to Paris"]]},
-   {d:"2026-11-26",s:[
-    ["7:10 am","Arrive Paris CDG",2.5479,49.0097],
-    ["~9:00 am","Jan & Glenn’s hotel: drop bags",null,null],
-    ["~9:30 am","Notre-Dame (interior)",2.3499,48.8530],
-    ["","Maison Isabelle (Elliot’s croissant)",2.3468,48.8509],
-    ["1:00–3:30 pm","Check in early if we can",null,null],
-    ["","Bibliothèque nationale de France",2.3389,48.8677],
-    ["","Jardin des Tuileries Christmas market",2.3275,48.8634],
-    ["","Place de la Concorde",2.3212,48.8656],
-    ["","Grand Palais",2.3125,48.8661],
-    ["4:00 pm","Le Marais walking tour",2.3600,48.8575],
-    ["~6:30 pm","Boulangerie Utopie (Elliot’s croissant)",2.3689,48.8649],
-    ["~7:30 pm","Dinner near Trocadéro",2.2876,48.8620],
-    ["9:00 pm","Eiffel Tower",2.2945,48.8584]]},
-   {d:"2026-11-27",s:[
-    ["8:00 am","Angelina",2.3285,48.8650],
-    ["10:30 am","Louvre",2.3376,48.8606],
-    ["1:30 pm","Sainte-Chapelle",2.3450,48.8554],
-    ["2:30 pm","La Conciergerie",2.3457,48.8560],
-    ["~4:45 pm","Champs-Élysées stroll to the Arc de Triomphe",2.2950,48.8738],
-    ["11:45 pm","Crazy Horse",2.3013,48.8662]]},
-   {d:"2026-11-28",s:[
-    ["8:30 am","Café de Flore",2.3326,48.8541],
-    ["10:00 am–1:00 pm","Best Bits of Paris: Old Town tour",2.3470,48.8540],
-    ["1:15 pm","Notre-Dame Towers",2.3492,48.8532],
-    ["2:15 pm","Panthéon",2.3464,48.8462],
-    ["3:30 pm","Musée d’Orsay",2.3266,48.8600],
-    ["~6:00 pm","Free time / hotel",null,null],
-    ["7:30 pm","Le Train Bleu",2.3735,48.8448]]},
-   {d:"2026-11-29",s:[
-    ["~11:30 am","Boulangerie du Sentier (Elliot’s croissant)",2.3480,48.8690],
-    ["~12:15 pm","Galeries Lafayette Haussmann",2.3324,48.8731],
-    ["~1:15 pm","Printemps Haussmann",2.3276,48.8738],
-    ["2:00 pm","Palais Garnier",2.3316,48.8720],
-    ["~3:30 pm","Sacré-Cœur, Montmartre",2.3431,48.8867],
-    ["Evening","Dinner",null,null]]}
-  ]},
- {id:"strasbourg",name:"Strasbourg",country:"France",ll:[7.7521,48.5734],stay:"Loft – L’esquisse – Centre",dx:-1,
-  days:[
-   {d:"2026-11-30",s:[
-    ["10:00","TGV/ICE Paris to Strasbourg",7.7350,48.5850,"About 2 hrs"],
-    ["","Check in: Loft – L’esquisse – Centre",null,null],
-    ["","Christmas markets, Place de la Cathédrale",7.7509,48.5818],
-    ["5:00 pm","Illuminations at dusk",7.7480,48.5809]]},
-   {d:"2026-12-01",s:[
-    ["~9:30 am","Barrage Vauban (rooftop terrace)",7.7362,48.5796],
-    ["~10:00 am","Ponts Couverts + La Petite France",7.7395,48.5803],
-    ["~11:00 am","Place Gutenberg",7.7480,48.5809],
-    ["~11:30 am","Cathédrale Notre-Dame + astronomical clock",7.7509,48.5818],
-    ["~1:15 pm","Lunch at the markets",7.7500,48.5830],
-    ["~2:30 pm","Markets / Palais Rohan (rainy-day option)",7.7522,48.5810],
-    ["~7:00 pm","Dinner: La Fignette",7.7427,48.5825,"5 Rue de la Vignette, Petite France. Book ahead"]]},
-   {d:"2026-12-02",title:"Day trip to Colmar",s:[
-    ["~9:15 am","Loft to Strasbourg station",7.7350,48.5850],
-    ["~9:45 am","Train to Colmar",7.3470,48.0735],
-    ["~10:30 am","Musée du Jouet (Toy Museum)",7.3590,48.0789],
-    ["~11:15 am","Maison Alsacienne de Biscuiterie",7.3578,48.0772],
-    ["~11:45 am","Market, Place des Dominicains",7.3570,48.0790],
-    ["~12:30 pm","Lunch",null,null],
-    ["~1:30 pm","Koïfhus indoor crafts market + Old Customs Square (Schwendi fountain)",7.3595,48.0761],
-    ["~2:30 pm","Market, Place Jeanne d’Arc",7.3615,48.0755],
-    ["~3:30 pm","Little Venice market (Place des Six Montagnes Noires)",7.3592,48.0727],
-    ["~5:00 pm","Gourmet market + Ferris wheel",7.3555,48.0745]]}
-  ]},
- {id:"cologne",name:"Cologne",country:"Germany",ll:[6.9603,50.9375],stay:"Maritim Hotel Köln, Heumarkt 20",tips:["Consider the KölnCard"],
-  days:[
-   {d:"2026-12-03",s:[
-    ["9:08 am","Depart Strasbourg to Köln Hbf (ICE, ~2h57)",7.7350,48.5850],
-    ["~12:05 pm","Arrive Köln Hbf",6.9589,50.9430],
-    ["12:20 pm","Maritim Hotel: drop bags",6.9612,50.9348],
-    ["1:00 pm","Cologne Cathedral (interior)",6.9583,50.9413],
-    ["3:15 pm","Cathedral Christmas Market",6.9580,50.9408],
-    ["4:15 pm","Advent Village with the Christmas Pyramid",6.9562,50.9402],
-    ["5:00 pm","Farina Fragrance Museum (guided tour, ~45 min)",6.9575,50.9374],
-    ["6:00 pm","Heinzel’s Wintermärchen (gnome market) + dinner",6.9597,50.9380],
-    ["8:30 pm","Back to hotel",6.9612,50.9348]]},
-   {d:"2026-12-04",s:[
-    ["10:30 am","Chocolate Museum (Lindt Home of Chocolate)",6.9642,50.9322],
-    ["12:30 pm","Hafen-Weihnachtsmarkt (harbour market) + lunch",6.9638,50.9327],
-    ["2:15 pm","Walk back along the Rhine / Alter Markt to the hotel",6.9612,50.9348],
-    ["4:00 pm","Schildergasse stroll + Markt der Engel (Angel Market)",6.9470,50.9360],
-    ["4:45 pm","Nikolausdorf (St. Nicholas Village, kids’ market)",6.9400,50.9363],
-    ["6:30 pm","Dinner: Belgisches Viertel",6.9370,50.9390],
-    ["8:00 pm","Tram 1/7/9 Rudolfplatz to Heumarkt, then hotel",6.9612,50.9348]]},
-   {d:"2026-12-05",s:[
-    ["8:00 am","Breakfast + check out",6.9612,50.9348],
-    ["9:00 am","Walk to Köln Hbf",6.9589,50.9430],
-    ["9:45 am","Depart to Rothenburg ob der Tauber (4h06)",6.9589,50.9430]]}
-  ]},
- {id:"rothenburg",name:"Rothenburg",country:"Germany",ll:[10.1790,49.3772],stay:"Hotel BurgGartenpalais",dx:-1,
-  days:[
-   {d:"2026-12-05",s:[
-    ["","Arrive by train from Cologne",null,null,"About 4–5 hrs"],
-    ["","Plönlein",10.1790,49.3740],
-    ["","Medieval city wall",10.1832,49.3772],
-    ["","St Jakob’s Church + Christmas market",10.1785,49.3780],
-    ["","Night watchman tour",10.1790,49.3770,"Website says he’s retiring mid-November, so check first"],
-    ["","Hotel BurgGartenpalais",10.1768,49.3779]]},
-   {d:"2026-12-06",s:[
-    ["Opens 11:00","Marktplatz: town hall + Christmas market",10.1790,49.3770],
-    ["","Medieval Crime and Justice Museum",10.1783,49.3755],
-    ["","Käthe Wohlfahrt Christmas shop",10.1782,49.3766],
-    ["","Town Hall Tower climb",10.1789,49.3772]]}
-  ]},
- {id:"nuremberg",name:"Nuremberg",country:"Germany",ll:[11.0767,49.4521],stay:"Karl August – a Neighborhood Hotel",tips:["Consider the Nürnberg + Fürth Card"],
-  days:[
-   {d:"2026-12-07",s:[
-    ["","IC/ICE Rothenburg to Nuremberg",11.0820,49.4460,"About 1.5 hrs"],
-    ["","Nürnberger Christkindlesmarkt",11.0775,49.4539],
-    ["","Kinderweihnacht (Children’s Market)",11.0810,49.4530],
-    ["","Käthe Wohlfahrt Nürnberg",11.0768,49.4533],
-    ["","Wicklein store",11.0782,49.4536],
-    ["","Main Market + Schöner Brunnen (fountain)",11.0768,49.4541],
-    ["","Karl August hotel",11.0752,49.4503]]},
-   {d:"2026-12-08",s:[
-    ["","Kaiserburg Nürnberg (castle)",11.0758,49.4578],
-    ["","Bratwurstglöcklein",11.0790,49.4489],
-    ["","Church tower of St Sebaldus",11.0760,49.4552],
-    ["","Weißgerbergasse",11.0720,49.4560],
-    ["","Maxbrücke bridge",11.0710,49.4535],
-    ["","Nuremberg Palace of Justice",11.0475,49.4545],
-    ["","Documentation Center Nazi Party Rally Grounds",11.1140,49.4330]]}
-  ]},
- {id:"munich",name:"Munich + Neuschwanstein",short:"Munich",country:"Germany",ll:[11.5820,48.1351],stay:"Hotel Uhland",tips:["Check whether the Hohenschwangau + Neuschwanstein combo ticket is cheaper"],
-  days:[
-   {d:"2026-12-09",s:[
-    ["","IC/ICE Nuremberg to Neuschwanstein Castle",null,null],
-    ["","Hohenschwangau village",10.7370,47.5560],
-    ["","Walk up to Neuschwanstein Castle",10.7498,47.5576],
-    ["","Hotel Uhland, Munich",11.5525,48.1335]]}
-  ]},
- {id:"dresden",name:"Dresden",country:"Germany",ll:[13.7373,51.0504],stay:"Staycity Aparthotels Dresden City Centre",
-  days:[
-   {d:"2026-12-10",s:[
-    ["","IC Munich to Dresden",13.7320,51.0405,"About 5 hrs"],
-    ["","Winterlights of Dresden (Prager Straße)",13.7360,51.0460],
-    ["","Zwinger",13.7340,51.0530],
-    ["","Dresdner Striezelmarkt (Altmarkt)",13.7380,51.0500],
-    ["","Staycity Aparthotels",13.7330,51.0488]]},
-   {d:"2026-12-11",s:[
-    ["","Medieval Christmas Market (Stallhof)",13.7390,51.0530],
-    ["","Frauenkirche",13.7415,51.0519],
-    ["","Brühl’s Terrace (walk along the river)",13.7440,51.0533],
-    ["","Semperoper (Semper Opera House)",13.7353,51.0543]]}
-  ]},
- {id:"prague",name:"Prague",country:"Czechia",ll:[14.4378,50.0755],stay:"Airbnb in the Historic Center",tips:["Consider a Prague GoCity pass"],
-  days:[
-   {d:"2026-12-12",s:[
-    ["","EuroCity/railjet Dresden to Prague",14.4350,50.0830,"About 2 hrs through the Elbe Valley"],
-    ["","Wenceslas Square Christmas Market",14.4280,50.0810],
-    ["","Airbnb (Historic Center)",null,null]]},
-   {d:"2026-12-13",s:[
-    ["","The Powder Tower",14.4277,50.0874],
-    ["","Old Town Square + Astronomical Clock",14.4207,50.0870],
-    ["","Old Town Square Christmas Market",14.4213,50.0875],
-    ["","Old Town Hall (Staroměstská radnice)",14.4204,50.0868]]},
-   {d:"2026-12-14",s:[
-    ["","Prague Castle",14.4016,50.0911],
-    ["","Strahov Monastery Brewery",14.3890,50.0860],
-    ["","Charles Bridge",14.4114,50.0865]]}
-  ]},
- {id:"krakow",name:"Krakow",country:"Poland",ll:[19.9450,50.0647],
-  days:[
-   {d:"2026-12-15",s:[
-    ["","Night train from Prague (EuroCity/IC)",19.9470,50.0680,"About 6 hrs"],
-    ["","Wawel Royal Castle",19.9354,50.0540],
-    ["","Wawel Cathedral",19.9350,50.0546],
-    ["","Dragon Statue",19.9330,50.0530],
-    ["","St Mary’s Basilica",19.9393,50.0617],
-    ["","Rynek Główny + main Christmas market",19.9373,50.0617]]},
-   {d:"2026-12-16",s:[
-    ["","Jewish Quarter (Kazimierz)",19.9460,50.0510],
-    ["","Schindler’s Factory",19.9616,50.0475]]},
-   {d:"2026-12-17",s:[
-    ["","Wieliczka Salt Mine",20.0550,49.9832],
-    ["","Dinner at Pod Aniołami (a must!)",19.9370,50.0580]]}
-  ]},
- {id:"warsaw",name:"Warsaw",country:"Poland",ll:[21.0122,52.2297],
-  days:[
-   {d:"2026-12-18",s:[
-    ["","PKP Intercity Krakow to Warsaw",21.0030,52.2289,"About 2.5 hrs"],
-    ["","The Royal Castle",21.0150,52.2480],
-    ["","Old Town Square + Christmas Market",21.0122,52.2497]]},
-   {d:"2026-12-19",s:[
-    ["","Orange Umbrella free tour",21.0136,52.2474],
-    ["","POLIN Museum of the History of Polish Jews",20.9932,52.2493],
-    ["","Royal Route",21.0160,52.2400],
-    ["","Warsaw Uprising Museum",20.9810,52.2323],
-    ["","Palace of Culture and Science",21.0060,52.2318],
-    ["Night","Night bus to Vilnius (Lux Express/FlixBus)",null,null,"About 8 hrs"]]}
-  ]},
- {id:"vilnius",name:"Vilnius",country:"Lithuania",ll:[25.2797,54.6872],
-  days:[
-   {d:"2026-12-20",s:[
-    ["","Gediminas Castle",25.2905,54.6867],
-    ["","Funicular up Gediminas Hill",25.2890,54.6860],
-    ["","Cathedral Square + Christmas market",25.2877,54.6858]]},
-   {d:"2026-12-21",s:[
-    ["","Vilnius Old Town",25.2880,54.6800],
-    ["","Museum of Occupations and Freedom Fighters",25.2700,54.6880]]}
-  ]},
- {id:"riga",name:"Riga",country:"Latvia",ll:[24.1052,56.9496],
-  days:[
-   {d:"2026-12-22",s:[
-    ["","Lux Express Vilnius to Riga",null,null,"About 4 hrs"],
-    ["","Riga Old Town + Dome Square Christmas market",24.1047,56.9490]]},
-   {d:"2026-12-23",s:[
-    ["","KGB Building",24.1190,56.9570],
-    ["","Art Nouveau District",24.1090,56.9590]]}
-  ]},
- {id:"tallinn",name:"Tallinn",country:"Estonia",ll:[24.7536,59.4370],tips:["Consider the Tallinn Card"],
-  days:[
-   {d:"2026-12-24",title:"Christmas Eve",s:[
-    ["","Lux Express/FlixBus Riga to Tallinn",null,null,"About 4 hrs"],
-    ["","Tales of Reval tour",24.7450,59.4372],
-    ["","Tallinn Christmas Market (Town Hall Square)",24.7450,59.4370]]},
-   {d:"2026-12-25",title:"Christmas Day",s:[
-    ["","Christmas Market, Town Hall Square",24.7450,59.4370,"Ideas for a quiet day: most shops and museums close",1],
-    ["","Kohtuotsa viewing platform (best Old Town view)",24.7395,59.4381,"",1],
-    ["","Kadriorg Park winter walk",24.7911,59.4385,"",1]]},
-   {d:"2026-12-26",s:[
-    ["","Occupation Museum (Vabamu)",24.7390,59.4330],
-    ["","Alexander Nevsky Cathedral",24.7390,59.4360],
-    ["","City walls + Fat Margaret Tower",24.7500,59.4420],
-    ["","KGB Prison Cells Museum",24.7470,59.4385],
-    ["","Kiek in de Kök (underground tunnels tour)",24.7400,59.4340],
-    ["","St Catherine’s Passage",24.7480,59.4370],
-    ["","The Danish King’s Garden",24.7410,59.4355],
-    ["","Charles’ Church",24.7350,59.4330]]},
-   {d:"2026-12-27",s:[
-    ["","Elamus Spa",24.6680,59.3980,"Akadeemia tee 30, Mustamäe. About 20 min from the Old Town. Open daily 10:00–midnight"],
-    ["4:30 pm","Silja Line ferry to Helsinki",24.7680,59.4430,"About 2 hrs"]]}
-  ]},
- {id:"helsinki",name:"Helsinki",country:"Finland",ll:[24.9384,60.1699],dx:1,
-  days:[
-   {d:"2026-12-27",s:[["Evening","Arrive by ferry from Tallinn",24.9530,60.1590]]},
-   {d:"2026-12-28",s:[
-    ["","Ferry to Suomenlinna sea fortress",24.9881,60.1454,"Ferry from Market Square, about 15 min",1],
-    ["","Market Square + Old Market Hall",24.9535,60.1668,"",1],
-    ["","Uspenski Cathedral",24.9585,60.1685,"",1]]},
-   {d:"2026-12-29",s:[
-    ["","Oodi Central Library",24.9381,60.1738,"Free 3D printers and gaming rooms you can book",1],
-    ["","Temppeliaukio Rock Church",24.9253,60.1729,"",1],
-    ["","Löyly sauna by the sea",24.9380,60.1520,"",1]]},
-   {d:"2026-12-30",s:[
-    ["","SkyWheel Helsinki",24.9568,60.1652,"",1],
-    ["","Ice skating near the Central Station",24.9441,60.1712,"",1],
-    ["","Helsinki Cathedral + Senate Square",24.9522,60.1695,"",1]]},
-   {d:"2026-12-31",title:"New Year’s Eve",s:[
-    ["Evening","New Year’s Eve party + fireworks, Senate Square",24.9522,60.1695,"Helsinki’s main free celebration",1]]},
-   {d:"2027-01-01",title:"New Year’s Day",s:[["Night","Santa Claus Express night train to Rovaniemi",24.9414,60.1719,"About 12 hrs"]]}
-  ]},
- {id:"rovaniemi",name:"Rovaniemi",country:"Finland",ll:[25.7294,66.5039],stay:"Airbnb, then Arctic SnowHotel & Glass Igloos",
-  days:[
-   {d:"2027-01-02",s:[
-    ["7:20 am","Arrive at Rovaniemi train station",25.7120,66.4970],
-    ["","Check in to Airbnb",null,null],
-    ["8:10 am","Bear Hill Husky pick-up (Hostel Cafe Koti)",25.7280,66.5010],
-    ["~12:30 pm","Drop-off at Santa Claus Village",25.8472,66.5435]]},
-   {d:"2027-01-03",s:[
-    ["10:00 am","Snowman World (incl. with Arctic SnowHotel)",25.8440,66.5420],
-    ["1:30 pm","Transfer to Arctic SnowHotel & Glass Igloos",25.2300,66.5600,"Pick-up from Santa Claus Village"]]},
-   {d:"2027-01-04",s:[
-    ["","Arktikum science museum",25.7240,66.5076,"Arctic life and northern lights exhibits",1],
-    ["","SantaPark (underground Christmas park)",25.8285,66.5285,"",1],
-    ["After dark","Northern lights watch, away from city lights",null,null,"Check the aurora forecast first",1]]},
-   {d:"2027-01-05",s:[
-    ["6:30 am","Hotel transfer to the airport",25.8304,66.5648],
-    ["9:10 am","Finnair AY0532 Rovaniemi to Helsinki",25.8304,66.5648,"Lands 10:25 am"],
-    ["3:50 pm","Emirates EK168 Helsinki to Dubai",24.9633,60.3172,"Lands 12:20 am"]]}
-  ]},
- {id:"dubai",name:"Dubai",country:"UAE",ll:[55.2708,25.2048],stay:"DoubleTree by Hilton, Business Bay",
-  days:[
-   {d:"2027-01-06",s:[["12:20 am","Land in Dubai",55.3657,25.2532],["","DoubleTree by Hilton, Business Bay",55.2780,25.1866]]},
-   {d:"2027-01-07",s:[
-    ["","Burj Khalifa: At the Top",55.2744,25.1972,"Book a sunset slot",1],
-    ["","Dubai Mall Aquarium",55.2796,25.1975,"",1],
-    ["Evening","Dubai Fountain show",55.2750,25.1955,"Every 30 min in the evening",1]]},
-   {d:"2027-01-08",s:[
-    ["","Aquaventure Waterpark, Atlantis",55.1170,25.1310,"",1],
-    ["","Dubai Frame",55.3003,25.2352,"",1],
-    ["","Abra boat ride + Gold and Spice Souks",55.2970,25.2660,"",1]]},
-   {d:"2027-01-09",s:[["10:15 am","Fly home to Sydney",55.3657,25.2532,"Lands 7:00 am on 10 Jan"]]},
-   {d:"2027-01-10",title:"Home",s:[["7:00 am","Arrive in Sydney",null,null]]}
-  ]}
-];
+const CITIES = [{"id": "paris", "name": "Paris", "country": "France", "ll": [2.3522, 48.8566], "stay": "Paris Marais Saint Paul by Melvane, 29 Rue Saint-Antoine (check-in from 4 PM, out by 10 AM 30 Nov)", "days": [{"d": "2026-11-25", "s": [["4:35 pm", "Fly out of Sydney", null, null, "Overnight to Paris", 0, ""]]}, {"d": "2026-11-26", "s": [["7:10 am", "Arrive Paris CDG (Etihad EY31)", 2.5479, 49.0097, "RER B to Saint-Michel–Notre-Dame, or a flat-rate taxi", "", "Paris Charles de Gaulle Airport"], ["9:00 am", "Jan & Glenn’s hotel: drop bags", null, null, "Hotel to be confirmed", 0, ""], ["9:30 am", "Notre-Dame (interior)", 2.3499, 48.853, "Optional. Free entry", "", "Notre-Dame de Paris, Île de la Cité"], ["", "Maison Isabelle (Elliot’s croissant)", 2.3468, 48.8509, "No set time today. About 15 min walk from Notre-Dame", 0, ""], ["", "Bibliothèque nationale de France (Richelieu)", 2.3389, 48.8677, "No set time. 10 min north of the Louvre, not the 13th-arr. site", 0, ""], ["", "Jardin des Tuileries Christmas market", 2.3275, 48.8634, "No set time. Opens about 11 AM", 0, ""], ["", "Place de la Concorde", 2.3212, 48.8656, "No set time. Walk through the garden", 0, ""], ["", "Grand Palais", 2.3125, 48.8661, "No set time", 0, ""], ["1:00 pm", "Rest at the hotel", 2.3645, 48.8535, "Optional. Paris Marais Saint Paul, check-in from 4 PM (contact host for the door code)", "", "29 Rue Saint-Antoine, 75004 Paris"], ["4:00 pm", "Le Marais walking tour", 2.36, 48.8575, "From the spreadsheet. The calendar mentions a 4 PM tour but has no event for it, so check", 0, ""], ["6:30 pm", "Boulangerie Utopie (Elliot’s croissant)", 2.3689, 48.8649, "Optional. Open Mon–Sat until 8 PM", "", "Boulangerie Utopie, Rue Jean-Pierre Timbaud, 75011 Paris"], ["7:30 pm", "Dinner near Trocadéro", 2.2876, 48.862, "Restaurant to be decided. Line 9 to Trocadéro, about 25 min", 0, ""], ["9:00 pm", "Eiffel Tower: summit", 2.2945, 48.8584, "Booked, 9 PM entry, order 262010663900. Tickets in the confirmation email PDF", "", "Eiffel Tower, Champ de Mars, Paris"]]}, {"d": "2026-11-27", "s": [["8:00 am", "Breakfast at Angelina", 2.3285, 48.865, "Optional. No reservations, arrive at 8 for a table", "", "Angelina, 226 Rue de Rivoli, 75001 Paris"], ["10:30 am", "Louvre (tour at 11)", 2.3376, 48.8606, "Booked. 10:30 entry, 11 AM tour. Museum Pass", "", "Musée du Louvre, 75001 Paris"], ["1:30 pm", "Sainte-Chapelle", 2.345, 48.8554, "Booked. Museum Pass", "", "Sainte-Chapelle, 10 Bd du Palais, 75001 Paris"], ["2:30 pm", "La Conciergerie", 2.3457, 48.856, "Booked. Museum Pass", "", "La Conciergerie, 2 Bd du Palais, 75001 Paris"], ["4:45 pm", "Champs-Élysées stroll to the Arc de Triomphe", 2.295, 48.8738, "Optional. Sunset about 5 PM. Arc is on the Museum Pass", "", "Arc de Triomphe, Place Charles de Gaulle, 75008 Paris"], ["9:00 pm", "Au Lapin Agile cabaret (Lauren & Barclay)", 2.3399, 48.8886, "Confirmed for 2. CASH OR CHEQUE ONLY. Leave by about 10:45 for Crazy Horse", "", "Au Lapin Agile, 22 Rue des Saules, 75018 Paris"], ["11:45 pm", "Crazy Horse (Lauren & Barclay)", 2.301, 48.8664, "Booked, order 878802. Arrive by 11:15 PM, each needs their own e-ticket. Smart dress, no sneakers", "", "Crazy Horse, 12 Av. George V, 75008 Paris"]]}, {"d": "2026-11-28", "s": [["8:30 am", "Breakfast at Café de Flore", 2.3326, 48.8541, "Optional. Opens 7:30", "", "Café de Flore, 172 Bd Saint-Germain, 75006 Paris"], ["10:00 am", "Best Bits of Paris: Old Town tour", 2.3338, 48.8539, "Booked, 3 hrs. Meets at the Saint-Germain-des-Prés metro exit", "", "Saint-Germain-des-Prés metro station, 75006 Paris"], ["1:15 pm", "Notre-Dame Towers", 2.3492, 48.8532, "Booked. Museum Pass", "", "Tours de Notre-Dame, Île de la Cité, Paris"], ["2:15 pm", "Panthéon", 2.3464, 48.8462, "Optional. Museum Pass", "", "Panthéon, Place du Panthéon, 75005 Paris"], ["3:30 pm", "Musée d’Orsay", 2.3266, 48.86, "Booked. Museum Pass. Closes 6 PM", "", "Musée d'Orsay, 1 Rue de la Légion d'Honneur, 75007 Paris"], ["7:30 pm", "Dinner: Le Train Bleu", 2.3735, 48.8448, "Booked, main dining room requested", "", "Le Train Bleu, Gare de Lyon, Place Louis-Armand, 75012 Paris"]]}, {"d": "2026-11-29", "s": [["11:30 am", "Boulangerie du Sentier (Elliot’s croissant)", 2.348, 48.869, "Optional. Open 7 AM–7 PM", "", "Boulangerie du Sentier, 47 Rue du Caire, 75002 Paris"], ["12:15 pm", "Galeries Lafayette + Printemps, lunch", 2.3324, 48.8731, "Optional. Line 3 Sentier to Havre-Caumartin. Confirm Sunday hours", "", "Galeries Lafayette Haussmann, 40 Bd Haussmann, 75009 Paris"], ["1:30 pm", "Palais Garnier guided tour (2 PM)", 2.3316, 48.872, "Booked, ref op30092026-859902591, 6 people incl. Jan & Glenn. Arrive by 1:30. Counter behind the Charles Garnier statue", "", "Palais Garnier, Place de l'Opéra, 75009 Paris"], ["3:30 pm", "Sacré-Cœur, Montmartre", 2.3431, 48.8867, "Optional. Line 12 to Abbesses, then 10 min uphill. Arrive before sunset", "", "Basilique du Sacré-Cœur, Montmartre, 75018 Paris"]]}]}, {"id": "strasbourg", "name": "Strasbourg", "country": "France", "ll": [7.7521, 48.5734], "dx": -1, "stay": "Loft – L’esquisse – Centre, 16 Rue Saint-Louis (meet Sandra at 6 PM on 30 Nov)", "tips": ["⚠️ La Fignette (1 Dec) not booked yet: call +33 3 88 32 91 82"], "days": [{"d": "2026-11-30", "s": [["10:08 am", "OUIGO 7691 Paris Gare de l’Est to Strasbourg", 2.3592, 48.8768, "Arrives 11:54. Ref 6MSQD8, coach 2 upper deck, seats 271–278. Boarding closes 10:03. No food car", "", "Gare de l'Est, Paris"], ["4:00 pm", "Batorama Blue Tour boat cruise", 7.7517, 48.58, "Booked, seats 9A–9D. Be at the Cathédrale landing by 3:45. Bring earphones", "", "Embarcadère Cathédrale, Place du Marché aux Poissons, 67000 Strasbourg"], ["5:00 pm", "Christmas markets + illuminations at dusk", 7.7458, 48.5833, "Place de la Cathédrale, Place Broglie, Place Kléber", "", "Place Kléber, Strasbourg"], ["6:00 pm", "Check in and meet Sandra", 7.7443, 48.5785, "Loft – L’esquisse – Centre", "", "16 Rue Saint-Louis, 67000 Strasbourg"]]}, {"d": "2026-12-01", "s": [["9:30 am", "Barrage Vauban, Ponts Couverts + Petite France", 7.7362, 48.5796, "Optional. Rooftop terrace open 8:30–4", 0, ""], ["11:00 am", "Place Gutenberg to the Cathedral + astronomical clock", 7.7509, 48.5818, "Optional. Clock show 12:30, line up about 11:30 at the south portal. Cathedral closed to visitors 11:15–12:45", "", "Cathédrale Notre-Dame de Strasbourg, Place de la Cathédrale"], ["1:15 pm", "Lunch + markets", 7.75, 48.583, "Stalls open 11:30–9 PM. Palais Rohan is CLOSED on Tuesdays", 0, ""], ["7:00 pm", "Dinner: La Fignette", 7.7427, 48.5825, "⚠️ Not booked yet. Call +33 3 88 32 91 82. Walk, the nearest tram stop is closed until 9 PM", "", "La Fignette, 5 Rue de la Vignette, 67000 Strasbourg"]]}, {"d": "2026-12-02", "title": "Day trip to Colmar", "s": [["9:15 am", "Loft to Strasbourg station, train to Colmar", 7.735, 48.585, "Train about 9:45, 30 min. Check the LAST TRAIN BACK", "", "Gare de Strasbourg"], ["10:30 am", "Musée du Jouet (Toy Museum)", 7.359, 48.0789, "Optional. Open 10–6. €6.50 adult, €5 ages 8–18", "", "Musée du Jouet, 40 Rue Vauban, Colmar"], ["11:15 am", "Maison Alsacienne de Biscuiterie", 7.3578, 48.0772, "Optional. Bredele and gingerbread", "", "16 Rue des Boulangers, Colmar"], ["11:45 am", "Market, Place des Dominicains + lunch", 7.357, 48.079, "Lunch about 12:30", "", "Place des Dominicains, Colmar"], ["1:30 pm", "Koïfhus crafts market + Old Customs House Square", 7.3595, 48.0761, "Glassmakers, painters, woodcarvers", "", "Place de l'Ancienne Douane, Colmar"], ["2:15 pm", "Market, Place Jeanne d’Arc", 7.3615, 48.0755, "Food market", 0, ""], ["3:00 pm", "Noël Féérique, Place Rapp", 7.355, 48.075, "Family Christmas area", "", "Place Rapp, 68000 Colmar"], ["4:00 pm", "Little Venice market at dusk", 7.3592, 48.0727, "Rides, animals, Santa’s mailbox. Sunset about 4:35", "", "Petite Venise, Colmar"], ["5:00 pm", "Gourmet market + Ferris wheel", 7.3555, 48.0745, "Wheel €10 adult, €8 child. Then train back, early start tomorrow", 0, ""]]}]}, {"id": "cologne", "name": "Cologne", "country": "Germany", "ll": [6.9603, 50.9375], "stay": "Maritim Hotel Köln, Heumarkt 20 (nights of 3 and 4 Dec)", "tips": ["⚠️ Chocolate Museum tickets may be dated 14 Nov: check the confirmation email", "Consider the KölnCard"], "days": [{"d": "2026-12-03", "s": [["9:08 am", "TGV 9561 Strasbourg to Mannheim", 7.735, 48.585, "Arrives Mannheim 10:27. SNCF ref BZXT2B", "", "Gare de Strasbourg"], ["10:39 am", "IC 2047 Mannheim to Köln Hbf", 8.4699, 49.4793, "Platform 2, arrives Köln Hbf 13:06. 12-min change, check DB Navigator", "", "Mannheim Hauptbahnhof"], ["1:20 pm", "Maritim Hotel: drop bags", 6.9612, 50.9348, "15 min walk from Köln Hbf", "", "Maritim Hotel Köln, Heumarkt 20, 50667 Köln"], ["2:00 pm", "Cologne Cathedral", 6.9583, 50.9413, "Booked, all-day entry. Bags up to A4 only", "", "Cologne Cathedral, Domkloster 4, 50667 Köln"], ["3:15 pm", "Cathedral Christmas Market", 6.958, 50.9408, "Sunset about 4:30", "", "Roncalliplatz, 50667 Köln"], ["4:15 pm", "Advent Village with the Christmas Pyramid", 6.9562, 50.9402, "Just around the corner", 0, ""], ["5:00 pm", "Farina Fragrance Museum", 6.9575, 50.9374, "Guided tours only, about 45 min. Reserve an English tour", "", "Farina Fragrance Museum, Obenmarspforten 21, 50667 Köln"], ["6:00 pm", "Heinzel’s Wintermärchen (gnome market) + dinner", 6.9597, 50.938, "Right next to the hotel", "", "Alter Markt, 50667 Köln"]]}, {"d": "2026-12-04", "s": [["12:00 pm", "Chocolate Museum", 6.9642, 50.9322, "⚠️ Check the ticket date (may say 14 Nov). Allow 1.5–2 hrs", "", "Schokoladenmuseum, Am Schokoladenmuseum 1a, 50678 Köln"], ["2:00 pm", "Harbour Christmas market + lunch", 6.9638, 50.9327, "50 m Ferris wheel. Then walk back along the Rhine for a rest", "", "Am Schokoladenmuseum 1A, 50678 Köln"], ["4:00 pm", "Schildergasse + Angel Market (Neumarkt)", 6.947, 50.936, "", "", "Neumarkt, 50667 Köln"], ["4:45 pm", "Nikolausdorf (kids’ market), Rudolfplatz", 6.94, 50.9363, "Free crafts in the heated Nikolaus house", 0, ""], ["6:30 pm", "Dinner: Belgisches Viertel", 6.937, 50.939, "Book ahead (Friday). Tram 1/7/9 back to Heumarkt. Pack for the 9:45 train", "", "Belgisches Viertel, Köln"]]}]}, {"id": "rothenburg", "name": "Rothenburg", "country": "Germany", "ll": [10.179, 49.3772], "dx": -1, "stay": "Hotel BurgGartenpalais (nights of 5 and 6 Dec)", "tips": ["⚠️ Train on 5 Dec: DB says the booked connection is no longer possible. Ticket still valid, pick another in DB Navigator"], "days": [{"d": "2026-12-05", "s": [["9:45 am", "Train Köln Messe/Deutz to Rothenburg", 6.975, 50.9409, "⚠️ From KÖLN MESSE/DEUTZ, platforms 11–12, not Köln Hbf. Booked connection changed: choose a new one in DB Navigator. DB order 176766772075", "", "Köln Messe/Deutz station"], ["", "Plönlein", 10.179, 49.374, "", 0, ""], ["", "Medieval city wall walk", 10.1832, 49.3772, "", 0, ""], ["", "St Jakob’s Church + Christmas market", 10.1785, 49.378, "", 0, ""], ["", "Night watchman tour", 10.179, 49.377, "He may have retired, so it may not run", 0, ""], ["", "Hotel BurgGartenpalais", 10.1768, 49.3779, "", "", "Hotel BurgGartenpalais, Rothenburg ob der Tauber"]]}, {"d": "2026-12-06", "s": [["11:00 am", "Marktplatz: Town Hall + Christmas market", 10.179, 49.377, "Market opens at 11", 0, ""], ["", "Town Hall Tower climb", 10.1789, 49.3772, "", 0, ""], ["", "Medieval Crime and Justice Museum", 10.1783, 49.3755, "", 0, ""], ["", "Käthe Wohlfahrt Christmas shop", 10.1782, 49.3766, "", 0, ""]]}]}, {"id": "nuremberg", "name": "Nuremberg", "country": "Germany", "ll": [11.0767, 49.4521], "stay": "Karl August – a Neighborhood Hotel (nights of 7 and 8 Dec)", "tips": ["Consider the Nürnberg + Fürth Card"], "days": [{"d": "2026-12-07", "s": [["9:05 am", "Train Rothenburg to Ansbach, then IC 2065 to Nuremberg", 10.1871, 49.3795, "Change at Ansbach (IC 9:50), arrives Nürnberg Hbf 10:18. IC car 4, seats 55–58, 65, 67", "", "Bahnhof Rothenburg ob der Tauber"], ["", "Nürnberger Christkindlesmarkt", 11.0775, 49.4539, "", 0, ""], ["", "Kinderweihnacht (children’s market)", 11.081, 49.453, "May be able to make gingerbread", 0, ""], ["", "Käthe Wohlfahrt Nürnberg", 11.0768, 49.4533, "", 0, ""], ["", "Wicklein store", 11.0782, 49.4536, "Bake gingerbread", 0, ""], ["", "Main Market + Schöner Brunnen", 11.0768, 49.4541, "Turn the ring three times for luck", 0, ""], ["2:00 pm", "Memorium Nuremberg Trials (Palace of Justice)", 11.0475, 49.4545, "Moved here because it’s closed Tuesdays. U1 from Lorenzkirche to Bärenschanze. Small group ticket €15", "", "Memorium Nürnberger Prozesse, Bärenschanzstraße 72, 90429 Nürnberg"], ["", "Karl August hotel", 11.0752, 49.4503, "", 0, ""]]}, {"d": "2026-12-08", "s": [["", "Kaiserburg (Imperial Castle)", 11.0758, 49.4578, "About €10 per adult, under-18s free", 0, ""], ["", "Bratwurstglöcklein", 11.079, 49.4489, "Try the red beer", 0, ""], ["", "Sebalduskirche church tower", 11.076, 49.4552, "View over the markets", 0, ""], ["", "Weißgerbergasse", 11.072, 49.456, "", 0, ""], ["", "Maxbrücke", 11.071, 49.4535, "Best view of the Weinstadel and Henkersteg", 0, ""], ["", "Documentation Center, Nazi Party Rally Grounds", 11.114, 49.433, "If time. Open Mon–Fri 9–6, tram ride", 0, ""]]}]}, {"id": "munich", "name": "Munich + Neuschwanstein", "short": "Munich", "country": "Germany", "ll": [11.582, 48.1351], "stay": "Hotel Uhland, Munich (night of 9 Dec)", "tips": ["Check whether the Hohenschwangau + Neuschwanstein combo ticket is cheaper"], "days": [{"d": "2026-12-09", "s": [["7:30 am", "ICE 983 Nuremberg to Munich", 11.0827, 49.4457, "Arrives München Hbf 9:20. Car 1, seats 111–113, 115–117. DB order 570576074011", "", "Nürnberg Hauptbahnhof"], ["10:00 am", "FlixBus Munich to Schwangau", 11.5501, 48.1424, "1 hr 50 min, arrives about 11:50", "", "München ZOB"], ["", "Carriage ride up from Hohenschwangau village", 10.737, 47.556, "Allow 30–40 min to get up the hill", 0, ""], ["12:55 pm", "Neuschwanstein Castle tour", 10.7498, 47.5576, "Booked, ticket 39901-1496378. Go straight to the castle, entry times are strict", "", "Schloss Neuschwanstein, Neuschwansteinstraße 20, 87645 Schwangau"], ["4:15 pm", "FlixBus Schwangau to Munich", 10.738, 47.57, "Don’t miss it. Arrives about 6 PM", "", "Schwangau"], ["", "Hotel Uhland", 11.5525, 48.1335, "", "", "Hotel Uhland, Uhlandstraße 1, Munich"]]}]}, {"id": "dresden", "name": "Dresden", "country": "Germany", "ll": [13.7373, 51.0504], "stay": "Staycity Aparthotels Dresden City Centre (nights of 10 and 11 Dec)", "days": [{"d": "2026-12-10", "s": [["8:34 am", "ICE 1100 Munich to Erfurt, then ICE 1557 to Dresden", 11.56, 48.1402, "⚠️ Only 5 min to change at Erfurt (11:44 to 11:49). Arrives Dresden 13:44. Seats car 25 then car 3", "", "München Hauptbahnhof"], ["", "Winterlights of Dresden (Prager Straße)", 13.736, 51.046, "", 0, ""], ["", "Zwinger", 13.734, 51.053, "", 0, ""], ["", "Striezelmarkt (Altmarkt) at night", 13.738, 51.05, "Closes 9 PM", 0, ""], ["", "Staycity Aparthotels", 13.733, 51.0488, "", 0, ""]]}, {"d": "2026-12-11", "s": [["", "Medieval Christmas Market (Stallhof)", 13.739, 51.053, "", 0, ""], ["", "Frauenkirche", 13.7415, 51.0519, "", 0, ""], ["", "Brühl’s Terrace walk", 13.744, 51.0533, "", 0, ""], ["", "Semperoper", 13.7353, 51.0543, "", 0, ""]]}]}, {"id": "prague", "name": "Prague", "country": "Czechia", "ll": [14.4378, 50.0755], "stay": "Airbnb: Stylish, Light-Filled Home in the Historic Center (nights of 12–14 Dec)", "tips": ["Consider a Prague GoCity pass"], "days": [{"d": "2026-12-12", "s": [["8:09 am", "Railjet rj 251 Dresden to Praha-Holešovice", 13.732, 51.0405, "Arrives 10:22 at HOLEŠOVICE, not the main station. Car 260, seats 64, 66, 74–77", "", "Dresden Hauptbahnhof"], ["10:22 am", "Arrive Praha-Holešovice", 14.4401, 50.11, "", 0, ""], ["", "Wenceslas Square Christmas market", 14.428, 50.081, "", 0, ""]]}, {"d": "2026-12-13", "s": [["", "Powder Tower", 14.4277, 50.0874, "", 0, ""], ["", "Old Town Square + Astronomical Clock", 14.4207, 50.087, "", 0, ""], ["", "Old Town Square Christmas market", 14.4213, 50.0875, "", 0, ""], ["", "Old Town Hall", 14.4204, 50.0868, "", 0, ""]]}, {"d": "2026-12-14", "s": [["", "Prague Castle", 14.4016, 50.0911, "", 0, ""], ["", "Strahov Monastery Brewery", 14.389, 50.086, "", 0, ""], ["", "Charles Bridge", 14.4114, 50.0865, "", 0, ""]]}]}, {"id": "krakow", "name": "Kraków", "short": "Krakow", "country": "Poland", "ll": [19.945, 50.0647], "stay": "lux Floriańska, Floriańska 22/2 (check-in from 3 PM, no lift, out by noon 18 Dec)", "days": [{"d": "2026-12-15", "s": [["7:08 am", "EC 123 Prague to Hranice, then EC 206 to Kraków", 14.4353, 50.0831, "Day train. Change at Hranice (10:18 to 10:33). Arrives Kraków Główny 13:50", "", "Praha hlavní nádraží"], ["3:00 pm", "Check in: lux Floriańska", 19.9393, 50.0634, "Lockbox, codes sent before arrival", "", "Floriańska 22, 31-021 Kraków"], ["", "Wawel Royal Castle", 19.9354, 50.054, "Book the multi-route combo ticket", 0, ""], ["", "Wawel Cathedral", 19.935, 50.0546, "", 0, ""], ["", "Dragon Statue", 19.933, 50.053, "", 0, ""], ["", "St Mary’s Basilica", 19.9393, 50.0617, "", 0, ""], ["", "Rynek Główny + Christmas market", 19.9373, 50.0617, "", 0, ""]]}, {"d": "2026-12-16", "s": [["", "Jewish Quarter (Kazimierz)", 19.946, 50.051, "", 0, ""], ["", "Schindler’s Factory", 19.9616, 50.0475, "", 0, ""]]}, {"d": "2026-12-17", "s": [["", "Wieliczka Salt Mine", 20.055, 49.9832, "Book a tour that includes transport", 0, ""], ["", "Dinner at Pod Aniołami (a must!)", 19.937, 50.058, "No booking noted", 0, ""]]}]}, {"id": "warsaw", "name": "Warsaw", "country": "Poland", "ll": [21.0122, 52.2297], "stay": "Movo Prestige Old Town Apartment, Świętojańska 13 lok. 3 (check-in 3–10 PM, out by 11 AM 19 Dec)", "days": [{"d": "2026-12-18", "s": [["11:02 am", "EIP 3552 Kraków to Warsaw", 19.9476, 50.0677, "Platform 4, arrives Warszawa Centralna 13:18. Car 2, seats 44–47", "", "Kraków Główny"], ["3:00 pm", "Check in: Movo Prestige apartment", 21.0128, 52.249, "Someone meets you", "", "Świętojańska 13, 00-288 Warsaw"], ["", "Royal Castle", 21.015, 52.248, "", 0, ""], ["", "Old Town Square + Christmas market", 21.0122, 52.2497, "", 0, ""]]}, {"d": "2026-12-19", "s": [["11:00 am", "Check out, store luggage", 21.0128, 52.249, "Arrange luggage storage for the day", 0, ""], ["", "Orange Umbrella free tour", 21.0136, 52.2474, "", 0, ""], ["", "POLIN Museum", 20.9932, 52.2493, "", 0, ""], ["", "Royal Route", 21.016, 52.24, "", 0, ""], ["", "Warsaw Uprising Museum", 20.981, 52.2323, "", 0, ""], ["", "Palace of Culture and Science", 21.006, 52.2318, "", 0, ""], ["9:30 pm", "Night bus to Vilnius from Warszawa Zachodnia", 20.9643, 52.2196, "From ZACHODNIA, west of the centre. About 8 hrs, arrives about 6:30 AM", "", "Warszawa Zachodnia bus station"]]}]}, {"id": "vilnius", "name": "Vilnius", "country": "Lithuania", "ll": [25.2797, 54.6872], "stay": "Apartment Vokiečių, Vokiečių g. 3-12 (check-in 3 PM, out by 11 AM 22 Dec)", "tips": ["Bring CASH: €8 city tax + €50 deposit"], "days": [{"d": "2026-12-20", "s": [["6:30 am", "Arrive Vilnius Coach Station", 25.2826, 54.6706, "Ask the host about early bag drop", 0, ""], ["", "Gediminas Castle", 25.2905, 54.6867, "", 0, ""], ["", "Funicular up Gediminas Hill", 25.289, 54.686, "", 0, ""], ["", "Cathedral Square + Christmas market", 25.2877, 54.6858, "", 0, ""], ["3:00 pm", "Check in: Apartment Vokiečių", 25.2847, 54.6806, "Someone meets you. Cash for tax and deposit", "", "Vokiečių g. 3, 01130 Vilnius"]]}, {"d": "2026-12-21", "s": [["", "Vilnius Old Town", 25.288, 54.68, "", 0, ""], ["", "Museum of Occupations and Freedom Fighters", 25.27, 54.688, "", 0, ""]]}]}, {"id": "riga", "name": "Riga", "country": "Latvia", "ll": [24.1052, 56.9496], "stay": "J26 Luxury Apartment, Jauniela 26 (check-in from 3 PM, luggage storage any time)", "tips": ["City tax €8 payable at the apartment"], "days": [{"d": "2026-12-22", "s": [["9:00 am", "Lux Express Vilnius to Riga", 25.2826, 54.6706, "Seats 7, 8, 11, 12. About 4 hrs. Passports needed", "", "Vilnius Coach Station"], ["1:00 pm", "Arrive Riga Coach Station", 24.1157, 56.9446, "", 0, ""], ["", "Riga Old Town + Dome Square Christmas market", 24.1047, 56.949, "St Peter’s, Dome Cathedral, Town Hall Square, House of the Blackheads", 0, ""], ["3:00 pm", "Check in: J26 apartment", 24.1046, 56.948, "Apartment number sent on the day, keys in lockbox", "", "Jauniela 26, Rīga"]]}, {"d": "2026-12-23", "s": [["", "KGB Building (Corner House)", 24.119, 56.957, "", 0, ""], ["", "Art Nouveau District", 24.109, 56.959, "", 0, ""]]}]}, {"id": "tallinn", "name": "Tallinn", "country": "Estonia", "ll": [24.7536, 59.437], "stay": "Airbnb, Kuninga 1 (self check-in after 4 PM, out by 11 AM 27 Dec)", "tips": ["Consider the Tallinn Card"], "days": [{"d": "2026-12-24", "title": "Christmas Eve", "s": [["7:00 am", "Lux Express Riga to Tallinn", 24.1157, 56.9446, "Seats 31, 32, 34, 35. Arrives about 11. Pack the night before", "", "Riga Coach Station"], ["", "Tales of Reval tour", 24.745, 59.4372, "", 0, ""], ["", "Tallinn Christmas market (Town Hall Square)", 24.745, 59.437, "", 0, ""], ["4:00 pm", "Check in: Airbnb Kuninga 1", 24.7438, 59.4366, "Key safe", "", "Kuninga 1, 10146 Tallinn"]]}, {"d": "2026-12-25", "title": "Christmas Day", "s": [["1:00 pm", "Christmas lunch at Stenhus", 24.7459, 59.4387, "Booked, 4 seats. Table held 15 min, call +372 699 7780 if late", "", "Stenhus, Pühavaimu 13/15, Tallinn"], ["", "Kohtuotsa viewing platform", 24.7395, 59.4381, "Best Old Town view", 1, ""], ["", "Kadriorg Park winter walk", 24.7911, 59.4385, "", 1, ""]]}, {"d": "2026-12-26", "s": [["", "Occupation Museum (Vabamu)", 24.739, 59.433, "", 0, ""], ["", "Alexander Nevsky Cathedral", 24.739, 59.436, "", 0, ""], ["", "City walls + Fat Margaret Tower", 24.75, 59.442, "", 0, ""], ["", "KGB Prison Cells Museum", 24.747, 59.4385, "", 0, ""], ["", "Kiek in de Kök tunnels tour", 24.74, 59.434, "", 0, ""], ["", "St Catherine’s Passage", 24.748, 59.437, "", 0, ""], ["", "Danish King’s Garden", 24.741, 59.4355, "", 0, ""], ["", "Charles’ Church", 24.735, 59.433, "", 0, ""]]}, {"d": "2026-12-27", "s": [["Morning", "Elamus Spa", 24.668, 59.398, "Akadeemia tee 30. Check out of the Airbnb by 11", "", "Akadeemia tee 30, Tallinn"], ["4:30 pm", "Tallink MyStar ferry to Helsinki", 24.77, 59.444, "From D-TERMINAL. Ref 75614017, Star Class. Check in free in the Tallink app (desk costs €10 each). Boarding closes 4:10", "", "Tallinn D-Terminal, Uus-Sadama 24"]]}]}, {"id": "helsinki", "name": "Helsinki", "country": "Finland", "ll": [24.9384, 60.1699], "dx": 1, "stay": "Original Sokos Hotel Vaakuna, Kaivokatu 3 (27 Dec – 1 Jan)", "days": [{"d": "2026-12-27", "s": [["6:30 pm", "Arrive Helsinki West Harbour T2", 24.9165, 60.1496, "Then to the hotel", "", "Tyynenmerenkatu 14, Helsinki"], ["", "Original Sokos Hotel Vaakuna", 24.9418, 60.1702, "", "", "Kaivokatu 3, Helsinki"]]}, {"d": "2026-12-28", "s": [["", "Temppeliaukio (Rock) Church", 24.9253, 60.1729, "", "", "Lutherinkatu 3, Helsinki"], ["", "Oodi Central Library", 24.9381, 60.1738, "Free 3D printers and gaming rooms you can book", 1, ""], ["", "Löyly sauna by the sea", 24.938, 60.152, "", 1, ""]]}, {"d": "2026-12-29", "s": [["", "Suomenlinna sea fortress", 24.9881, 60.1454, "Ferry from Market Square (Kauppatori)", 0, ""], ["", "Market Square + Old Market Hall", 24.9535, 60.1668, "", 1, ""], ["", "Uspenski Cathedral", 24.9585, 60.1685, "", 1, ""]]}, {"d": "2026-12-30", "s": [["", "SkyWheel Helsinki", 24.9568, 60.1652, "", 1, ""], ["", "Ice skating near the Central Station", 24.9441, 60.1712, "", 1, ""], ["", "Helsinki Cathedral + Senate Square", 24.9522, 60.1695, "", 1, ""]]}, {"d": "2026-12-31", "title": "New Year’s Eve", "s": [["10:00 pm", "New Year’s Eve: Vaakuna 10th floor", 24.9418, 60.1702, "Raflaamo booking 1332891457, 4 people. Pay on site, table held 15 min", "", "Kaivokatu 3, Helsinki"]]}, {"d": "2027-01-01", "title": "New Year’s Day", "s": [["", "Check out, store bags", 24.9418, 60.1702, "Night train this evening", 0, ""], ["7:29 pm", "Santa Claus Express night train 265", 24.9414, 60.1719, "Arrives Rovaniemi 7:20 AM", "", "Helsinki Central Station"]]}]}, {"id": "rovaniemi", "name": "Rovaniemi", "country": "Finland", "ll": [25.7294, 66.5039], "stay": "Apartments Rovakatu C19 (2 Jan, cash only), then Arctic SnowHotel Family Glass Igloo (3–5 Jan)", "days": [{"d": "2027-01-02", "s": [["7:20 am", "Arrive Rovaniemi station", 25.7116, 66.4927, "", 0, ""], ["8:10 am", "Bear Hill Husky pick-up", 25.7275, 66.5, "Happy Trail Tour, ref BEA-93159439. Tour 9–11:30, drop-off at Santa’s Husky Rides, Santa Claus Village", "", "Hostel Cafe Koti, Valtakatu 21, Rovaniemi"], ["4:00 pm", "Check in: Apartments Rovakatu C19", 25.7235, 66.4995, "Keys in lockbox. CASH ONLY at the property. Has a sauna", "", "Rovakatu 25, 96200 Rovaniemi"]]}, {"d": "2027-01-03", "s": [["10:00 am", "Snowman World", 25.844, 66.542, "Included with the SnowHotel booking", "", "Snowman World, Santa Claus Village, Rovaniemi"], ["1:30 pm", "SnowHotel shuttle from Santa Claus Village", 25.847, 66.5433, "Pick-up next to Piparina. Included", "", "Piparina, Santa Claus Village, Rovaniemi"], ["3:00 pm", "Check in: Arctic SnowHotel & Glass Igloos", 25.36, 66.585, "Family Glass Igloo, booking KBDWJJR. Free hotel tour on the hour 12–7", "", "Arctic SnowHotel & Glass Igloos, Lehtoahontie 27, 97220 Sinettä"], ["7:00 pm", "Dinner at the Ice Restaurant", 25.36, 66.585, "Included. Pre-ordered: elk ×3, pasta bolognese (Clara)", 0, ""]]}, {"d": "2027-01-04", "s": [["9:00 am", "Reindeer farm + sleigh ride", 25.36, 66.585, "Booked through the SnowHotel", 0, ""], ["", "Ice sculpting", 25.36, 66.585, "Included for Barclay, Lauren, Elliot", 0, ""], ["3:45 pm", "Private sauna, snow sauna + outdoor jacuzzi", 25.36, 66.585, "Bring swimwear", 0, ""], ["7:00 pm", "Dinner at Kota Restaurant", 25.36, 66.585, "Included. Pre-ordered: salmon ×2, reindeer, crispy chicken (Clara)", 0, ""], ["After dark", "Watch for the northern lights from the Glass Igloo", null, null, "Check the aurora forecast", 1, ""]]}, {"d": "2027-01-05", "s": [["6:30 am", "Hotel transfer to Rovaniemi Airport", 25.8304, 66.5648, "", 0, ""], ["9:10 am", "Finnair AY532 Rovaniemi to Helsinki", 25.8304, 66.5648, "Lands 10:25. About 5½ hrs layover", "", "Rovaniemi Airport"], ["3:50 pm", "Emirates EK168 Helsinki to Dubai", 24.9633, 60.3172, "Lands 12:20 AM 6 Jan, Dubai time", "", "Helsinki Airport"]]}]}, {"id": "dubai", "name": "Dubai", "country": "UAE", "ll": [55.2708, 25.2048], "stay": "DoubleTree by Hilton Business Bay (6 Jan), then Atlantis, The Palm (7–9 Jan)", "tips": ["⚠️ Lamborghini return time and place not agreed yet"], "days": [{"d": "2027-01-06", "s": [["12:20 am", "Land in Dubai", 55.3657, 25.2532, "", 0, ""], ["", "DoubleTree by Hilton Business Bay", 55.2716, 25.1849, "", "", "DoubleTree by Hilton Dubai - Business Bay"], ["", "Burj Khalifa: At the Top", 55.2744, 25.1972, "City sightseeing idea", 1, ""], ["", "Dubai Mall + Aquarium", 55.2796, 25.1975, "", 1, ""], ["Evening", "Desert dune + dinner experience", null, null, "No booking details yet", 0, ""]]}, {"d": "2027-01-07", "s": [["8:00 am", "Lamborghini delivered to the hotel", 55.2716, 25.1849, "Huracán Evo Spyder, 5 Stars Car Rental, WhatsApp +971 52 999 9981. ⚠️ Return time and place not agreed", "", "DoubleTree by Hilton Dubai - Business Bay"], ["", "Shopping", null, null, "", 0, ""], ["", "Check in: Atlantis, The Palm", 55.1171, 25.1304, "", "", "Atlantis, The Palm, Dubai"], ["", "Lost World Aquarium?", 55.1171, 25.1304, "Undecided", 1, ""]]}, {"d": "2027-01-08", "s": [["", "Aquaventure World", 55.119, 25.134, "", "", "Aquaventure World, Atlantis The Palm, Dubai"]]}, {"d": "2027-01-09", "s": [["10:15 am", "Emirates EK412 Dubai to Sydney", 55.3657, 25.2532, "Booking NVWCX6, seats 72G–72K. Online check-in opens 48 hrs before", "", "Dubai International Airport"]]}, {"d": "2027-01-10", "title": "Home", "s": [["7:00 am", "Arrive in Sydney", null, null, "", 0, ""]]}]}];
 
-const LEGS = [
- ["paris","strasbourg","train","30 Nov","TGV/ICE, about 2 hrs"],
- ["strasbourg","cologne","train","3 Dec","ICE, about 3 hrs"],
- ["cologne","rothenburg","train","5 Dec","Deutsche Bahn, about 4 hrs"],
- ["rothenburg","nuremberg","train","7 Dec","IC/ICE, about 1.5 hrs"],
- ["nuremberg","munich","train","9 Dec","Via Neuschwanstein"],
- ["munich","dresden","train","10 Dec","IC, about 5 hrs"],
- ["dresden","prague","train","12 Dec","EuroCity/railjet, about 2 hrs"],
- ["prague","krakow","night","14–15 Dec","Night train, about 6 hrs"],
- ["krakow","warsaw","train","18 Dec","PKP Intercity, about 2.5 hrs"],
- ["warsaw","vilnius","bus","19–20 Dec","Night bus, about 8 hrs"],
- ["vilnius","riga","bus","22 Dec","Lux Express, about 4 hrs"],
- ["riga","tallinn","bus","24 Dec","Lux Express/FlixBus, about 4 hrs"],
- ["tallinn","helsinki","ferry","27 Dec","Silja Line, about 2 hrs"],
- ["helsinki","rovaniemi","night","1–2 Jan","Santa Claus Express, about 12 hrs"],
- ["rovaniemi","helsinki","flight","5 Jan","Finnair AY0532"],
- ["helsinki","dubai","flight","5–6 Jan","Emirates EK168"]
-];
+const LEGS = [["paris", "strasbourg", "train", "30 Nov", "OUIGO 7691, 10:08 to 11:54"], ["strasbourg", "cologne", "train", "3 Dec", "TGV to Mannheim, IC 2047 to Cologne, 9:08 to 13:06"], ["cologne", "rothenburg", "train", "5 Dec", "From Köln Messe/Deutz 9:45 ⚠️ connection changed"], ["rothenburg", "nuremberg", "train", "7 Dec", "9:05 to 10:18, change at Ansbach"], ["nuremberg", "munich", "train", "9 Dec", "ICE 983 7:30, then FlixBus to Neuschwanstein"], ["munich", "dresden", "train", "10 Dec", "ICE 8:34 to 13:44, 5-min change at Erfurt"], ["dresden", "prague", "train", "12 Dec", "Railjet 8:09 to 10:22, Praha-Holešovice"], ["prague", "krakow", "train", "15 Dec", "EC 7:08 to 13:50, change at Hranice"], ["krakow", "warsaw", "train", "18 Dec", "EIP 3552, 11:02 to 13:18"], ["warsaw", "vilnius", "bus", "19–20 Dec", "Night bus 9:30 PM from Zachodnia, about 8 hrs"], ["vilnius", "riga", "bus", "22 Dec", "Lux Express 9:00, about 4 hrs"], ["riga", "tallinn", "bus", "24 Dec", "Lux Express 7:00, about 4 hrs"], ["tallinn", "helsinki", "ferry", "27 Dec", "Tallink MyStar 4:30 to 6:30 PM"], ["helsinki", "rovaniemi", "night", "1–2 Jan", "Santa Claus Express 265, 7:29 PM to 7:20 AM"], ["rovaniemi", "helsinki", "flight", "5 Jan", "Finnair AY532"], ["helsinki", "dubai", "flight", "5–6 Jan", "Emirates EK168"]];
 const WX={paris:[8,3,"8 hrs"],strasbourg:[5,0,"8 hrs"],cologne:[6,1,"8 hrs"],rothenburg:[3,-2,"8 hrs"],nuremberg:[3,-2,"8 hrs"],munich:[3,-3,"8½ hrs"],dresden:[3,-2,"7½ hrs"],prague:[2,-3,"8 hrs"],krakow:[2,-4,"8 hrs"],warsaw:[1,-4,"7½ hrs"],vilnius:[-1,-6,"7 hrs"],riga:[0,-5,"6½ hrs"],tallinn:[0,-5,"6 hrs"],helsinki:[-1,-6,"6 hrs"],rovaniemi:[-9,-16,"about 2–3 hrs of twilight"],dubai:[24,15,"11 hrs"]};
 const COUNTRY={France:["Euro (€)","Bonjour / Merci"],Germany:["Euro (€)","Hallo / Danke"],Czechia:["Czech koruna (Kč)","Dobrý den / Děkuji"],Poland:["Polish złoty (zł)","Dzień dobry / Dziękuję"],Lithuania:["Euro (€)","Labas / Ačiū"],Latvia:["Euro (€)","Sveiki / Paldies"],Estonia:["Euro (€)","Tere / Aitäh"],Finland:["Euro (€)","Hei / Kiitos"],UAE:["UAE dirham (AED)","Marhaba / Shukran"]};
 const PLUG={UAE:"UK-style 3-pin (type G)"};
 // departures (local time where you leave from)
-const DEPS=[["2026-11-25T16:35","Flight Sydney to Paris"],["2026-11-30T10:00","TGV to Strasbourg"],["2026-12-02T09:45","Train to Colmar"],["2026-12-03T09:08","ICE to Cologne"],["2026-12-05T09:45","Train to Rothenburg"],["2026-12-07","Train to Nuremberg"],["2026-12-09","Train to Neuschwanstein"],["2026-12-10","Train to Dresden"],["2026-12-12","Train to Prague"],["2026-12-14","Night train to Krakow"],["2026-12-18","Train to Warsaw"],["2026-12-19","Night bus to Vilnius"],["2026-12-22","Bus to Riga"],["2026-12-24","Bus to Tallinn"],["2026-12-27T16:30","Silja Line ferry to Helsinki"],["2027-01-01","Santa Claus Express to Rovaniemi"],["2027-01-05T09:10","Finnair AY0532 to Helsinki"],["2027-01-05T15:50","Emirates EK168 to Dubai"],["2027-01-09T10:15","Flight home to Sydney"]];
+const DEPS=[["2026-11-25T16:35", "Flight Sydney to Paris"], ["2026-11-30T10:08", "OUIGO 7691 to Strasbourg"], ["2026-12-02T09:45", "Train to Colmar"], ["2026-12-03T09:08", "TGV 9561 to Mannheim, then IC 2047 to Cologne"], ["2026-12-05T09:45", "Train to Rothenburg from Köln Messe/Deutz"], ["2026-12-07T09:05", "Train to Nuremberg"], ["2026-12-09T07:30", "ICE 983 to Munich"], ["2026-12-09T10:00", "FlixBus to Neuschwanstein"], ["2026-12-09T16:15", "FlixBus back to Munich"], ["2026-12-10T08:34", "ICE 1100 to Erfurt, then Dresden"], ["2026-12-12T08:09", "Railjet rj 251 to Prague"], ["2026-12-15T07:08", "EC 123 to Kraków"], ["2026-12-18T11:02", "EIP 3552 to Warsaw"], ["2026-12-19T21:30", "Night bus to Vilnius (Zachodnia)"], ["2026-12-22T09:00", "Lux Express to Riga"], ["2026-12-24T07:00", "Lux Express to Tallinn"], ["2026-12-27T16:30", "Tallink MyStar ferry to Helsinki"], ["2027-01-01T19:29", "Santa Claus Express to Rovaniemi"], ["2027-01-05T09:10", "Finnair AY532 to Helsinki"], ["2027-01-05T15:50", "Emirates EK168 to Dubai"], ["2027-01-09T10:15", "Emirates EK412 home to Sydney"]];
 const COLMAR = {ll:[7.3585,48.0794]};
 const TRIP_IDS = ["250","276","203","616","440","428","233","246","784"];
 const DAYCOL = ["#c0182a","#1d5a4a","#2f6fb0","#b8861f","#7b3fa0","#d0601a","#0f7d8c"];
@@ -732,15 +426,15 @@ function shortD(s){const t=parseD(s);return `${t.getDate()} ${MONTHS[t.getMonth(
 function todayStr(){const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
 function range(c){const a=c.days[0].d,b=c.days[c.days.length-1].d;return a===b?shortD(a):`${shortD(a)} – ${shortD(b)}`}
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
-function mapsUrl(name,c,s){return s?`https://maps.apple.com/?daddr=${s[3]},${s[2]}&dirflg=w&q=${encodeURIComponent(name)}`:"https://maps.apple.com/?q="+encodeURIComponent(name+", "+(c.short||c.name))}
+function mapsUrl(name,c,s){return s?(s[6]?`https://maps.apple.com/?daddr=${encodeURIComponent(s[6])}&dirflg=w`:`https://maps.apple.com/?daddr=${s[3]},${s[2]}&dirflg=w&q=${encodeURIComponent(name)}`):"https://maps.apple.com/?q="+encodeURIComponent(name+", "+(c.short||c.name))}
 // number stops with coordinates per city
 const ORIG=JSON.parse(JSON.stringify(CITIES.map(c=>c.days.map(d=>d.s))));
-let EDITS={};try{EDITS=JSON.parse(localStorage.getItem("edits")||"{}")}catch(e){}
+let EDITS={};try{EDITS=JSON.parse(localStorage.getItem("edits2")||"{}")}catch(e){}
 CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e)d.s=e}));
 function renumber(){CITIES.forEach(c=>c.days.forEach(d=>{let n=0;d.s.forEach(s=>{s.num=(s[2]!=null)?++n:null})}))}
 renumber();
-function saveDay(c,d){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,6));try{localStorage.setItem("edits",JSON.stringify(EDITS))}catch(e){}}
-function resetDay(c,d){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}try{localStorage.setItem("edits",JSON.stringify(EDITS))}catch(e){}}
+function saveDay(c,d){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}}
+function resetDay(c,d){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}}
 const isEdited=(c,d)=>!!(EDITS[c.id]&&EDITS[c.id][d.d]);
 function cityForDate(ds){
   const hits=CITIES.filter(c=>c.days.some(d=>d.d===ds));if(hits.length<2)return hits[0]||null;
@@ -896,14 +590,15 @@ function renderStrip(){
 function nextLeg(c){const i=CITIES.indexOf(c),n=CITIES[i+1];if(!n)return null;const d=LEGS.find(l=>l[0]===c.id&&l[1]===n.id);if(d)return d;
   if(c.id==="rovaniemi")return ["rovaniemi","dubai","flight","5 Jan","Finnair to Helsinki, then Emirates to Dubai"];return null}
 const MODE={train:"Train",night:"Night train",bus:"Bus",ferry:"Ferry",flight:"Flight"};
-function parseT(ds,t){const m=String(t||"").match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return null;let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||(String(t).match(/\b(am|pm)\b/i)||[])[1]||"").toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;if(h>23)return null;const d=parseD(ds);d.setHours(h,mi,0,0);return d}
+function parseT(ds,t){const W={morning:9,afternoon:14,evening:18,night:21,"after dark":20},w=String(t||"").toLowerCase().trim();if(W[w]!=null){const d=parseD(ds);d.setHours(W[w],0,0,0);return d}const m=String(t||"").match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return null;let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||(String(t).match(/\b(am|pm)\b/i)||[])[1]||"").toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;if(h>23)return null;const d=parseD(ds);d.setHours(h,mi,0,0);return d}
 function untilTxt(ms){const m=Math.round(ms/6e4);if(m<1)return "now";if(m<60)return `in ${m} min`;const h=Math.floor(m/60),r=m%60;if(h<24)return `in ${h} hr${h>1?"s":""}${r?` ${r} min`:""}`;const d=Math.round(h/24);return `in ${d} day${d>1?"s":""}`}
 function nextDep(){const now=new Date();for(const [t,label] of DEPS){const hasT=t.includes("T"),d=hasT?new Date(t):parseD(t);if(!hasT)d.setHours(23,59);if(d>now)return {d,label,hasT}}return null}
 function nowCard(){
   const now=new Date(),td=todayStr(),tc=cityForDate(td);let parts=[],upT=null;
   if(tc){const day=tc.days.find(d=>d.d===td);let nxt=null;
     let lastPast=-1;day.s.forEach((s,i)=>{const t=parseT(td,s[0]);if(t&&t<new Date(now-30*6e4))lastPast=i});
-    for(let i=lastPast+1;i<day.s.length;i++){const s=day.s[i],t=parseT(td,s[0]);if(t&&t<new Date(now-30*6e4))continue;nxt={s,t};break}
+    const laterTimed=day.s.slice(lastPast+1).some(x=>{const t=parseT(td,x[0]);return t&&t>=now});
+    for(let i=lastPast+1;i<day.s.length;i++){const s=day.s[i],t=parseT(td,s[0]);if(t&&t<new Date(now-30*6e4))continue;if(!t&&now.getHours()>=17&&laterTimed)continue;nxt={s,t};break}
     if(nxt&&!nxt.t&&now.getHours()>=21)nxt=null;
     upT=nxt&&nxt.t;if(nxt||(!day.s.length&&now.getHours()<21))parts.push(`<div class="nowrow"><span class="lab">Up next</span><b>${nxt?esc(nxt.s[1]):"Free time in "+esc(tc.name)}</b>${nxt&&nxt.t?`<span class="when">${esc(nxt.s[0])}, ${untilTxt(nxt.t-now)}</span>`:""}</div>`)}
   const dp=nextDep();const dupe=dp&&tc&&(()=>{if(upT&&Math.abs(dp.d-upT)<6e5)return true;const day=tc.days.find(d=>d.d===td);return !dp.hasT&&dp.d.toDateString()===now.toDateString()&&day&&day.s.some(s=>/train|bus|ferry|flight|\bIC\b|ICE|EuroCity|railjet|Express|Silja|Finnair|Emirates/i.test(s[1])&&parts.join("").includes(esc(s[1])))})();
@@ -948,7 +643,7 @@ function renderCity(){
 }
 let editing=false;
 function km(a,b){return d3.geoDistance(a,b)*6371}
-function walkTxt(k){if(k<.06)return null;if(k>4)return `${k.toFixed(1)} km, take transport`;const m=Math.max(1,Math.round(k*1.3/4.8*60));return `${m} min walk, ${k<1?Math.round(k*1000/10)*10+" m":k.toFixed(1)+" km"}`}
+function walkTxt(k){if(k<.06||k>40)return null;if(k>4)return `${k.toFixed(1)} km, take transport`;const m=Math.max(1,Math.round(k*1.3/4.8*60));return `${m} min walk, ${k<1?Math.round(k*1000/10)*10+" m":k.toFixed(1)+" km"}`}
 const CUR={France:"EUR",Germany:"EUR",Lithuania:"EUR",Latvia:"EUR",Estonia:"EUR",Finland:"EUR",Czechia:"CZK",Poland:"PLN",UAE:"AED"};
 const SYM={EUR:"€",CZK:"Kč",PLN:"zł",AED:"AED"};
 let RATES={EUR:1/1.66,CZK:15.1,PLN:2.56,AED:2.40},ratesLive=false;   // 1 AUD = x
