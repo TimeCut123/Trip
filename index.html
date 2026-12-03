@@ -672,7 +672,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=38;
+const APPV=39;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -1088,11 +1088,11 @@ function locate(quiet){
   if(!navigator.geolocation){toast("Location isn’t available on this device");return}
   if(watchId!==null&&myPos){if(!quiet)fitPoints(box(myPos,.012,.007),6000,44);return}
   btn.classList.add("busy");firstFix=true;
-  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];myFix={t:Date.now(),v:p.coords.speed};if(compassOn&&smooth==null&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;btn.classList.remove("busy");btn.classList.add("on");drawMe();
+  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];myFix={t:Date.now(),v:p.coords.speed};if(compassOn&&smooth==null&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;try{localStorage.setItem("locUsed","1")}catch(x){}btn.classList.remove("busy");btn.classList.add("on");drawMe();
       if(firstFix){firstFix=false;if(!quiet)fitPoints(box(myPos,.012,.007),6000,44)}
       tripTick();
       if(selected&&!editing&&!document.querySelector(".stops input"))renderCityKeepScroll()},
-    e=>{btn.classList.remove("busy");watchId=null;toast(e.code===1?"Location is turned off for this site. Allow it in Settings → Safari → Location.":"Couldn’t find your location. Try again outside.")},
+    e=>{btn.classList.remove("busy");watchId=null;if(quiet)return;toast(e.code===1?"Location is turned off for this site. Allow it in Settings → Safari → Location.":"Couldn’t find your location. Try again outside.")},
     {enableHighAccuracy:true,maximumAge:15000,timeout:20000});
 }
 let lastRC=0;function renderCityKeepScroll(){if(Date.now()-lastRC<20000)return;lastRC=Date.now();const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st}
@@ -1164,8 +1164,13 @@ function tripTick(){
   if(box.hidden){box.hidden=false;document.body.classList.add("tripOn")}
   const h=document.querySelector("header");if(h)box.style.top=Math.max(0,h.getBoundingClientRect().bottom-14)+"px";
 }
-// turn location on by itself during a journey, but only if it has been allowed before (never asks)
-function autoLocate(){if(watchId!==null||!navigator.geolocation)return;try{navigator.permissions&&navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"&&watchId===null)locate(true)}).catch(()=>{})}catch(e){}}
+// location turns on by itself when the app opens (and during journeys), without zooming the map.
+// It only does this if location is already allowed, or you've used it in this app before, so it never surprises family with a question.
+function autoLocate(){if(watchId!==null||!navigator.geolocation)return;let used=false;try{used=localStorage.getItem("locUsed")==="1"}catch(e){}
+  const go=()=>{if(watchId===null)locate(true)};
+  try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"||(r.state==="prompt"&&used))go()}).catch(()=>{if(used)go()});else if(used)go()}catch(e){if(used)go()}}
+addEventListener("appready",()=>setTimeout(autoLocate,400),{once:true});if(window.__appReady)setTimeout(autoLocate,400);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(autoLocate,500)});
 setInterval(tripTick,30e3);onLoaded(()=>setTimeout(tripTick,1200));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tripTick()});
 addEventListener("resize",()=>{if(tripCur)tripTick()});
 try{if(!IOSPERM&&localStorage.getItem("compassPref")==="1")startCompass()}catch(e){}
