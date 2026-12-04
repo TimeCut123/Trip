@@ -1,0 +1,242 @@
+// Europe Christmas trip: two-way sync between the trip app and the Google Calendar.
+// After you run "setup" once, it runs by itself every 5 hours.
+//  - Edits made in the app (by anyone) update the matching calendar events.
+//  - Events you add, move, rename or delete in the calendar update the app for everyone.
+
+const CAL_NAME = 'Europe Christmas 2026';
+const FB = 'https://europe-trip-123-default-rtdb.europe-west1.firebasedatabase.app/families/fwk8mm839m9qln2m4qrhhvlx/days';
+const APP = 'https://timecut123.github.io/Trip/index.html';
+const START = new Date('2026-11-24T00:00:00Z'), END = new Date('2027-01-11T00:00:00Z');
+const TZ = {paris:'Europe/Paris', strasbourg:'Europe/Paris', cologne:'Europe/Berlin', rothenburg:'Europe/Berlin', nuremberg:'Europe/Berlin',
+  munich:'Europe/Berlin', dresden:'Europe/Berlin', prague:'Europe/Prague', krakow:'Europe/Warsaw', warsaw:'Europe/Warsaw', vilnius:'Europe/Vilnius',
+  riga:'Europe/Riga', tallinn:'Europe/Tallinn', helsinki:'Europe/Helsinki', rovaniemi:'Europe/Helsinki', dubai:'Asia/Dubai'};
+
+// Run this once. It asks for permission, then turns on the automatic sync.
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sync').timeBased().everyHours(5).create();
+  sync();
+  Logger.log('Sync is on. It now runs every 5 hours.');
+}
+
+function sync() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try { runSync(); } finally { lock.releaseLock(); }
+}
+
+function runSync() {
+  const P = PropertiesService.getScriptProperties();
+  const cal = CalendarApp.getCalendarsByName(CAL_NAME)[0];
+  if (!cal) throw new Error('Calendar not found: ' + CAL_NAME);
+  const cities = loadCities();
+  const remote = fbGet() || {};
+  const state = JSON.parse(P.getProperty('state') || 'null');
+  const events = cal.getEvents(START, END).filter(e => !e.isAllDayEvent());
+  const evMap = {}; events.forEach(e => evMap[e.getId()] = e);
+  const days = {};
+  const dayOf = key => {
+    if (days[key]) return days[key];
+    const r = remote[key];
+    if (r && r.j && !r.reset) return days[key] = JSON.parse(r.j);
+    return days[key] = baseDay(cities, key);
+  };
+
+  // First run: link the calendar's events to the app's stops. Nothing is changed.
+  if (!state) {
+    const links = {}, sigs = {}, snap = {}, prev = {};
+    cities.list.forEach(c => c.days.forEach(d => { const k = c.id + '~' + d.d; prev[k] = snapOf(dayOf(k)); }));
+    events.forEach(e => {
+      const key = keyFor(e, cities); if (!key) { sigs[e.getId()] = sig(e); return; }
+      const stops = dayOf(key), m = bestMatch(e.getTitle(), stops, timeOf(e, key));
+      if (m != null) links[e.getId()] = {key, name: stops[m][1]};
+      sigs[e.getId()] = sig(e);
+    });
+    Object.keys(remote).forEach(k => snap[k] = (remote[k] && remote[k].at) || 0);
+    P.setProperty('state', JSON.stringify({links, sigs, snap, prev}));
+    return;
+  }
+
+  const {links, sigs, snap} = state, prev = state.prev || {};
+  const changed = {}, touched = {};
+
+  // 1) App -> Calendar: days edited in the app since the last run.
+  Object.keys(remote).forEach(key => {
+    const r = remote[key];
+    if (!r || !r.at) return;
+    if (r.src === 'cal' || (snap[key] || 0) >= r.at) { snap[key] = Math.max(snap[key] || 0, r.at); return; }
+    snap[key] = r.at;
+    const stops = r.reset || !r.j ? baseDay(cities, key) : JSON.parse(r.j);
+    days[key] = stops;
+    appToCal(cal, key, stops, links, sigs, evMap, touched, prev[key] || {});
+    prev[key] = snapOf(stops);
+  });
+
+  // 2) Calendar -> App: events added, changed or deleted in the calendar.
+  const seen = {};
+  events.forEach(e => {
+    const id = e.getId(); seen[id] = 1;
+    if (touched[id]) return;
+    const s = sig(e);
+    if (sigs[id] === s) return;
+    const L = links[id], newKey = keyFor(e, cities);
+    if (L) {
+      const stops = dayOf(L.key), i = stops.findIndex(x => x[1] === L.name);
+      if (i >= 0 && newKey === L.key) {
+        const st = stops[i];
+        st[0] = timeOf(e, L.key);
+        if (e.getTitle() !== st[1]) { st[1] = e.getTitle(); L.name = st[1]; }
+        const loc = e.getLocation();
+        if (loc && loc !== st[6]) { const g = geo(loc); if (g) { st[2] = g[0]; st[3] = g[1]; } st[6] = loc; }
+        sortDay(stops); changed[L.key] = 1;
+      } else {
+        if (i >= 0) { stops.splice(i, 1); changed[L.key] = 1; }
+        if (newKey) { const ns = dayOf(newKey); addStop(e, newKey, ns); links[id] = {key: newKey, name: e.getTitle()}; changed[newKey] = 1; }
+        else delete links[id];
+      }
+    } else if (sigs[id] === undefined && newKey) {
+      const stops = dayOf(newKey);
+      const m = bestMatch(e.getTitle(), stops, timeOf(e, newKey));
+      if (m == null) { addStop(e, newKey, stops); changed[newKey] = 1; links[id] = {key: newKey, name: e.getTitle()}; }
+      else links[id] = {key: newKey, name: stops[m][1]};
+    }
+    sigs[id] = s;
+  });
+  Object.keys(sigs).forEach(id => {
+    if (seen[id] || touched[id]) return;
+    const L = links[id];
+    if (L) { const stops = dayOf(L.key), i = stops.findIndex(x => x[1] === L.name); if (i >= 0) { stops.splice(i, 1); changed[L.key] = 1; } }
+    delete sigs[id]; delete links[id];
+  });
+
+  Object.keys(changed).forEach(key => { const at = Date.now(); fbPut(key, {j: JSON.stringify(days[key]), at, src: 'cal'}); snap[key] = at; prev[key] = snapOf(days[key]); });
+  P.setProperty('state', JSON.stringify({links, sigs, snap, prev}));
+}
+
+// Make the calendar match one day of the app.
+function snapOf(stops) { const o = {}; stops.forEach(s => o[s[1]] = [s[0] || '', s[2], s[3]]); return o; }
+function appToCal(cal, key, stops, links, sigs, evMap, touched, before) {
+  const linked = Object.keys(links).filter(id => links[id].key === key && evMap[id]);
+  const used = {};
+  const unmatchedStops = [];
+  stops.forEach(st => {
+    const id = linked.find(x => !used[x] && links[x].name === st[1]);
+    if (id) { used[id] = 1; updateEvent(evMap[id], st, key, before[st[1]]); touched[id] = 1; sigs[id] = sig(evMap[id]); }
+    else unmatchedStops.push(st);
+  });
+  // a stop that was renamed in the app keeps its calendar event
+  let spare = linked.filter(x => !used[x]);
+  unmatchedStops.forEach(st => {
+    const t = toDate(key, st[0]), words = norm(st[1]);
+    const id = spare.find(x => { const b = before[links[x].name]; const sameTime = b && b[0] && b[0] === st[0];
+      const shared = norm(links[x].name).some(w => words.includes(w)); return (sameTime || shared) && !stops.some(y => y[1] === links[x].name); });
+    if (id) {
+      spare = spare.filter(x => x !== id); used[id] = 1; const old = before[links[id].name];
+      evMap[id].setTitle(st[1]); links[id].name = st[1]; updateEvent(evMap[id], st, key, old); touched[id] = 1; sigs[id] = sig(evMap[id]);
+    } else if (st[0] && toDate(key, st[0])) {
+      const start = toDate(key, st[0]), end = new Date(start.getTime() + 3600e3);
+      const ev = cal.createEvent(st[1], start, end, {location: locText(st), description: st[4] || ''});
+      evMap[ev.getId()] = ev; links[ev.getId()] = {key, name: st[1]}; sigs[ev.getId()] = sig(ev); touched[ev.getId()] = 1;
+    }
+  });
+  // removed in the app: delete it (deleted events stay in Google Calendar's Bin for 30 days)
+  spare.forEach(id => {
+    const st = stops.find(x => x[1] === links[id].name);
+    if (st) return;
+    try { evMap[id].deleteEvent(); } catch (e) {}
+    delete links[id]; delete sigs[id]; touched[id] = 1;
+  });
+}
+
+// only what was changed in the app is copied, so the calendar's own details (addresses, notes) are kept
+function updateEvent(ev, st, key, was) {
+  const t = st[0] ? toDate(key, st[0]) : null;
+  const timeChanged = !was || was[0] !== (st[0] || '');
+  if (t && timeChanged && Math.abs(ev.getStartTime() - t) > 30e3) { const dur = ev.getEndTime() - ev.getStartTime(); ev.setTime(t, new Date(t.getTime() + Math.max(dur, 15 * 60e3))); }
+  const moved = st[2] != null && (!was || was[1] == null || Math.abs(was[1] - st[2]) > .0005 || Math.abs(was[2] - st[3]) > .0005);
+  if (moved && !sameLoc(ev.getLocation(), st)) ev.setLocation(locText(st));
+}
+
+// ---------- helpers ----------
+function loadCities() {
+  const cache = CacheService.getScriptCache();
+  let txt = cache.get('cities');
+  if (!txt) {
+    const html = UrlFetchApp.fetch(APP + '?t=' + Date.now(), {muteHttpExceptions: true}).getContentText();
+    const i = html.indexOf('const CITIES = ') + 'const CITIES = '.length, j = html.indexOf(';\n', i);
+    txt = html.slice(i, j);
+    try { cache.put('cities', txt, 1800); } catch (e) {}
+  }
+  const list = JSON.parse(txt), byId = {};
+  list.forEach(c => byId[c.id] = c);
+  return {list, byId};
+}
+function baseDay(cities, key) {
+  const [id, ds] = key.split('~'), c = cities.byId[id], d = c && c.days.find(x => x.d === ds);
+  return d ? JSON.parse(JSON.stringify(d.s)).map(s => s.slice(0, 7)) : [];
+}
+function keyFor(e, cities) {
+  const start = e.getStartTime(), cands = [];
+  cities.list.forEach(c => {
+    const tz = TZ[c.id]; if (!tz) return;
+    const ds = Utilities.formatDate(start, tz, 'yyyy-MM-dd');
+    if (c.days.some(d => d.d === ds)) cands.push(c.id + '~' + ds);
+  });
+  if (!cands.length) return null;
+  if (cands.length === 1) return cands[0];
+  for (const k of cands) if (bestMatch(e.getTitle(), baseDay(cities, k), null) != null) return k;
+  const loc = e.getLocation(), g = loc ? geo(loc) : null;
+  if (g) {
+    let best = cands[0], bd = 1e9;
+    cands.forEach(k => { const c = cities.byId[k.split('~')[0]], d = Math.hypot(c.ll[0] - g[0], c.ll[1] - g[1]); if (d < bd) { bd = d; best = k; } });
+    return best;
+  }
+  const h = +Utilities.formatDate(start, TZ[cands[0].split('~')[0]], 'H');
+  return h < 12 ? cands[0] : cands[cands.length - 1];
+}
+function timeOf(e, key) { return Utilities.formatDate(e.getStartTime(), TZ[key.split('~')[0]], 'h:mm a').toLowerCase(); }
+function toDate(key, t) {
+  const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t || ''); if (!m) return null;
+  let h = +m[1]; const mi = +(m[2] || 0), ap = m[3].toLowerCase();
+  if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+  const [id, ds] = key.split('~');
+  return Utilities.parseDate(ds + ' ' + h + ':' + (mi < 10 ? '0' : '') + mi, TZ[id], 'yyyy-MM-dd H:mm');
+}
+function sig(e) { return [e.getTitle(), e.getStartTime().getTime(), e.getEndTime().getTime(), e.getLocation() || ''].join('|'); }
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !['the', 'and', 'with', 'for'].includes(w)); }
+function bestMatch(title, stops, time) {
+  const a = norm(title); if (!a.length) return null;
+  let best = null, bs = 0;
+  stops.forEach((st, i) => {
+    if (st[1] === title) { best = i; bs = 9; return; }
+    const b = norm(st[1]); if (!b.length) return;
+    const inter = a.filter(w => b.includes(w)).length, sc = inter / Math.min(a.length, b.length) + (time && st[0] === time ? .3 : 0);
+    if (sc > bs) { bs = sc; best = i; }
+  });
+  return bs >= .6 ? best : null;
+}
+function addStop(e, key, stops) {
+  const loc = e.getLocation() || '', g = loc ? geo(loc) : null;
+  stops.push([timeOf(e, key), e.getTitle(), g ? g[0] : null, g ? g[1] : null, '', 0, loc]);
+  sortDay(stops);
+}
+function mins(t) { const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t || ''); if (!m) return null; let h = +m[1] % 12; if (m[3].toLowerCase() === 'pm') h += 12; return h * 60 + +(m[2] || 0); }
+function sortDay(stops) {
+  let last = -1;
+  const k = stops.map((x, i) => { const t = mins(x[0]); if (t != null) last = t; return {x, i, t: t != null ? t : last}; });
+  k.sort((a, b) => (a.t - b.t) || (a.i - b.i));
+  k.forEach((o, i) => stops[i] = o.x);
+}
+function locText(st) { return st[6] || (st[2] != null ? st[3] + ',' + st[2] : ''); }
+function sameLoc(loc, st) { if (!loc) return false; if (st[6] && loc === st[6]) return true; const g = geo(loc); return !!g && Math.abs(g[0] - st[2]) < .0008 && Math.abs(g[1] - st[3]) < .0008; }
+function geo(loc) {
+  const m = /^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/.exec(loc); if (m) return [+m[2], +m[1]];
+  const cache = CacheService.getScriptCache(), k = 'g:' + Utilities.base64Encode(loc).slice(0, 200), hit = cache.get(k);
+  if (hit) return hit === 'x' ? null : JSON.parse(hit);
+  let out = null;
+  try { const r = Maps.newGeocoder().geocode(loc); if (r.status === 'OK' && r.results.length) { const p = r.results[0].geometry.location; out = [+p.lng.toFixed(5), +p.lat.toFixed(5)]; } } catch (e) {}
+  cache.put(k, out ? JSON.stringify(out) : 'x', 21600);
+  return out;
+}
+function fbGet() { const r = UrlFetchApp.fetch(FB + '.json', {muteHttpExceptions: true}); if (r.getResponseCode() !== 200) throw new Error('Shared edits not reachable: ' + r.getContentText()); return JSON.parse(r.getContentText()); }
+function fbPut(key, obj) { UrlFetchApp.fetch(FB + '/' + encodeURIComponent(key) + '.json', {method: 'put', contentType: 'application/json', payload: JSON.stringify(obj), muteHttpExceptions: true}); }
