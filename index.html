@@ -21,6 +21,29 @@
 #trip .tr-bar{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(230,201,149,.18);overflow:hidden}
 #trip .tr-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#b98d4e,#f0d49d);transition:width 1s ease}
 body.tripOn #mapmsg{top:calc(env(safe-area-inset-top,0px) + 150px)}
+
+.trow{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.tbtn{font:inherit;font-size:1.05rem;padding:.55rem .9rem;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,.15));background:color-mix(in srgb,var(--gold,#c9a46c) 12%,transparent);color:var(--ink);font-variant-numeric:tabular-nums;min-width:8.5rem}
+.wheels{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;height:200px;padding:0 .4rem;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);overflow:hidden}
+.wheels[hidden]{display:none}
+.wheels .wbar{position:absolute;left:.4rem;right:.4rem;top:80px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--gold,#c9a46c) 20%,transparent);pointer-events:none}
+.wheel{position:relative;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;padding:80px 0;box-sizing:border-box;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel .wi{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:1.2rem;font-variant-numeric:tabular-nums;color:var(--muted);transition:color .15s}
+.wheel .wi.on{color:var(--ink);font-weight:500}
+.wclear{justify-self:end;border:0;background:none;color:var(--accent);font:inherit;font-size:.85rem;padding:.2rem 0}
+.locbtns{display:flex;flex-wrap:wrap;gap:.4rem}
+body.picking #trip,body.picking .locate,body.picking #mapmsg{visibility:hidden}
+#picker .pk-top{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:60;background:rgba(24,21,18,.9);color:#f6efe2;padding:.6rem 1rem;border-radius:14px;font-size:.88rem;text-align:center;width:max-content;max-width:calc(100% - 2rem)}
+#picker .pk-pin{position:fixed;z-index:59;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+#picker .pk-pin i{position:absolute;left:50%;bottom:-3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(42,37,33,.45)}
+#picker .pk-btns{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;gap:.6rem}
+#picker .pk-btns button{font:inherit;font-size:1rem;padding:.75rem 1.2rem;white-space:nowrap;border-radius:16px;border:1px solid rgba(201,164,108,.6);background:rgba(24,21,18,.9);color:#f6efe2}
+#picker .pk-btns .pk-ok{background:#c9a46c;color:#1d1a16;border-color:#c9a46c;font-weight:500}
+#undoT{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:1rem;background:var(--ink);color:var(--bg);padding:.55rem .6rem .55rem 1rem;border-radius:14px;font-size:.88rem;z-index:55;transition:.25s;pointer-events:none;max-width:calc(100% - 2rem)}
+#undoT.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#undoT button{border:0;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);font:inherit;font-weight:500;padding:.35rem .8rem;border-radius:10px}
+.fambox{margin:1rem 0 .4rem}.famst{font-size:.9rem;margin:.2rem 0 .6rem}.famst.on{color:#5a9a5f}.famst.error,.famst.offline{color:#b8834a}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://services.arcgisonline.com" crossorigin><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
@@ -672,7 +695,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=40;
+const APPV=41;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -718,8 +741,55 @@ let EDITS={};try{EDITS=JSON.parse(localStorage.getItem("edits2")||"{}")}catch(e)
 CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e)d.s=e}));
 function renumber(){CITIES.forEach(c=>c.days.forEach(d=>{let n=0;d.s.forEach(s=>{s.num=(s[2]!=null)?++n:null})}))}
 renumber();
-function saveDay(c,d){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}}
-function resetDay(c,d){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}}
+function saveDay(c,d,fromFamily){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}
+  if(!fromFamily)famPush(c.id,d.d,EDITS[c.id][d.d])}
+function resetDay(c,d,fromFamily){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}
+  if(!fromFamily)famPush(c.id,d.d,null)}
+// ---------- shared family edits (Firebase): anyone with the family link sees and makes the same edits ----------
+const FB="https://europe-trip-123-default-rtdb.europe-west1.firebasedatabase.app";
+let FAM=null;try{FAM=localStorage.getItem("famCode")}catch(e){}
+(function(){const m=/[#&?]family=([a-z0-9]{20,40})/i.exec(location.hash+location.search);if(m){FAM=m[1].toLowerCase();try{localStorage.setItem("famCode",FAM);localStorage.setItem("famJustJoined","1")}catch(e){}
+  try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
+let EDAT={},PEND={};try{EDAT=JSON.parse(localStorage.getItem("edat1")||"{}");PEND=JSON.parse(localStorage.getItem("pend1")||"{}")}catch(e){}
+let famStatus=FAM?"connecting":"off",famLast=0;
+const famKey=(id,ds)=>id+"~"+ds;
+function famSave(){try{localStorage.setItem("edat1",JSON.stringify(EDAT));localStorage.setItem("pend1",JSON.stringify(PEND))}catch(e){}}
+function famPush(id,ds,stops){const k=famKey(id,ds),at=Date.now();EDAT[k]=at;if(!FAM){famSave();return}
+  PEND[k]={j:stops?JSON.stringify(stops):null,reset:!stops,at};famSave();famFlush()}
+let flushing=false;
+function famFlush(){if(!FAM||flushing||!navigator.onLine)return;const ks=Object.keys(PEND);if(!ks.length)return;flushing=true;
+  Promise.all(ks.map(k=>{const sent=PEND[k];return fetch(`${FB}/families/${FAM}/days/${encodeURIComponent(k)}.json`,{method:"PUT",body:JSON.stringify(sent)}).then(r=>{if(!r.ok)throw 0;if(PEND[k]&&PEND[k].at===sent.at)delete PEND[k]})}))
+   .then(()=>{famStatus="on";famLast=Date.now()}).catch(()=>{famStatus=navigator.onLine?"error":"offline"}).finally(()=>{flushing=false;famSave();paintFam()})}
+function famApply(k,v){if(!v||!v.at)return false;if((EDAT[k]||0)>=v.at)return false;
+  const [id,ds]=k.split("~"),c=byId[id],d=c&&c.days.find(x=>x.d===ds);if(!d)return false;
+  EDAT[k]=v.at;
+  if(v.reset||!v.j)resetDay(c,d,true);else{try{d.s=JSON.parse(v.j);saveDay(c,d,true)}catch(e){return false}}
+  return true}
+let famQueued=false;
+function famRefresh(){if(famQueued)return;famQueued=true;setTimeout(()=>{famQueued=false;
+  const ed=document.getElementById("editor");if(ed&&ed.open){famRefresh();return}
+  renumber();if(selected){const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st}else if(typeof renderOverview==="function")renderOverview();drawStops()},300)}
+function famMerge(all){let n=0;Object.entries(all||{}).forEach(([k,v])=>{if(famApply(decodeURIComponent(k),v))n++});
+  // anything changed on this phone that the family doesn't have yet gets shared too
+  Object.keys(EDITS).forEach(id=>Object.keys(EDITS[id]).forEach(ds=>{const k=famKey(id,ds);if(!all||!all[encodeURIComponent(k)]&&!all[k]){if(!PEND[k])PEND[k]={j:JSON.stringify(EDITS[id][ds]),reset:false,at:EDAT[k]||Date.now()}}}));
+  famSave();famFlush();famSave();if(n){famRefresh();toast(n===1?"A family edit was added":"Family edits were added")}}
+let famES=null;
+function famStart(){if(!FAM||famES)return;
+  fetch(`${FB}/families/${FAM}/days.json`).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{famStatus="on";famLast=Date.now();famMerge(j||{});paintFam()})
+    .catch(()=>{famStatus=navigator.onLine?"error":"offline";paintFam()});
+  try{famES=new EventSource(`${FB}/families/${FAM}/days.json`);
+    const on=e=>{try{const m=JSON.parse(e.data);if(!m)return;famStatus="on";famLast=Date.now();
+      if(m.path==="/"){if(e.type==="put")famMerge(m.data||{});else Object.entries(m.data||{}).forEach(([k,v])=>{if(famApply(decodeURIComponent(k),v))famRefresh()})}
+      else{const k=decodeURIComponent(m.path.slice(1).split("/")[0]);if(famApply(k,m.data)){famSave();famRefresh();toast("Updated by family")}}paintFam()}catch(x){}};
+    famES.addEventListener("put",on);famES.addEventListener("patch",on);famES.onerror=()=>{if(!navigator.onLine)famStatus="offline";else if(Date.now()-famLast>30e3)famStatus="connecting";paintFam()}}catch(e){}}
+addEventListener("online",()=>{famFlush();if(FAM&&!famES)famStart()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")famFlush()});
+function famLink(){return location.origin+location.pathname+"#family="+FAM}
+function paintFam(){const el=document.getElementById("famBox");if(!el)return;
+  if(!FAM){el.innerHTML=`<p class="famst">Edits stay on this phone. Open the family link once to share edits with everyone.</p>`;return}
+  const st={on:"Shared edits on ✓",connecting:"Connecting to family edits…",offline:"Offline: your edits will share when you're back online",error:"Couldn't reach family edits. Will keep trying."}[famStatus]||"";
+  const pend=Object.keys(PEND).length;
+  el.innerHTML=`<p class="famst ${famStatus}">${st}${pend&&famStatus!=="on"?` · ${pend} waiting to send`:""}</p><div class="fambtns"><button type="button" class="savebtn" id="famCopy">Copy family link</button></div><p class="edhint">Anyone with this link can see and change the plan. Only share it with family.</p>`;
+  el.querySelector("#famCopy").onclick=()=>{const l=famLink();(navigator.share?navigator.share({title:"Europe Christmas trip map",url:l}):navigator.clipboard.writeText(l).then(()=>toast("Family link copied"))).catch(()=>{})}}
 const isEdited=(c,d)=>!!(EDITS[c.id]&&EDITS[c.id][d.d]);
 function cityForDate(ds){
   const hits=CITIES.filter(c=>c.days.some(d=>d.d===ds));if(hits.length<2)return hits[0]||null;
@@ -902,10 +972,10 @@ function renderOverview(){
   const now=nowCard();
   content.innerHTML=`<div class="head"><h2>The route</h2><p>16 cities, 9 countries, 47 days</p></div>${now}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
-  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div class="next">App version ${APPV}</div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
+  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div id="famBox" class="fambox"></div><div class="next">App version ${APPV}</div><div class="next">Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan.</div>`;
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb){sb.onclick=()=>saveOffline();paintSave()}
-  const nb=document.getElementById("snapBtn");if(nb){nb.onclick=()=>geoCheck(true);paintSnap()}
+  const nb=document.getElementById("snapBtn");if(nb){nb.onclick=()=>geoCheck(true);paintSnap()}paintFam();
 }
 function renderCity(){
   const c=byId[selected],d=dayObj(),td=todayStr(),nx=nextLeg(c);
@@ -976,51 +1046,95 @@ function renderStops(c,d){
     if(s.num)prev=s;
     const fromMe=myPos&&s.num?km(myPos,[s[2],s[3]]):null;
     h+=`<li class="stop${s.num&&s.num===hlStop?" hl":""}${s[5]?" idea":""}" id="stop-${s.num||"x"+i}"><span class="n${s.num?"":" none"}">${s.num||"–"}</span><div>${s[0]?`<div class="t">${esc(s[0])}</div>`:""}${s.num&&!editing?`<button class="nm" type="button" data-n="${s.num}">${esc(s[1])}</button>`:`<div class="nm">${esc(s[1])}</div>`}${s[5]?`<span class="tag">Idea</span>`:""}${s[4]?`<div class="note">${esc(s[4])}</div>`:""}${INFO[s[1]]&&!editing?`<button type="button" class="aboutlink" data-name="${esc(s[1])}">About this place ›</button>`:""}${fromMe!=null&&fromMe<50?`<div class="fromme">${fromMe<1?Math.round(fromMe*1000/10)*10+" m":fromMe.toFixed(1)+" km"} from you</div>`:""}</div>`+
-      (editing?`<span class="ed"><button type="button" class="ic" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button type="button" class="ic" data-edit="${i}" aria-label="Edit">✎</button><button type="button" class="ic del" data-del="${i}" aria-label="Delete">✕</button></span>`
+      (editing?`<span class="ed"><button type="button" class="ic" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button type="button" class="ic" data-down="${i}" aria-label="Move down"${i===d.s.length-1?" disabled":""}>↓</button><button type="button" class="ic" data-edit="${i}" aria-label="Edit">✎</button><button type="button" class="ic del" data-del="${i}" aria-label="Delete">✕</button></span>`
        :s.num?`<a href="${mapsUrl(s[1],c,s)}" target="_blank" rel="noopener">Directions</a>`:"<span></span>")+`</li>`;
   });
   h+='</ol>';
-  if(editing)h+=`<div class="edrow"><button type="button" class="savebtn" id="addStop">+ Add stop</button>${isEdited(c,d)?`<button type="button" class="linkbtn" id="resetDay">Undo all my changes to this day</button>`:""}<p class="edhint">Changes save on this phone only.</p></div>`;
+  if(editing)h+=`<div class="edrow"><button type="button" class="savebtn" id="addStop">+ Add stop</button>${isEdited(c,d)?`<button type="button" class="linkbtn" id="resetDay">Reset this day to the original plan</button>`:""}<p class="edhint">${FAM?"Changes are shared with everyone who has the family link.":"Changes save on this phone only. Open the family link to share them."}</p></div>`;
   return h;
 }
 function wireEdit(c,d){
   const eb=document.getElementById("editBtn");if(eb)eb.onclick=()=>{editing=!editing;renderCity();if(editing){const t=document.querySelector("#content .daytitle");t&&t.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"})}};
   if(!editing)return;
-  content.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm(`Delete “${d.s[i][1]}”?`))return;d.s.splice(i,1);changed(c,d)});
+  content.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del,gone=d.s[i];d.s.splice(i,1);changed(c,d);
+    undoToast(`Deleted “${gone[1]}”`,()=>{d.s.splice(Math.min(i,d.s.length),0,gone);changed(c,d)})});
+  content.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>{const i=+b.dataset.down;if(i>=d.s.length-1)return;[d.s[i+1],d.s[i]]=[d.s[i],d.s[i+1]];changed(c,d)});
   content.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i<1)return;[d.s[i-1],d.s[i]]=[d.s[i],d.s[i-1]];changed(c,d)});
   content.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(c,d,+b.dataset.edit));
   const a=document.getElementById("addStop");if(a)a.onclick=()=>openEditor(c,d,-1);
-  const r=document.getElementById("resetDay");if(r)r.onclick=()=>{if(confirm("Put this day back to the original plan?")){resetDay(c,d);renumber();renderCity();drawStops()}};
+  const r=document.getElementById("resetDay");if(r)r.onclick=()=>{const before=d.s.map(x=>[...x]);resetDay(c,d);renumber();renderCity();drawStops();
+    undoToast("Day reset to the original plan",()=>{d.s=before;changed(c,d)})};
 }
 function changed(c,d){saveDay(c,d);renumber();renderCity();drawStops()}
+function undoToast(msg,undo){let el=document.getElementById("undoT");if(!el){el=document.createElement("div");el.id="undoT";document.body.appendChild(el)}
+  el.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`;el.classList.add("show");clearTimeout(el._t);
+  el.querySelector("button").onclick=()=>{el.classList.remove("show");undo()};el._t=setTimeout(()=>el.classList.remove("show"),6000)}
 // editor sheet
-function openEditor(c,d,i){
-  const s=i>=0?d.s[i]:["","",null,null,""];let ll=s[2]!=null?[s[2],s[3]]:null;
+// ---- time wheels: hour · minutes (5-min steps) · am/pm ----
+function splitT(t){const m=/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t||"");if(!m)return null;let h=+m[1],mi=Math.round((+(m[2]||0))/5)*5,ap=m[3].toLowerCase();if(mi===60){mi=55}return {h:h<1||h>12?12:h,m:mi,ap}}
+const fmtHM=v=>`${v.h}:${String(v.m).padStart(2,"0")} ${v.ap}`;
+function wheel(items,idx,onPick){const w=document.createElement("div");w.className="wheel";w.innerHTML=items.map(x=>`<div class="wi">${x}</div>`).join("");
+  let t=0;const pick=()=>{const k=Math.max(0,Math.min(items.length-1,Math.round(w.scrollTop/40)));w.querySelectorAll(".wi").forEach((e,i)=>e.classList.toggle("on",i===k));onPick(k)};
+  w.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(pick,90)},{passive:true});
+  w.addEventListener("click",e=>{const it=e.target.closest(".wi");if(!it)return;const k=[...w.children].indexOf(it);w.scrollTo({top:k*40,behavior:"smooth"})});
+  requestAnimationFrame(()=>{w.scrollTop=idx*40;pick()});return w}
+// ---- pick a spot on the map: drag the map under the gold pin, then "Use this spot" ----
+function pickOnMap(start,done){
+  const prevPos=typeof panelPos!=="undefined"?panelPos:"mid";if(window.setPanel)window.setPanel("min");
+  document.body.classList.add("picking");
+  const ov=document.createElement("div");ov.id="picker";
+  ov.innerHTML=`<div class="pk-top">Move the map so the pin is on the right spot</div><div class="pk-pin" aria-hidden="true"><svg viewBox="0 0 24 36" width="34" height="50"><path d="M12 35s10-12.2 10-21A10 10 0 0 0 2 14c0 8.8 10 21 10 21z" fill="#c9a46c" stroke="#2a2521" stroke-width="1.5"/><circle cx="12" cy="14" r="4" fill="#2a2521"/></svg><i></i></div><div class="pk-btns"><button type="button" class="pk-no">Cancel</button><button type="button" class="pk-ok">Use this spot</button></div>`;
+  document.body.appendChild(ov);
+  const centre=()=>{const r=document.getElementById("map").getBoundingClientRect(),pn=document.getElementById("panel").getBoundingClientRect(),hd=document.querySelector("header").getBoundingClientRect();
+    const y=Math.round((Math.max(r.top,hd.bottom)+Math.min(r.bottom,pn.top))/2);return {x:Math.round(r.left+r.width/2),y,r}};
+  const place=()=>{const c=centre(),pin=ov.querySelector(".pk-pin");pin.style.left=c.x+"px";pin.style.top=c.y+"px"};
+  setTimeout(()=>{place();if(start)fitPoints(box(start,.0025,.0015),16000,30)},380);addEventListener("resize",place);
+  const end=ll=>{removeEventListener("resize",place);ov.remove();document.body.classList.remove("picking");if(window.setPanel)window.setPanel(prevPos==="min"?"mid":prevPos);done(ll)};
+  ov.querySelector(".pk-no").onclick=()=>end(null);
+  ov.querySelector(".pk-ok").onclick=()=>{const c=centre(),p=T.invert([c.x-c.r.left,c.y-c.r.top]),ll=proj.invert(p);end(ll&&isFinite(ll[0])?[+ll[0].toFixed(5),+ll[1].toFixed(5)]:null)}}
+function sortByTime(d){let last=-1;const k=d.s.map((x,i)=>{const t=parseT(d.d,x[0]);if(t)last=t.getTime();return {x,i,t:t?t.getTime():last}});
+  k.sort((a,b)=>(a.t-b.t)||(a.i-b.i));d.s=k.map(o=>o.x)}
+// ---- the stop editor ----
+function openEditor(c,d,i,keep){
+  const s=i>=0?d.s[i]:["","",null,null,""];
+  const st=keep||{t:s[0]||"",n:s[1]||"",o:s[4]||"",ll:s[2]!=null?[s[2],s[3]]:null};
   const dlg=document.getElementById("editor");
+  const tv=splitT(st.t);
   dlg.innerHTML=`<form method="dialog" class="edform"><h3>${i>=0?"Edit stop":"Add a stop"}</h3>
-   <label>Time<input name="t" value="${esc(s[0]||"")}" placeholder="e.g. 2:30 pm"></label>
-   <label>Place or activity<input name="n" value="${esc(s[1]||"")}" placeholder="e.g. Christmas market" required></label>
-   <label>Note<input name="o" value="${esc(s[4]||"")}" placeholder="Optional"></label>
-   <div class="locrow"><span class="lab">Pin on map</span><b id="locTxt">${ll?"Set":"No pin yet"}</b></div>
-   <div class="locbtns"><button type="button" id="findIt">Find it</button><button type="button" id="hereIt">Use my location</button>${ll?`<button type="button" id="noPin">Remove pin</button>`:""}</div>
+   <label>Place or activity<input name="n" value="${esc(st.n)}" placeholder="e.g. Christmas market" required></label>
+   <div class="trow"><span class="lab">Time</span><button type="button" class="tbtn" id="tBtn">${tv?fmtHM(tv):st.t?esc(st.t):"Set a time"}</button></div>
+   <div class="wheels" id="wheels" hidden><div class="wbar"></div></div>
+   <label>Note<input name="o" value="${esc(st.o)}" placeholder="Optional"></label>
+   <div class="locrow"><span class="lab">Pin on map</span><b id="locTxt">${st.ll?"Pin set ✓":"No pin yet"}</b></div>
+   <div class="locbtns"><button type="button" id="pickIt">📍 Pick on map</button><button type="button" id="findIt">Search by name</button><button type="button" id="hereIt">My location</button>${st.ll?`<button type="button" id="noPin">Remove pin</button>`:""}</div>
    <div id="results"></div>
    <div class="formbtns"><button value="cancel" type="button" id="cancelEd">Cancel</button><button value="ok" class="primary" id="saveEd">Save</button></div></form>`;
-  const f=dlg.querySelector("form"),lt=dlg.querySelector("#locTxt"),res=dlg.querySelector("#results");
+  const f=dlg.querySelector("form"),lt=dlg.querySelector("#locTxt"),res=dlg.querySelector("#results"),tb=dlg.querySelector("#tBtn"),wh=dlg.querySelector("#wheels");
+  let cur=tv||null;
+  tb.onclick=()=>{if(!wh.hidden){wh.hidden=true;return}wh.hidden=false;
+    if(!wh.querySelector(".wheel")){const v=cur||{h:(parseT(d.d,"12:00 pm")?12:12),m:0,ap:"pm"};cur=cur||v;
+      const H=[1,2,3,4,5,6,7,8,9,10,11,12],M=[...Array(12)].map((_,k)=>k*5),A=["am","pm"];
+      const upd=()=>{tb.textContent=fmtHM(cur);st.t=fmtHM(cur)};
+      wh.append(wheel(H,H.indexOf(v.h),k=>{cur.h=H[k];upd()}),wheel(M.map(x=>String(x).padStart(2,"0")),M.indexOf(v.m),k=>{cur.m=M[k];upd()}),wheel(A,A.indexOf(v.ap),k=>{cur.ap=A[k];upd()}));
+      const clr=document.createElement("button");clr.type="button";clr.className="wclear";clr.textContent="No time";clr.onclick=()=>{cur=null;st.t="";tb.textContent="Set a time";wh.hidden=true;wh.querySelectorAll(".wheel").forEach(x=>x.remove());clr.remove()};wh.after(clr)}};
+  const keepState=()=>({t:st.t,n:f.n.value,o:f.o.value,ll:st.ll});
   dlg.querySelector("#cancelEd").onclick=()=>dlg.close();
-  dlg.querySelector("#hereIt").onclick=()=>{lt.textContent="Finding you…";navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{ll=[p.coords.longitude,p.coords.latitude];lt.textContent="Your current location"},()=>lt.textContent="Location not allowed",{enableHighAccuracy:true,timeout:10000}):lt.textContent="Not available"};
-  const np=dlg.querySelector("#noPin");if(np)np.onclick=()=>{ll=null;lt.textContent="No pin"};
+  dlg.querySelector("#pickIt").onclick=()=>{const k=keepState(),from=k.ll||(d.s.find(x=>x[2]!=null)?[d.s.find(x=>x[2]!=null)[2],d.s.find(x=>x[2]!=null)[3]]:c.ll);dlg.close();
+    pickOnMap(from,ll=>{if(ll)k.ll=ll;openEditor(c,d,i,k);if(ll)setTimeout(()=>{const t=document.getElementById("locTxt");t&&(t.textContent="Pin set ✓")},50)})};
+  dlg.querySelector("#hereIt").onclick=()=>{lt.textContent="Finding you…";navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{st.ll=[+p.coords.longitude.toFixed(5),+p.coords.latitude.toFixed(5)];lt.textContent="Your current location ✓"},()=>lt.textContent="Location not allowed",{enableHighAccuracy:true,timeout:10000}):lt.textContent="Not available"};
+  const np=dlg.querySelector("#noPin");if(np)np.onclick=()=>{st.ll=null;lt.textContent="No pin"};
   dlg.querySelector("#findIt").onclick=()=>{const q=f.n.value.trim();if(!q){f.n.focus();return}
-    if(!navigator.onLine){res.innerHTML=`<p class="edhint">Searching needs internet. Use “Use my location” instead.</p>`;return}
+    if(!navigator.onLine){res.innerHTML=`<p class="edhint">Searching needs internet. Use “Pick on map” instead.</p>`;return}
     res.innerHTML=`<p class="edhint">Searching…</p>`;
     fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&viewbox=${c.ll[0]-.4},${c.ll[1]+.25},${c.ll[0]+.4},${c.ll[1]-.25}&q=${encodeURIComponent(q)}`).then(r=>r.json()).then(j=>{
-      if(!j.length){res.innerHTML=`<p class="edhint">Nothing found. Try a different name.</p>`;return}
+      if(!j.length){res.innerHTML=`<p class="edhint">Nothing found. Try “Pick on map”.</p>`;return}
       res.innerHTML=j.map((x,k)=>`<button type="button" class="hit" data-k="${k}">${esc(x.display_name.split(",").slice(0,3).join(","))}</button>`).join("");
-      res.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{const x=j[+b.dataset.k];ll=[+x.lon,+x.lat];lt.textContent=b.textContent;res.innerHTML=""})}).catch(()=>res.innerHTML=`<p class="edhint">Search failed. Try again.</p>`)};
-  f.onsubmit=e=>{e.preventDefault();const name=f.n.value.trim();if(!name)return;
-    const ns=[f.t.value.trim(),name,ll?+ll[0].toFixed(5):null,ll?+ll[1].toFixed(5):null,f.o.value.trim()];
-    if(i>=0){ns[5]=s[5]&&s[1]===name?s[5]:0;d.s[i]=ns}else{const t=parseT(d.d,ns[0]);let at=d.s.length;if(t){const k=d.s.findIndex(x=>{const tx=parseT(d.d,x[0]);return tx&&tx>t});if(k>=0)at=k}d.s.splice(at,0,ns)}
-    dlg.close();changed(c,d)};
-  dlg.showModal();setTimeout(()=>f.n.focus(),50);
+      res.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{const x=j[+b.dataset.k];st.ll=[+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)];lt.textContent=b.textContent+" ✓";res.innerHTML=""})}).catch(()=>res.innerHTML=`<p class="edhint">Search failed. Try “Pick on map”.</p>`)};
+  f.onsubmit=e=>{e.preventDefault();const name=f.n.value.trim();if(!name){f.n.focus();return}
+    const ns=[st.t.trim(),name,st.ll?st.ll[0]:null,st.ll?st.ll[1]:null,f.o.value.trim()];
+    if(i>=0){ns[5]=s[5]&&s[1]===name?s[5]:0;if(s[6]&&s[1]===name&&st.ll&&s[2]===st.ll[0])ns[6]=s[6];d.s[i]=ns}else d.s.push(ns);
+    sortByTime(d);dlg.close();changed(c,d)};
+  dlg.showModal();if(!keep&&i<0)setTimeout(()=>f.n.focus(),50);
 }
 function focusStop(n,zoomIn){if(zoomIn&&panelPos!=="mid"&&window.innerWidth<900)setPanel("mid");
   hlStop=hlStop===n&&!zoomIn?null:n;drawStops();sizePins();
@@ -1171,6 +1285,7 @@ function autoLocate(){if(watchId!==null||!navigator.geolocation)return;let used=
   try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"||(r.state==="prompt"&&used))go()}).catch(()=>{if(used)go()});else if(used)go()}catch(e){if(used)go()}}
 addEventListener("appready",()=>setTimeout(autoLocate,400),{once:true});if(window.__appReady)setTimeout(autoLocate,400);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(autoLocate,500)});
+famStart();setTimeout(()=>{try{if(localStorage.getItem('famJustJoined')){localStorage.removeItem('famJustJoined');toast('You joined the family plan ✓ Edits are now shared')}}catch(e){}},2500);
 setInterval(tripTick,30e3);onLoaded(()=>setTimeout(tripTick,1200));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tripTick()});
 addEventListener("resize",()=>{if(tripCur)tripTick()});
 try{if(!IOSPERM&&localStorage.getItem("compassPref")==="1")startCompass()}catch(e){}
