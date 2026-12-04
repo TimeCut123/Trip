@@ -695,7 +695,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=41;
+const APPV=42;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -747,11 +747,10 @@ function resetDay(c,d,fromFamily){const ci=CITIES.indexOf(c),di=c.days.indexOf(d
   if(!fromFamily)famPush(c.id,d.d,null)}
 // ---------- shared family edits (Firebase): anyone with the family link sees and makes the same edits ----------
 const FB="https://europe-trip-123-default-rtdb.europe-west1.firebasedatabase.app";
-let FAM=null;try{FAM=localStorage.getItem("famCode")}catch(e){}
-(function(){const m=/[#&?]family=([a-z0-9]{20,40})/i.exec(location.hash+location.search);if(m){FAM=m[1].toLowerCase();try{localStorage.setItem("famCode",FAM);localStorage.setItem("famJustJoined","1")}catch(e){}
-  try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
+// everyone who opens the app shares the same plan: an edit on any phone changes it for everyone
+const FAM="fwk8mm839m9qln2m4qrhhvlx";
 let EDAT={},PEND={};try{EDAT=JSON.parse(localStorage.getItem("edat1")||"{}");PEND=JSON.parse(localStorage.getItem("pend1")||"{}")}catch(e){}
-let famStatus=FAM?"connecting":"off",famLast=0;
+let famStatus="connecting",famLast=0;
 const famKey=(id,ds)=>id+"~"+ds;
 function famSave(){try{localStorage.setItem("edat1",JSON.stringify(EDAT));localStorage.setItem("pend1",JSON.stringify(PEND))}catch(e){}}
 function famPush(id,ds,stops){const k=famKey(id,ds),at=Date.now();EDAT[k]=at;if(!FAM){famSave();return}
@@ -783,13 +782,10 @@ function famStart(){if(!FAM||famES)return;
       else{const k=decodeURIComponent(m.path.slice(1).split("/")[0]);if(famApply(k,m.data)){famSave();famRefresh();toast("Updated by family")}}paintFam()}catch(x){}};
     famES.addEventListener("put",on);famES.addEventListener("patch",on);famES.onerror=()=>{if(!navigator.onLine)famStatus="offline";else if(Date.now()-famLast>30e3)famStatus="connecting";paintFam()}}catch(e){}}
 addEventListener("online",()=>{famFlush();if(FAM&&!famES)famStart()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")famFlush()});
-function famLink(){return location.origin+location.pathname+"#family="+FAM}
 function paintFam(){const el=document.getElementById("famBox");if(!el)return;
-  if(!FAM){el.innerHTML=`<p class="famst">Edits stay on this phone. Open the family link once to share edits with everyone.</p>`;return}
-  const st={on:"Shared edits on ✓",connecting:"Connecting to family edits…",offline:"Offline: your edits will share when you're back online",error:"Couldn't reach family edits. Will keep trying."}[famStatus]||"";
+  const st={on:"Edits are shared with everyone ✓",connecting:"Connecting to shared edits…",offline:"Offline: your edits will share when you're back online",error:"Couldn't reach shared edits. Will keep trying."}[famStatus]||"";
   const pend=Object.keys(PEND).length;
-  el.innerHTML=`<p class="famst ${famStatus}">${st}${pend&&famStatus!=="on"?` · ${pend} waiting to send`:""}</p><div class="fambtns"><button type="button" class="savebtn" id="famCopy">Copy family link</button></div><p class="edhint">Anyone with this link can see and change the plan. Only share it with family.</p>`;
-  el.querySelector("#famCopy").onclick=()=>{const l=famLink();(navigator.share?navigator.share({title:"Europe Christmas trip map",url:l}):navigator.clipboard.writeText(l).then(()=>toast("Family link copied"))).catch(()=>{})}}
+  el.innerHTML=`<p class="famst ${famStatus}">${st}${pend&&famStatus!=="on"?` · ${pend} waiting to send`:""}</p>`}
 const isEdited=(c,d)=>!!(EDITS[c.id]&&EDITS[c.id][d.d]);
 function cityForDate(ds){
   const hits=CITIES.filter(c=>c.days.some(d=>d.d===ds));if(hits.length<2)return hits[0]||null;
@@ -1050,7 +1046,7 @@ function renderStops(c,d){
        :s.num?`<a href="${mapsUrl(s[1],c,s)}" target="_blank" rel="noopener">Directions</a>`:"<span></span>")+`</li>`;
   });
   h+='</ol>';
-  if(editing)h+=`<div class="edrow"><button type="button" class="savebtn" id="addStop">+ Add stop</button>${isEdited(c,d)?`<button type="button" class="linkbtn" id="resetDay">Reset this day to the original plan</button>`:""}<p class="edhint">${FAM?"Changes are shared with everyone who has the family link.":"Changes save on this phone only. Open the family link to share them."}</p></div>`;
+  if(editing)h+=`<div class="edrow"><button type="button" class="savebtn" id="addStop">+ Add stop</button>${isEdited(c,d)?`<button type="button" class="linkbtn" id="resetDay">Reset this day to the original plan</button>`:""}<p class="edhint">Changes are shared with everyone who uses the app.</p></div>`;
   return h;
 }
 function wireEdit(c,d){
@@ -1285,7 +1281,7 @@ function autoLocate(){if(watchId!==null||!navigator.geolocation)return;let used=
   try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"||(r.state==="prompt"&&used))go()}).catch(()=>{if(used)go()});else if(used)go()}catch(e){if(used)go()}}
 addEventListener("appready",()=>setTimeout(autoLocate,400),{once:true});if(window.__appReady)setTimeout(autoLocate,400);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(autoLocate,500)});
-famStart();setTimeout(()=>{try{if(localStorage.getItem('famJustJoined')){localStorage.removeItem('famJustJoined');toast('You joined the family plan ✓ Edits are now shared')}}catch(e){}},2500);
+famStart();
 setInterval(tripTick,30e3);onLoaded(()=>setTimeout(tripTick,1200));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tripTick()});
 addEventListener("resize",()=>{if(tripCur)tripTick()});
 try{if(!IOSPERM&&localStorage.getItem("compassPref")==="1")startCompass()}catch(e){}
