@@ -538,7 +538,7 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .geostat{display:inline-block!important}.geostat[hidden]{display:none!important}
 #mapmsg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(24,21,18,.86);color:#f6f1e9;border:0;border-radius:20px;padding:8px 14px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#mapmsg[hidden]{display:none}#mapmsg.tap{background:#9b7a3e}
 .savebtn.saved{border-color:transparent;background:color-mix(in srgb,var(--accent) 12%,transparent)}.savebtn small{font-size:.75em;opacity:.7;margin-left:.3em}
-.aboutlink{display:inline-block;margin-top:.3rem;padding:.15rem 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.82rem;letter-spacing:.02em;cursor:pointer}.about{font-size:1.02rem;line-height:1.6;margin:.2rem 0 .8rem}.aboutwhen{font-size:.85rem;color:var(--muted);margin:0 0 1rem}.aboutbtns{display:flex;gap:.6rem}.aboutbtns .savebtn{flex:1;text-align:center;text-decoration:none;margin:0}
+.aboutlink{display:block;text-align:left;margin-top:.3rem;padding:.15rem 0;border:0;background:none;color:var(--accent);font:inherit;font-size:.82rem;letter-spacing:.02em;cursor:pointer}.about{font-size:1.02rem;line-height:1.6;margin:.2rem 0 .8rem}.aboutwhen{font-size:.85rem;color:var(--muted);margin:0 0 1rem}.aboutbtns{display:flex;gap:.6rem}.aboutbtns .savebtn{flex:1;text-align:center;text-decoration:none;margin:0}
 .me .beam{fill:url(#beamGrad);pointer-events:none}
 #compassmsg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:2px;border-radius:20px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}#compassmsg[hidden]{display:none}#compassmsg button{border:0;padding:8px 13px;font:500 13px Jost,system-ui,sans-serif;letter-spacing:.02em;background:rgba(24,21,18,.88);color:#f6f1e9}#compassmsg .go{background:#2f7bd8;color:#fff}
 .locate.compassbtn{transform:translateY(-48px)}.compassbtn.on{color:#fff;background:#2f7bd8;border-color:#2f7bd8}
@@ -702,7 +702,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=47;
+const APPV=48;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -743,18 +743,38 @@ function dirDest(c,s){if(s[6])return s[6];const ci=CITIES.indexOf(c);if(ci<0||s[
   for(const day of ORIG[ci])for(const o of day)if(o[1]===s[1]&&o[6]&&o[2]!=null&&Math.abs(o[2]-s[2])<.002&&Math.abs(o[3]-s[3])<.0015)return o[6];return ""}
 function mapsUrl(name,c,s){const dest=(s&&dirDest(c,s))||(s&&s[2]!=null?`${s[3]},${s[2]}`:name+", "+(c.short||c.name));return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest)}
 // number stops with coordinates per city
+// ---------- fixes to the plan since people started editing it ----------
+// A day someone edited keeps its own copy, so later fixes to the plan (new stops, corrected pins and addresses)
+// are added to copies made before them. Copies saved from version 48 on already have them, so a stop someone
+// deletes on purpose stays deleted.
+const PLANV=48;
+const PLAN_ADDED=[["nuremberg","2026-12-08","Dinner: Restaurant Oberkrainer (booked)"],["munich","2026-12-09","Dinner at Hofbräuhaus München"],["dresden","2026-12-11","Dinner at Platzhirsch am Schlosseck"],["prague","2026-12-12","Dinner at Mama Lucy"]];
+const PLAN_RENAMED=[["helsinki","2026-12-30","Ice skating near the Central Station","Ice skating at the Havis Amanda rink"]];
+// [city, day, stop, old lng, old lat, old address]
+const PLAN_MOVED=[["cologne","2026-12-04","Harbour Christmas market + lunch",6.9638,50.9327,"Am Schokoladenmuseum 1A, 50678 Köln"],["cologne","2026-12-04","Schildergasse + Angel Market (Neumarkt)",6.947,50.936,"Neumarkt, 50667 Köln"],["rothenburg","2026-12-05","Train Köln Messe/Deutz to Rothenburg",6.975,50.9409,"Köln Messe/Deutz station"],["rothenburg","2026-12-05","Hotel BurgGartenpalais",10.1768,49.3779,"Hotel BurgGartenpalais, Rothenburg ob der Tauber"],["nuremberg","2026-12-07","Karl August hotel",11.0752,49.4503,""],["nuremberg","2026-12-08","Bratwurstglöcklein",11.079,49.4489,""],["munich","2026-12-09","FlixBus Schwangau to Munich",10.738,47.57,"Schwangau"],["dresden","2026-12-10","Staycity Aparthotels",13.733,51.0488,""],["warsaw","2026-12-19","Night bus to Vilnius from Warszawa Zachodnia",20.9643,52.2196,"Warszawa Zachodnia bus station"],["riga","2026-12-22","Lux Express Vilnius to Riga",25.2826,54.6706,"Vilnius Coach Station"],["tallinn","2026-12-24","Lux Express Riga to Tallinn",24.1157,56.9446,"Riga Coach Station"],["tallinn","2026-12-24","Tales of Reval tour",24.745,59.4372,""],["tallinn","2026-12-27","Elamus Spa",24.668,59.398,"Akadeemia tee 30, Tallinn"],["helsinki","2026-12-27","Arrive Helsinki West Harbour T2",24.9165,60.1496,"Tyynenmerenkatu 14, Helsinki"],["helsinki","2026-12-27","Original Sokos Hotel Vaakuna",24.9418,60.1702,"Kaivokatu 3, Helsinki"],["helsinki","2026-12-28","Temppeliaukio (Rock) Church",24.9253,60.1729,"Lutherinkatu 3, Helsinki"],["helsinki","2026-12-31","New Year’s Eve: Vaakuna 10th floor",24.9418,60.1702,"Kaivokatu 3, Helsinki"],["dubai","2027-01-09","Emirates EK412 Dubai to Sydney",55.3657,25.2532,"Dubai International Airport"]];
+const planMoved=(c,d,s)=>PLAN_MOVED.find(m=>m[0]===c.id&&m[1]===d.d&&m[2]===s[1]);
 let GEO={};try{GEO=JSON.parse(localStorage.getItem("geo1")||"{}")}catch(e){}
 const stopKey=(c,d,s)=>`${c.id}|${d.d}|${s[1]}`;
-function applyGeo(){CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach(s=>{const g=GEO[stopKey(c,d,s)];if(g&&s[2]!=null){s[2]=g[0];s[3]=g[1]}})))}
+function applyGeo(){CITIES.forEach(c=>c.days.forEach(d=>d.s.forEach(s=>{const g=GEO[stopKey(c,d,s)],m=planMoved(c,d,s);if(m&&(Math.abs(m[3]-s[2])>1e-6||Math.abs(m[4]-s[3])>1e-6))return;if(g&&s[2]!=null){s[2]=g[0];s[3]=g[1]}})))}
 applyGeo();
 const ORIG=JSON.parse(JSON.stringify(CITIES.map(c=>c.days.map(d=>d.s))));
-let EDITS={};try{EDITS=JSON.parse(localStorage.getItem("edits2")||"{}")}catch(e){}
-CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e)d.s=e}));
+let EDITS={},EDV={};try{EDITS=JSON.parse(localStorage.getItem("edits2")||"{}");EDV=JSON.parse(localStorage.getItem("edv1")||"{}")}catch(e){}
+function edvSave(){try{localStorage.setItem("edv1",JSON.stringify(EDV))}catch(e){}}
+const nameWords=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!["the","and","with","for","dinner"].includes(w));
+const sameName=(a,b)=>{const x=nameWords(a),y=nameWords(b);return !!x.length&&!!y.length&&x.filter(w=>y.includes(w)).length/Math.min(x.length,y.length)>=.6};
+function upgradeDay(c,d,ver){if((ver||0)>=PLANV)return;const ci=CITIES.indexOf(c),base=ORIG[ci][c.days.indexOf(d)];if(!base)return;
+  const near=(s,lng,lat)=>s[2]!=null&&Math.abs(s[2]-lng)<.012&&Math.abs(s[3]-lat)<.008;
+  PLAN_RENAMED.forEach(([id,ds,from,to])=>{if(id!==c.id||ds!==d.d)return;const i=d.s.findIndex(x=>x[1]===from),b=base.find(x=>x[1]===to);if(i>=0&&b)d.s[i]=JSON.parse(JSON.stringify(b))});
+  PLAN_MOVED.forEach(([id,ds,nm,lng,lat,addr])=>{if(id!==c.id||ds!==d.d)return;const s=d.s.find(x=>x[1]===nm),b=base.find(x=>x[1]===nm);if(!s||!b)return;
+    while(s.length<7)s.push(s.length===5?0:"");if(near(s,lng,lat)){s[2]=b[2];s[3]=b[3]}if(!s[6]||s[6]===addr)s[6]=b[6]});
+  PLAN_ADDED.forEach(([id,ds,nm])=>{if(id!==c.id||ds!==d.d||d.s.some(x=>sameName(x[1],nm)))return;const bi=base.findIndex(x=>x[1]===nm);if(bi<0)return;
+    const prev=bi>0?base[bi-1][1]:null,at=prev?d.s.findIndex(x=>x[1]===prev):-1;d.s.splice(at>=0?at+1:d.s.length,0,JSON.parse(JSON.stringify(base[bi])))})}
+CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e){d.s=e;upgradeDay(c,d,EDV[c.id+"~"+d.d])}}));
 function renumber(){CITIES.forEach(c=>c.days.forEach(d=>{let n=0;d.s.forEach(s=>{s.num=(s[2]!=null)?++n:null})}))}
 renumber();
 function saveDay(c,d,fromFamily){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}
-  if(!fromFamily)famPush(c.id,d.d,EDITS[c.id][d.d])}
-function resetDay(c,d,fromFamily){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}
+  if(!fromFamily){EDV[c.id+"~"+d.d]=PLANV;edvSave();famPush(c.id,d.d,EDITS[c.id][d.d])}}
+function resetDay(c,d,fromFamily){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}delete EDV[c.id+"~"+d.d];edvSave();try{localStorage.setItem("edits2",JSON.stringify(EDITS))}catch(e){}
   if(!fromFamily)famPush(c.id,d.d,null)}
 // ---------- shared family edits (Firebase): anyone with the family link sees and makes the same edits ----------
 const FB="https://europe-trip-123-default-rtdb.europe-west1.firebasedatabase.app";
@@ -765,7 +785,7 @@ let famStatus="connecting",famLast=0;
 const famKey=(id,ds)=>id+"~"+ds;
 function famSave(){try{localStorage.setItem("edat1",JSON.stringify(EDAT));localStorage.setItem("pend1",JSON.stringify(PEND))}catch(e){}}
 function famPush(id,ds,stops){const k=famKey(id,ds),at=Date.now();EDAT[k]=at;if(!FAM){famSave();return}
-  PEND[k]={j:stops?JSON.stringify(stops):null,reset:!stops,at};famSave();famFlush()}
+  PEND[k]={j:stops?JSON.stringify(stops):null,reset:!stops,at,v:PLANV};famSave();famFlush()}
 let flushing=false;
 function famFlush(){if(!FAM||flushing||!navigator.onLine)return;const ks=Object.keys(PEND);if(!ks.length)return;flushing=true;
   Promise.all(ks.map(k=>{const sent=PEND[k];return fetch(`${FB}/families/${FAM}/days/${encodeURIComponent(k)}.json`,{method:"PUT",body:JSON.stringify(sent)}).then(r=>{if(!r.ok)throw 0;if(PEND[k]&&PEND[k].at===sent.at)delete PEND[k]})}))
@@ -773,7 +793,7 @@ function famFlush(){if(!FAM||flushing||!navigator.onLine)return;const ks=Object.
 function famApply(k,v){if(!v||!v.at)return false;if((EDAT[k]||0)>=v.at)return false;
   const [id,ds]=k.split("~"),c=byId[id],d=c&&c.days.find(x=>x.d===ds);if(!d)return false;
   EDAT[k]=v.at;
-  if(v.reset||!v.j)resetDay(c,d,true);else{try{d.s=JSON.parse(v.j);saveDay(c,d,true)}catch(e){return false}}
+  if(v.reset||!v.j)resetDay(c,d,true);else{try{d.s=JSON.parse(v.j);EDV[k]=v.v||0;edvSave();upgradeDay(c,d,EDV[k]);saveDay(c,d,true)}catch(e){return false}}
   return true}
 let famQueued=false;
 function famRefresh(){if(famQueued)return;famQueued=true;setTimeout(()=>{famQueued=false;
@@ -781,7 +801,7 @@ function famRefresh(){if(famQueued)return;famQueued=true;setTimeout(()=>{famQueu
   renumber();if(selected){const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st}else if(typeof renderOverview==="function")renderOverview();drawStops()},300)}
 function famMerge(all){let n=0;Object.entries(all||{}).forEach(([k,v])=>{if(famApply(decodeURIComponent(k),v))n++});
   // anything changed on this phone that the family doesn't have yet gets shared too
-  Object.keys(EDITS).forEach(id=>Object.keys(EDITS[id]).forEach(ds=>{const k=famKey(id,ds);if(!all||!all[encodeURIComponent(k)]&&!all[k]){if(!PEND[k])PEND[k]={j:JSON.stringify(EDITS[id][ds]),reset:false,at:EDAT[k]||Date.now()}}}));
+  Object.keys(EDITS).forEach(id=>Object.keys(EDITS[id]).forEach(ds=>{const k=famKey(id,ds);if(!all||!all[encodeURIComponent(k)]&&!all[k]){if(!PEND[k])PEND[k]={j:JSON.stringify(EDITS[id][ds]),reset:false,at:EDAT[k]||Date.now(),v:EDV[k]||0}}}));
   famSave();famFlush();famSave();if(n){famRefresh();toast(n===1?"A family edit was added":"Family edits were added")}}
 let famES=null;
 function famStart(){if(!FAM||famES)return;
