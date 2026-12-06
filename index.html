@@ -724,7 +724,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=50;
+const APPV=51;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -1275,7 +1275,7 @@ const JOURNEYS=[
    ["train","RB 82","2026-12-05T14:36+01:00","2026-12-05T14:51+01:00","Rothenburg",null,"5",{num:"58903",toward:"Rothenburg ob der Tauber",toName:"Rothenburg ob der Tauber",via:["Hartershofen","Schweinsdorf"]}]]],
  ["rothenburg","nuremberg","train","2026-12-07T09:05+01:00","2026-12-07T10:18+01:00","RB 82, RE 80, IC 2065",0,[
    ["train","RB 82","2026-12-07T09:05+01:00","2026-12-07T09:20+01:00","Steinach",[10.2736,49.4532],"",{from:"Rothenburg ob der Tauber",num:"58892",toward:"Steinach (b Rothenburg o.d. Tauber)",toName:"Steinach (b Rothenburg o.d. Tauber)",via:["Schweinsdorf","Hartershofen"]}],
-   ["train","RE 80","2026-12-07T09:24+01:00","2026-12-07T09:45+01:00","Ansbach",[10.5785,49.2975],"",{num:"57145",toward:"München Hbf",toName:"Ansbach",stops:3}],
+   ["train","RE 80","2026-12-07T09:24+01:00","2026-12-07T09:45+01:00","Ansbach",[10.5785,49.2975],"",{num:"57145",toward:"München Hbf",toName:"Ansbach",via:["Burgbernheim-Wildbad","Oberdachstetten"]}],
    ["train","IC 2065","2026-12-07T09:50+01:00","2026-12-07T10:18+01:00","Nuremberg",null,"",{toward:"Leipzig Hbf",toName:"Nürnberg Hbf",stops:1,seats:"Car 4, seats 55–58, 65, 67"}]]],
  ["nuremberg","munich","train","2026-12-09T07:30+01:00","2026-12-09T09:20+01:00","ICE 983"],
  ["munich","hohenschwangau","bus","2026-12-09T10:00+01:00","2026-12-09T11:50+01:00","FlixBus to Schwangau"],
