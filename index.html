@@ -724,7 +724,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=51;
+const APPV=52;
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
 let DETAIL = null;
@@ -1372,10 +1372,12 @@ function legText(j,R,now,gps,qa,moving,tz){
   else if(wait){const p=L[i-1],m=Math.round((l.dep-now)/60e3);ic="⏱️";title=`Change at ${p.to}`;
     sub=m>=0?`${l.name} to ${l.to} · ${T(l.dep)}${l.pl?`, platform ${l.pl}`:""} · in ${m} min`:`${l.name} was due ${T(l.dep)} · check the board`}
   else{title=`${gps&&moving?"On ":""}${l.name} to ${l.to}`;
+    // how long until this train gets in
+    const left=legEta-Math.max(now,l.dep),lt=now<l.dep?`leaves ${T(l.dep)}`:left>=60e3?`${durTxt(left)} left`:"arriving now";
     if(nx){const miss=gps&&legEta>nx.dep-2*60e3;
-      sub=miss?`Arrive ${T(legEta)} · may miss ${nx.name} (${T(nx.dep)}), check DB Navigator`
-        :`Arrive ${T(legEta)}${lateTxt?" ("+lateTxt+")":""} · then ${nx.name} ${T(nx.dep)}`}
-    else sub=`ETA ${T(legEta)}${lateTxt?" · "+lateTxt:""}`}
+      sub=miss?`${lt} · arrive ${T(legEta)} · may miss ${nx.name} (${T(nx.dep)}), check DB Navigator`
+        :`${lt} · arrive ${T(legEta)}${lateTxt?" ("+lateTxt+")":""} · then ${nx.name} ${T(nx.dep)}`}
+    else sub=`${lt} · arrive ${T(legEta)}${lateTxt?" · "+lateTxt:""}`}
   return {title,sub,ic,f:Math.max(0,Math.min(1,f))}}
 // where you are on a journey right now: title, second line, icon and how far along (0 to 1)
 function tripNow(j){
@@ -1390,7 +1392,8 @@ function tripNow(j){
   else if(f>=1&&!gps){title=`Arrived in ${to.n}`;sub=`Welcome to ${to.n}`}
   else{title=(gps&&moving)||j[2]==="flight"?`On the ${noun} to ${to.n}`:`${how} to ${to.n}`;
     const late=Math.round((eta-arr)/60e3),note=gps&&now>=dep?(Math.abs(late)<5?"on time":late>0?`about ${late} min late`:`about ${-late} min early`):"";
-    sub=`ETA ${fmtT(eta,tz)}${fmtT(arr,tz)!==fmtT(arr,tzFrom)?` ${to.n} time`:""}${note?" · "+note:""}${j[6]&&!gps?" · approx.":""}`}
+    const left=eta-Math.max(now,dep),lt=left>=60e3?`${durTxt(left)} left · `:"";
+    sub=`${lt}ETA ${fmtT(eta,tz)}${fmtT(arr,tz)!==fmtT(arr,tzFrom)?` ${to.n} time`:""}${note?" · "+note:""}${j[6]&&!gps?" · approx.":""}`}
   return {title,sub,ic,f}}
 function tripTick(){
   const j=tripFind(),el=document.getElementById("trip");
