@@ -48,8 +48,9 @@ body.picking #trip,body.picking .locate,body.picking #mapmsg{visibility:hidden}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://services.arcgisonline.com" crossorigin><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="manifest" href="manifest.webmanifest">
 <script>/* ?trip=poppy opens Grandma & Poppy's trip and remembers it; their home-screen icon opens it too */
-(function(){try{var q=new URLSearchParams(location.search).get("trip");if(q==="poppy"||q==="family")localStorage.setItem("who",q);
-if((q||localStorage.getItem("who"))!=="poppy")return;if(!q)history.replaceState(null,"",location.pathname+"?trip=poppy"+location.hash);
+(function(){try{var q=new URLSearchParams(location.search).get("trip"),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(app&&(q==="poppy"||q==="family"))localStorage.setItem("who2",q);
+if((q||(app&&localStorage.getItem("who2")))!=="poppy")return;if(!q)history.replaceState(null,"",location.pathname+"?trip=poppy"+location.hash);
 var b=location.origin+location.pathname.replace(/[^/]*$/,""),m={name:"Grandma & Poppy\u2019s Europe Trip",short_name:"Our Trip",start_url:b+"?trip=poppy",scope:b,display:"standalone",background_color:"#2a2521",theme_color:"#2a2521",icons:[{src:b+"icon-192.png",sizes:"192x192",type:"image/png"},{src:b+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
 var l=document.querySelector('link[rel="manifest"]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
 var t=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(t)t.content="Our Trip";document.title="Grandma & Poppy\u2019s Europe Trip"}catch(e){}})();</script><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
@@ -730,11 +731,14 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=59;
+const APPV=60;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
+// The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
+// remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
+const IS_APP=(()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}})();
 const WHO=(()=>{let q=null;try{q=new URLSearchParams(location.search).get("trip")}catch(e){}
-  if(q==="poppy"||q==="family"){try{localStorage.setItem("who",q)}catch(e){}return q}
-  try{return localStorage.getItem("who")==="poppy"?"poppy":"family"}catch(e){return "family"}})();
+  if(q==="poppy"||q==="family"){if(IS_APP)try{localStorage.setItem("who2",q)}catch(e){}return q}
+  try{return IS_APP&&localStorage.getItem("who2")==="poppy"?"poppy":"family"}catch(e){return "family"}})();
 const LSP=WHO==="poppy"?"gp_":"";
 if(WHO==="poppy"){const t=document.querySelector("header h1");if(t)t.textContent="Grandma & Poppy"}
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
@@ -1069,7 +1073,7 @@ function renderOverview(){
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb){sb.onclick=()=>saveOffline();paintSave()}
   const nb=document.getElementById("snapBtn");if(nb){nb.onclick=()=>geoCheck(true);paintSnap()}paintFam();
-  const wb=document.getElementById("whoBtn");if(wb)wb.onclick=()=>{const to=WHO==="poppy"?"family":"poppy";try{localStorage.setItem("who",to)}catch(e){}location.replace(location.pathname+"?trip="+to)};
+  const wb=document.getElementById("whoBtn");if(wb)wb.onclick=()=>{const to=WHO==="poppy"?"family":"poppy";if(IS_APP)try{localStorage.setItem("who2",to)}catch(e){}location.replace(location.pathname+"?trip="+to)};
 }
 function renderCity(){
   const c=byId[selected],d=dayObj(),td=todayStr(),nx=nextLeg(c);
