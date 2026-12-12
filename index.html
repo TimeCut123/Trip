@@ -403,6 +403,9 @@ header h1{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:1.3rem
 .locbtns{display:flex;gap:.4rem;flex-wrap:wrap}
 .locbtns button,.hit{font-size:.82rem;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--gold-2);color:var(--gold)}
 #results{display:grid;gap:.35rem}
+.srow{display:flex;gap:.4rem;min-width:0}.srow input{flex:1 1 0;width:0;min-width:0}
+.srow button{font-size:.85rem;padding:0 .9rem;border-radius:10px;border:1px solid var(--gold-2);color:var(--gold)}
+#results .edhint{text-align:left;margin:0}
 .hit{border-radius:10px;text-align:left;color:var(--ink);border-color:var(--border)}
 .formbtns{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.3rem}
 .formbtns button{padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--border);font-weight:500}
@@ -731,7 +734,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=60;
+const APPV=61;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
@@ -1205,6 +1208,31 @@ function placeByTime(D,ns){const t=parseT(D.d,ns[0]);
     for(let m=k;m<j;m++)est[m]=a+(b-a)*(m-k+1)/(j-k+1);k=j}
   const at=est.findIndex(x=>x>T0);D.s.splice(at<0?n:at,0,ns)}
 const dayOpt=ds=>{const t=parseD(ds);return `${WD[t.getDay()].slice(0,3)} ${t.getDate()} ${MONTHS[t.getMonth()].slice(0,3)}`};
+// ---- reading Google Maps (and Apple Maps) links ----
+function deURL(t){t=String(t).replace(/&amp;/g,"&");try{return decodeURIComponent(t.replace(/\+/g," "))}catch(e){}
+  return t.replace(/\+/g," ").replace(/(%[0-9a-f]{2})+/gi,m=>{try{return decodeURIComponent(m)}catch(e){return m}})}
+// finds a place in a maps link (or in the page it leads to): exact pin first, then a search text
+function mapsInfo(t){const s=deURL(t),N="(-?\\d{1,2}\\.\\d+)",E="(-?\\d{1,3}\\.\\d+)";
+  const ok=(la,lo)=>Math.abs(la)<=90&&Math.abs(lo)<=180&&!(+la===0&&+lo===0)?[+(+lo).toFixed(5),+(+la).toFixed(5)]:null;
+  let m,ll=null;
+  if(m=s.match(new RegExp("!3d"+N+"!4d"+E)))ll=ok(m[1],m[2]);
+  if(!ll&&(m=s.match(new RegExp("[?&;](?:q|query|ll|sll|center|destination|daddr|coordinate)=\\s*"+N+"\\s*,\\s*"+E))))ll=ok(m[1],m[2]);
+  if(!ll&&(m=s.match(new RegExp("@"+N+","+E))))ll=ok(m[1],m[2]);
+  let name=null,q=null;
+  if(m=s.match(/\/maps\/place\/([^/@?&#\n]+)/))name=m[1].trim();
+  if(m=s.match(/[?&](?:q|query|destination|daddr|address)=([^&#"\n<]+)/)){const v=m[1].trim();if(v&&!/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(v)&&!/^place_id:/i.test(v))q=v}
+  if(!name&&q)name=q.split(",")[0].trim();
+  return {ll,name,q:q||name}}
+const linkIn=v=>(String(v).match(/https?:\/\/[^\s<>"]+/)||[])[0]||"";
+const isShortMaps=u=>/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(u);
+// short links (maps.app.goo.gl) can't be opened from the app itself, so ask a free link-opening service (tries 3)
+async function unshortMaps(u){const P=[
+    x=>fetch("https://api.allorigins.win/get?url="+encodeURIComponent(x)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(j.status&&j.status.url||"")+"\n"+(j.contents||"")),
+    x=>fetch("https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(x)).then(r=>{if(!r.ok)throw 0;return r.text()}),
+    x=>fetch("https://corsproxy.io/?url="+encodeURIComponent(x)).then(r=>{if(!r.ok)throw 0;return r.text()})];
+  for(const p of P){try{const t=await Promise.race([p(u),new Promise((_,no)=>setTimeout(()=>no(0),9000))]);const i=mapsInfo(t);if(i.ll||i.q)return i}catch(e){}}
+  return null}
+const nomi=(q,c)=>fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&viewbox=${c.ll[0]-.4},${c.ll[1]+.25},${c.ll[0]+.4},${c.ll[1]-.25}&q=${encodeURIComponent(q)}`).then(r=>r.json());
 // ---- the stop editor ----
 function openEditor(c,d,i,keep){
   const s=i>=0?d.s[i]:["","",null,null,""];
@@ -1218,8 +1246,9 @@ function openEditor(c,d,i,keep){
    <div class="wheels" id="wheels" hidden><div class="wbar"></div></div>
    <label>Note<input name="o" value="${esc(st.o)}" placeholder="Optional"></label>
    <div class="locrow"><span class="lab">Pin on map</span><b id="locTxt">${st.ll?"Pin set ✓":"No pin yet"}</b></div>
-   <div class="locbtns"><button type="button" id="pickIt">📍 Pick on map</button><button type="button" id="findIt">Search by name</button><button type="button" id="hereIt">My location</button>${st.ll?`<button type="button" id="noPin">Remove pin</button>`:""}</div>
+   <div class="srch"><div class="srow"><input name="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" value="${esc(st.q||"")}" placeholder="Search a place, or paste a Google Maps link"><button type="button" id="findIt">Search</button></div></div>
    <div id="results"></div>
+   <div class="locbtns"><button type="button" id="pickIt">📍 Pick on map</button><button type="button" id="hereIt">My location</button>${st.ll?`<button type="button" id="noPin">Remove pin</button>`:""}</div>
    <div class="formbtns"><button value="cancel" type="button" id="cancelEd">Cancel</button><button value="ok" class="primary" id="saveEd">Save</button></div></form>`;
   const f=dlg.querySelector("form"),lt=dlg.querySelector("#locTxt"),res=dlg.querySelector("#results"),tb=dlg.querySelector("#tBtn"),wh=dlg.querySelector("#wheels");
   let cur=tv||null;
@@ -1229,19 +1258,40 @@ function openEditor(c,d,i,keep){
       const upd=()=>{tb.textContent=fmtHM(cur);st.t=fmtHM(cur)};
       wh.append(wheel(H,H.indexOf(v.h),k=>{cur.h=H[k];upd()}),wheel(M.map(x=>String(x).padStart(2,"0")),M.indexOf(v.m),k=>{cur.m=M[k];upd()}),wheel(A,A.indexOf(v.ap),k=>{cur.ap=A[k];upd()}));
       const clr=document.createElement("button");clr.type="button";clr.className="wclear";clr.textContent="No time";clr.onclick=()=>{cur=null;st.t="";tb.textContent="Set a time";wh.hidden=true;wh.querySelectorAll(".wheel").forEach(x=>x.remove());clr.remove()};wh.after(clr)}};
-  const keepState=()=>({t:st.t,n:f.n.value,o:f.o.value,ll:st.ll,day:f.day.value});
+  const keepState=()=>({t:st.t,n:f.n.value,o:f.o.value,ll:st.ll,day:f.day.value,q:f.q.value});
   dlg.querySelector("#cancelEd").onclick=()=>dlg.close();
   dlg.querySelector("#pickIt").onclick=()=>{const k=keepState(),from=k.ll||(d.s.find(x=>x[2]!=null)?[d.s.find(x=>x[2]!=null)[2],d.s.find(x=>x[2]!=null)[3]]:c.ll);dlg.close();
     pickOnMap(from,ll=>{if(ll)k.ll=ll;openEditor(c,d,i,k);if(ll)setTimeout(()=>{const t=document.getElementById("locTxt");t&&(t.textContent="Pin set ✓")},50)})};
   dlg.querySelector("#hereIt").onclick=()=>{lt.textContent="Finding you…";navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{st.ll=[+p.coords.longitude.toFixed(5),+p.coords.latitude.toFixed(5)];lt.textContent="Your current location ✓"},()=>lt.textContent="Location not allowed",{enableHighAccuracy:true,timeout:10000}):lt.textContent="Not available"};
   const np=dlg.querySelector("#noPin");if(np)np.onclick=()=>{st.ll=null;lt.textContent="No pin"};
-  dlg.querySelector("#findIt").onclick=()=>{const q=f.n.value.trim();if(!q){f.n.focus();return}
-    if(!navigator.onLine){res.innerHTML=`<p class="edhint">Searching needs internet. Use “Pick on map” instead.</p>`;return}
-    res.innerHTML=`<p class="edhint">Searching…</p>`;
-    fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&viewbox=${c.ll[0]-.4},${c.ll[1]+.25},${c.ll[0]+.4},${c.ll[1]-.25}&q=${encodeURIComponent(q)}`).then(r=>r.json()).then(j=>{
-      if(!j.length){res.innerHTML=`<p class="edhint">Nothing found. Try “Pick on map”.</p>`;return}
-      res.innerHTML=j.map((x,k)=>`<button type="button" class="hit" data-k="${k}">${esc(x.display_name.split(",").slice(0,3).join(","))}</button>`).join("");
-      res.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{const x=j[+b.dataset.k];st.ll=[+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)];lt.textContent=b.textContent+" ✓";res.innerHTML=""})}).catch(()=>res.innerHTML=`<p class="edhint">Search failed. Try “Pick on map”.</p>`)};
+  const msg=t=>res.innerHTML=`<p class="edhint">${t}</p>`;
+  const setPin=(ll,label,nm)=>{st.ll=ll;lt.textContent=label+" ✓";if(nm&&!f.n.value.trim())f.n.value=nm};
+  const showHits=(j,auto)=>{if(!j.length){msg("Nothing found. Try other words, or “Pick on map”.");return}
+    const nm=x=>x.display_name.split(",")[0].trim();
+    if(auto){const x=j[0];setPin([+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)],x.display_name.split(",").slice(0,2).join(","),auto===true?nm(x):auto);res.innerHTML=j.length>1?`<p class="edhint">Not the right one? Pick another:</p>`:"";if(j.length<2)return;j=j.slice(1)}
+    else res.innerHTML="";
+    res.insertAdjacentHTML("beforeend",j.map((x,k)=>`<button type="button" class="hit" data-k="${k}">${esc(x.display_name.split(",").slice(0,3).join(","))}</button>`).join(""));
+    res.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{const x=j[+b.dataset.k];setPin([+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)],b.textContent,nm(x));res.innerHTML=""})};
+  let lastLink="";
+  const fromLink=async v=>{const u=linkIn(v);if(!u||u===lastLink)return;lastLink=u;
+    if(!navigator.onLine){msg("Reading a link needs internet. Use “Pick on map” instead.");return}
+    msg("Reading the link…");let info=isShortMaps(u)?await unshortMaps(u):mapsInfo(u);
+    const extra=v.replace(u,"").trim();                   // shared text can include the name and address
+    if(!info&&extra)info={ll:null,name:extra.split("\n")[0].trim(),q:extra.replace(/\n+/g,", ")};
+    if(!info){msg("Couldn’t open that short link here. In Google Maps, copy the address instead and paste it here, or use “Pick on map”.");return}
+    if(info.ll){setPin(info.ll,"Pin from Google Maps"+(info.name?": "+info.name:""),info.name);msg("Pin set from the link. Tap Save.");return}
+    if(!info.q){msg("That link doesn’t show a place. Open the place in Google Maps, tap Share, then Copy, and paste it here.");return}
+    msg("Finding it…");
+    try{let j=await nomi(info.q,c);if(!j.length&&info.q.includes(","))j=await nomi(info.q.split(",").slice(1).join(",").trim(),c);
+      if(!j.length){msg("Couldn’t find that place. Try typing its name or address.");return}showHits(j,info.name||true)}
+    catch(e){msg("Search failed. Try “Pick on map”.")}};
+  const search=()=>{const v=f.q.value.trim();if(!v){f.q.focus();return}
+    if(linkIn(v)){lastLink="";fromLink(v);return}
+    if(!navigator.onLine){msg("Searching needs internet. Use “Pick on map” instead.");return}
+    msg("Searching…");nomi(v,c).then(j=>showHits(j,false)).catch(()=>msg("Search failed. Try “Pick on map”."))};
+  dlg.querySelector("#findIt").onclick=search;
+  f.q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();f.q.blur();search()}});
+  f.q.addEventListener("input",e=>{if(/^insert(FromPaste|ReplacementText)/.test(e.inputType||"")&&linkIn(f.q.value))setTimeout(()=>fromLink(f.q.value.trim()),150)});
   f.onsubmit=e=>{e.preventDefault();const name=f.n.value.trim();if(!name){f.n.focus();return}
     const ns=[st.t.trim(),name,st.ll?st.ll[0]:null,st.ll?st.ll[1]:null,f.o.value.trim()];
     if(i>=0){ns[5]=s[5]&&s[1]===name?s[5]:0;if(s[6]&&s[1]===name&&st.ll&&s[2]===st.ll[0])ns[6]=s[6]}
