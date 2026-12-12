@@ -734,7 +734,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=63;
+const APPV=64;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
@@ -1898,9 +1898,9 @@ function sayFallback(b,P,text,why){
   a.textContent=why==="novoice"?`This phone has no ${P.name} voice. Hear it on Google Translate ›`:"Can’t hear it? Check the silent switch and volume, or hear it on Google Translate ›";
   if(b.closest("li"))li.querySelector("div").appendChild(a);else b.closest(".nums").after(a);
 }
-// Android phones list every language but often only have the voice for their own, so a Czech phrase can come out
-// silent or in an English voice. With internet, Android (and any phone without the voice) plays Google Translate's
-// recording instead; the phone's own voice is the backup, e.g. offline.
+// With internet, every phone plays Google Translate's recording of the phrase, right here in the app (a native
+// speaker, and it isn't muted by the iPhone's silent switch). Offline, or if Google's audio fails, the phone's own voice
+// is the backup. (Android phones often only have the voice for their own language, so theirs can be silent.)
 const ANDROID=/Android/i.test(navigator.userAgent);
 let ttsAudio=null;
 function playOnline(lang,text,b){return new Promise((ok,no)=>{
@@ -1933,7 +1933,11 @@ function wireSay(c){const P=PHRASES[c.country];if(!P)return;
       u.onerror=e=>{b.classList.remove("on");if(!started&&!failed&&e.error!=="interrupted"&&e.error!=="canceled"){failed=true;online("silent")}};
       synth.speak(u);if(synth.paused)synth.resume();
       setTimeout(()=>{if(!started&&!failed&&!synth.speaking){failed=true;online("silent")}},ANDROID?3000:1800)};
-    if(ANDROID&&navigator.onLine){playOnline(P.lang,text,b).catch(native);return}
+    if(navigator.onLine){
+      const pr=playOnline(P.lang,text,b);
+      // iPhones only let the phone's voice start from a tap, so wake it now (silently) in case it's needed as the backup
+      if(synth&&!ANDROID&&!window.__sayWoke){try{const z=new SpeechSynthesisUtterance(" ");z.volume=0;synth.speak(z);window.__sayWoke=1}catch(e){}}
+      pr.catch(native);return}
     native();
   })}
 if(window.speechSynthesis)speechSynthesis.getVoices();
