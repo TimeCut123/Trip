@@ -734,7 +734,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=61;
+const APPV=62;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
@@ -1224,14 +1224,23 @@ function mapsInfo(t){const s=deURL(t),N="(-?\\d{1,2}\\.\\d+)",E="(-?\\d{1,3}\\.\
   if(!name&&q)name=q.split(",")[0].trim();
   return {ll,name,q:q||name}}
 const linkIn=v=>(String(v).match(/https?:\/\/[^\s<>"]+/)||[])[0]||"";
-const isShortMaps=u=>/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(u);
-// short links (maps.app.goo.gl) can't be opened from the app itself, so ask a free link-opening service (tries 3)
-async function unshortMaps(u){const P=[
-    x=>fetch("https://api.allorigins.win/get?url="+encodeURIComponent(x)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(j.status&&j.status.url||"")+"\n"+(j.contents||"")),
-    x=>fetch("https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(x)).then(r=>{if(!r.ok)throw 0;return r.text()}),
-    x=>fetch("https://corsproxy.io/?url="+encodeURIComponent(x)).then(r=>{if(!r.ok)throw 0;return r.text()})];
-  for(const p of P){try{const t=await Promise.race([p(u),new Promise((_,no)=>setTimeout(()=>no(0),9000))]);const i=mapsInfo(t);if(i.ll||i.q)return i}catch(e){}}
-  return null}
+const isShortMaps=u=>/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co|maps\.apple)\//i.test(u);
+// Short links (maps.app.goo.gl) can't be opened from inside the app, so it asks a link reader:
+// the family's own (a small Google Apps Script, once set up) and some free public ones, all at once.
+// An exact pin wins; a name/address is the fallback.
+const LINK_READER="";
+function unshortMaps(u){
+  const got=t=>{const i=mapsInfo(t);if(i.ll||i.q)return i;throw 0};
+  const lim=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(0),12000))]);
+  const ask=(url,how)=>lim(fetch(url).then(r=>{if(!r.ok)throw 0;return how==="json"?r.json():r.text()}));
+  const ps=[];
+  if(LINK_READER)ps.push(ask(LINK_READER+"?u="+encodeURIComponent(u),"json").then(j=>got((j.hops||[]).join("\n")+(j.center?"\n?center="+j.center:""))));
+  ps.push(ask("https://api.allorigins.win/get?url="+encodeURIComponent(u),"json").then(j=>got((j.status&&j.status.url||"")+"\n"+(j.contents||""))));
+  ps.push(ask("https://r.jina.ai/"+u).then(got));
+  ps.push(ask("https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(u)).then(got));
+  ps.push(ask("https://corsproxy.io/?url="+encodeURIComponent(u)).then(got));
+  return new Promise(done=>{let left=ps.length,best=null;
+    ps.forEach(p=>p.then(i=>{if(i.ll)done(i);else best=best||i},()=>{}).finally(()=>{if(--left===0)done(best)}))})}
 const nomi=(q,c)=>fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&viewbox=${c.ll[0]-.4},${c.ll[1]+.25},${c.ll[0]+.4},${c.ll[1]-.25}&q=${encodeURIComponent(q)}`).then(r=>r.json());
 // ---- the stop editor ----
 function openEditor(c,d,i,keep){
@@ -1268,14 +1277,14 @@ function openEditor(c,d,i,keep){
   const setPin=(ll,label,nm)=>{st.ll=ll;lt.textContent=label+" ✓";if(nm&&!f.n.value.trim())f.n.value=nm};
   const showHits=(j,auto)=>{if(!j.length){msg("Nothing found. Try other words, or “Pick on map”.");return}
     const nm=x=>x.display_name.split(",")[0].trim();
-    if(auto){const x=j[0];setPin([+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)],x.display_name.split(",").slice(0,2).join(","),auto===true?nm(x):auto);res.innerHTML=j.length>1?`<p class="edhint">Not the right one? Pick another:</p>`:"";if(j.length<2)return;j=j.slice(1)}
+    if(auto){const x=j[0];setPin([+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)],x.display_name.split(",").slice(0,2).join(","),auto===true?nm(x):auto);res.innerHTML=`<p class="edhint">Pin set from the address. ${j.length>1?"Not the right one? Pick another:":"Check it with “Pick on map” if you like."}</p>`;if(j.length<2)return;j=j.slice(1)}
     else res.innerHTML="";
     res.insertAdjacentHTML("beforeend",j.map((x,k)=>`<button type="button" class="hit" data-k="${k}">${esc(x.display_name.split(",").slice(0,3).join(","))}</button>`).join(""));
     res.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{const x=j[+b.dataset.k];setPin([+(+x.lon).toFixed(5),+(+x.lat).toFixed(5)],b.textContent,nm(x));res.innerHTML=""})};
   let lastLink="";
   const fromLink=async v=>{const u=linkIn(v);if(!u||u===lastLink)return;lastLink=u;
     if(!navigator.onLine){msg("Reading a link needs internet. Use “Pick on map” instead.");return}
-    msg("Reading the link…");let info=isShortMaps(u)?await unshortMaps(u):mapsInfo(u);
+    msg("Reading the link… (a few seconds)");let info=isShortMaps(u)?await unshortMaps(u):mapsInfo(u);
     const extra=v.replace(u,"").trim();                   // shared text can include the name and address
     if(!info&&extra)info={ll:null,name:extra.split("\n")[0].trim(),q:extra.replace(/\n+/g,", ")};
     if(!info){msg("Couldn’t open that short link here. In Google Maps, copy the address instead and paste it here, or use “Pick on map”.");return}
@@ -1291,6 +1300,9 @@ function openEditor(c,d,i,keep){
     msg("Searching…");nomi(v,c).then(j=>showHits(j,false)).catch(()=>msg("Search failed. Try “Pick on map”."))};
   dlg.querySelector("#findIt").onclick=search;
   f.q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();f.q.blur();search()}});
+  // pasting shared text (name, address and link on separate lines): keep the lines, show just the link
+  f.q.addEventListener("paste",e=>{const t=((e.clipboardData||window.clipboardData)&&(e.clipboardData||window.clipboardData).getData("text"))||"";
+    if(linkIn(t)){e.preventDefault();f.q.value=linkIn(t);lastLink="";fromLink(t.trim())}});
   f.q.addEventListener("input",e=>{if(/^insert(FromPaste|ReplacementText)/.test(e.inputType||"")&&linkIn(f.q.value))setTimeout(()=>fromLink(f.q.value.trim()),150)});
   f.onsubmit=e=>{e.preventDefault();const name=f.n.value.trim();if(!name){f.n.focus();return}
     const ns=[st.t.trim(),name,st.ll?st.ll[0]:null,st.ll?st.ll[1]:null,f.o.value.trim()];
