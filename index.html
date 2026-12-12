@@ -734,7 +734,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=62;
+const APPV=63;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
@@ -1898,20 +1898,43 @@ function sayFallback(b,P,text,why){
   a.textContent=why==="novoice"?`This phone has no ${P.name} voice. Hear it on Google Translate ›`:"Can’t hear it? Check the silent switch and volume, or hear it on Google Translate ›";
   if(b.closest("li"))li.querySelector("div").appendChild(a);else b.closest(".nums").after(a);
 }
+// Android phones list every language but often only have the voice for their own, so a Czech phrase can come out
+// silent or in an English voice. With internet, Android (and any phone without the voice) plays Google Translate's
+// recording instead; the phone's own voice is the backup, e.g. offline.
+const ANDROID=/Android/i.test(navigator.userAgent);
+let ttsAudio=null;
+function playOnline(lang,text,b){return new Promise((ok,no)=>{
+  if(!navigator.onLine){no("offline");return}
+  try{if(ttsAudio)ttsAudio.pause()}catch(e){}
+  if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();
+  // Google's audio doesn't like being asked from other websites, so send this one request without a referrer
+  let m=document.querySelector('meta[name="referrer"]');if(!m){m=document.createElement("meta");m.name="referrer";document.head.appendChild(m)}
+  m.content="no-referrer";setTimeout(()=>{m.content="strict-origin-when-cross-origin"},1500);
+  const a=new Audio();ttsAudio=a;
+  a.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang.split("-")[0]+"&q="+encodeURIComponent(text.slice(0,190));
+  let done=false;const fin=f=>{if(!done){done=true;clearTimeout(t);f()}};
+  const t=setTimeout(()=>fin(()=>{try{a.pause()}catch(e){}no("timeout")}),6000);
+  a.onplaying=()=>fin(()=>{b.classList.add("on");ok()});a.onended=()=>b.classList.remove("on");a.onerror=()=>fin(()=>no("error"));
+  try{const p=a.play();if(p&&p.catch)p.catch(e=>fin(()=>no(e&&e.name||"play")))}catch(e){fin(()=>no("play"))}})}
 function wireSay(c){const P=PHRASES[c.country];if(!P)return;
   document.querySelectorAll("#sheetBody [data-say]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.say,r=k[0]==="n"?[String(+k.slice(1)+1),NUMS[c.country][+k.slice(1)][0]]:(k[0]==="g"?P.g:P.u)[+k.slice(1)],text=(r[1].includes(" · ")?r[1].split(" · ")[0]:r[1]).split(" / ").join(", ");
     const synth=window.speechSynthesis;
-    if(!synth){window.open(gtUrl(P.lang,text),"_blank","noopener");return}
-    loadVoices();const v=voiceFor(P.lang);
-    // only give up straight away if the phone has listed its voices and none speak this language
-    if(voicesReady&&!v){sayFallback(b,P,text,"novoice");return}
-    // iPhones drop speech that's started straight after cancel(), so only cancel when something is playing
-    if(synth.speaking||synth.pending)synth.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang=P.lang;if(v)u.voice=v;u.rate=.85;
-    let started=false;u.onstart=()=>{started=true;b.classList.add("on")};u.onend=u.onerror=()=>b.classList.remove("on");
-    synth.speak(u);if(synth.paused)synth.resume();
-    setTimeout(()=>{if(!started&&!synth.speaking)sayFallback(b,P,text,"silent")},1800);
+    const online=why=>playOnline(P.lang,text,b).catch(()=>sayFallback(b,P,text,why));
+    const native=()=>{
+      if(!synth){online("novoice");return}
+      loadVoices();const v=voiceFor(P.lang);
+      // only give up on the phone's voice straight away if it has listed its voices and none speak this language
+      if(voicesReady&&!v){online("novoice");return}
+      // iPhones drop speech that's started straight after cancel(), so only cancel when something is playing
+      if(synth.speaking||synth.pending)synth.cancel();
+      const u=new SpeechSynthesisUtterance(text);window.__sayU=u;u.lang=P.lang;if(v)u.voice=v;u.rate=.85;
+      let started=false,failed=false;u.onstart=()=>{started=true;b.classList.add("on")};u.onend=()=>b.classList.remove("on");
+      u.onerror=e=>{b.classList.remove("on");if(!started&&!failed&&e.error!=="interrupted"&&e.error!=="canceled"){failed=true;online("silent")}};
+      synth.speak(u);if(synth.paused)synth.resume();
+      setTimeout(()=>{if(!started&&!failed&&!synth.speaking){failed=true;online("silent")}},ANDROID?3000:1800)};
+    if(ANDROID&&navigator.onLine){playOnline(P.lang,text,b).catch(native);return}
+    native();
   })}
 if(window.speechSynthesis)speechSynthesis.getVoices();
 document.getElementById("sheetClose").onclick=closeSheet;
