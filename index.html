@@ -53,7 +53,8 @@ if(app&&(q==="poppy"||q==="family"))localStorage.setItem("who2",q);
 if((q||(app&&localStorage.getItem("who2")))!=="poppy")return;if(!q)history.replaceState(null,"",location.pathname+"?trip=poppy"+location.hash);
 var b=location.origin+location.pathname.replace(/[^/]*$/,""),m={name:"Grandma & Poppy\u2019s Europe Trip",short_name:"Our Trip",start_url:b+"?trip=poppy",scope:b,display:"standalone",background_color:"#2a2521",theme_color:"#2a2521",icons:[{src:b+"icon-192.png",sizes:"192x192",type:"image/png"},{src:b+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
 var l=document.querySelector('link[rel="manifest"]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
-var t=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(t)t.content="Our Trip";document.title="Grandma & Poppy\u2019s Europe Trip"}catch(e){}})();</script><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
+var t=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(t)t.content="Our Trip";document.title="Grandma & Poppy\u2019s Europe Trip"}catch(e){}})();</script><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><script>/* settings: light/dark and text size, before anything paints */
+try{var S0=JSON.parse(localStorage.getItem("set1")||"{}"),R0=document.documentElement;if(S0.theme==="light"||S0.theme==="dark"){R0.dataset.theme=S0.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=S0.theme==="dark"?"#181512":"#f6f1e9";m.removeAttribute("media")})}if(S0.size==="large")R0.dataset.size="large"}catch(e){}</script><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Christmas Trip Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -104,6 +105,20 @@ header h1{font-size:1.05rem}
 #mapwrap{box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.18)}
 .pill{font-size:.82rem;font-weight:500;padding:.38rem .8rem;border-radius:999px;background:var(--chip);white-space:nowrap}
 .pill.on{background:var(--sel);color:var(--sel-ink)}
+header{gap:.4rem}header .pill{padding:.38rem .7rem}header .pill.gear{padding:.38rem .45rem}
+.pill.gear{display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.setgrp{margin:.4rem 0 1.3rem}.setgrp h4{margin:0 0 .5rem;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.setgrp .savebtn{margin-top:.5rem}.setgrp .fambox{margin:0}
+.setseg{display:flex;gap:.4rem}.setseg button{flex:1;padding:.6rem .5rem;border-radius:12px;background:var(--chip);font-size:.88rem;font-weight:500}
+.setseg button.on{background:var(--sel);color:var(--sel-ink)}
+.sethint{font-size:.8rem;color:var(--muted);margin:.45rem 0 0}
+.setrow{margin:.75rem 0 0}.setrow>span{display:block;font-size:.86rem;margin:0 0 .35rem}
+.setseg button{min-width:0;padding:.55rem .35rem}
+:root[data-size="large"]{font-size:112.5%}
+:root[data-theme="dark"] .t-map image{filter:invert(1) hue-rotate(180deg) sepia(.35) saturate(.7) brightness(.85) contrast(.95)}
+.nopast #days .pill.past:not(.on),.nopast .tl li.past{display:none}
+.nopron .phr small,.nopron .nums small{display:none}
+#homeClk{margin-left:.4rem;white-space:nowrap}#homeClk::before{content:"· "}
 
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 #mapwrap{position:relative;flex:0 0 66%;min-height:220px;background:var(--sea);overflow:hidden;touch-action:none;margin:0 .75rem;border-radius:18px;border:1px solid var(--border)}
@@ -717,9 +732,10 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 </script>
 <div id="nojs" style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:2rem;background:#f6f1e9;color:#2a2521;font-family:system-ui,-apple-system,sans-serif;text-align:center"><div><div style="font-size:1.4rem;font-weight:300;letter-spacing:.02em;margin-bottom:.6rem">Europe Christmas</div><div style="font-size:1rem;line-height:1.5;color:#7a6f63;max-width:22rem">This interactive map can’t run in a file preview.<br>Open the shared link in Safari or Chrome, or open this file in a web browser on a computer.</div></div></div>
 <header>
-  <div class="ttl"><h1>Europe Christmas</h1><div class="sub"><span id="sub"></span><span class="offbadge">Offline</span><span class="offbadge geostat" id="geoStat" hidden></span></div></div>
+  <div class="ttl"><h1>Europe Christmas</h1><div class="sub"><span id="sub"></span><span id="homeClk" hidden></span><span class="offbadge">Offline</span><span class="offbadge geostat" id="geoStat" hidden></span></div></div>
   <button class="pill" id="todayBtn" type="button">Today</button>
   <button class="pill" id="allBtn" type="button">Route</button>
+  <button class="pill gear" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </header>
 <main>
   <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden></button><button type="button" class="locate compassbtn" id="compassBtn" aria-label="Show which way I’m facing" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 5.5l2.6 6.5H9.4z" fill="currentColor" stroke="none"/><path d="M12 18.5l-2.6-6.5h5.2z" stroke-linejoin="round"/></svg></button><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
@@ -734,7 +750,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=64;
+const APPV=66;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
@@ -743,6 +759,21 @@ const WHO=(()=>{let q=null;try{q=new URLSearchParams(location.search).get("trip"
   if(q==="poppy"||q==="family"){if(IS_APP)try{localStorage.setItem("who2",q)}catch(e){}return q}
   try{return IS_APP&&localStorage.getItem("who2")==="poppy"?"poppy":"family"}catch(e){return "family"}})();
 const LSP=WHO==="poppy"?"gp_":"";
+// ---- settings (saved on this phone) ----
+const SET_DEF={theme:"auto",size:"normal",map:"map",clock:"12",home:"off",dir:"google",ideas:"on",past:"show",speed:"normal",pron:"on",loc:"on"};
+const SET={...SET_DEF};try{Object.assign(SET,JSON.parse(localStorage.getItem("set1")||"{}"))}catch(e){}
+const isIdea=s=>s[5]===1||s[5]===true;
+// 24-hour times: every "9:05 am" shown anywhere in the app becomes "09:05" (the stop editor keeps its own wheel)
+const to24=t=>t.replace(/\b(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\.?(?![a-z])/gi,(m,hh,mm,ap)=>{const x=(+hh%12)+(ap.toLowerCase()==="p"?12:0);return String(x).padStart(2,"0")+":"+(mm||"00")});
+function apply24(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.ownerDocument&&root!==document)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest("#editor,script,style,textarea")?2:1});let n;
+  while(n=w.nextNode()){const v=n.nodeValue;if(/\d\s?[ap]\.?m/i.test(v)){const x=to24(v);if(x!==v)n.nodeValue=x}}}
+let clkObs=null;
+function setClockMode(){if(clkObs){clkObs.disconnect();clkObs=null}if(SET.clock!=="24")return;apply24(document.body);
+  clkObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")apply24(m.target);else m.addedNodes.forEach(x=>{if(x.nodeType===3||x.nodeType===1)apply24(x)})}});
+  clkObs.observe(document.body,{subtree:true,childList:true,characterData:true})}
+function bodySet(){const B=document.body;B.classList.toggle("nopast",SET.past==="hide");B.classList.toggle("nopron",SET.pron==="off")}
+bodySet();setClockMode();
 if(WHO==="poppy"){const t=document.querySelector("header h1");if(t)t.textContent="Grandma & Poppy"}
 const IOSPERM=!!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function");
 const SAT = {};const SAT_OLD = {"world": ["sat-world.jpg", [-180, -85.0, 180, 85.0]], "eu": ["sat-europe.jpg", [-12, 38, 40, 72]], "dx": ["sat-dubai.jpg", [53, 23.5, 57.5, 27]]};
@@ -801,7 +832,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;","
 // If someone moved the pin in the app, they go to the pin instead.
 function dirDest(c,s){if(s[6])return s[6];const ci=CITIES.indexOf(c);if(ci<0||s[2]==null)return "";
   for(const day of ORIG[ci])for(const o of day)if(o[1]===s[1]&&o[6]&&o[2]!=null&&Math.abs(o[2]-s[2])<.002&&Math.abs(o[3]-s[3])<.0015)return o[6];return ""}
-function mapsUrl(name,c,s){const dest=(s&&dirDest(c,s))||(s&&s[2]!=null?`${s[3]},${s[2]}`:name+", "+(c.short||c.name));return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest)}
+function mapsUrl(name,c,s){const dest=(s&&dirDest(c,s))||(s&&s[2]!=null?`${s[3]},${s[2]}`:name+", "+(c.short||c.name));return SET.dir==="apple"?"https://maps.apple.com/?daddr="+encodeURIComponent(dest):"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest)}
 // number stops with coordinates per city
 // ---------- fixes to the plan since people started editing it ----------
 // A day someone edited keeps its own copy, so later fixes to the plan (new stops, corrected pins and addresses)
@@ -840,7 +871,7 @@ function upgradeDay(c,d,ver){ver=ver||0;if(ver>=PLANV||WHO==="poppy")return;cons
     PLAN_MOVED.forEach(mv);PLAN_ADDED.forEach(add)}
   PLAN_FIXES.forEach(f=>{if(ver>=f.v)return;f.removed.forEach(([id,ds,nm])=>{if(id===c.id&&ds===d.d)d.s=d.s.filter(x=>x[1]!==nm)});f.moved.forEach(mv);f.added.forEach(add)})}
 CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e){d.s=e;upgradeDay(c,d,EDV[c.id+"~"+d.d])}}));
-function renumber(){CITIES.forEach(c=>c.days.forEach(d=>{let n=0;d.s.forEach(s=>{s.num=(s[2]!=null)?++n:null})}))}
+function renumber(){const noI=SET.ideas==="off";CITIES.forEach(c=>c.days.forEach(d=>{let n=0;d.s.forEach(s=>{s.num=(s[2]!=null&&!(noI&&isIdea(s)))?++n:null})}))}
 renumber();
 function saveDay(c,d,fromFamily){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem(LSP+"edits2",JSON.stringify(EDITS))}catch(e){}
   if(!fromFamily){EDV[c.id+"~"+d.d]=PLANV;edvSave();famPush(c.id,d.d,EDITS[c.id][d.d])}}
@@ -883,7 +914,8 @@ function famStart(){if(!FAM||famES)return;
       else{const k=decodeURIComponent(m.path.slice(1).split("/")[0]);if(famApply(k,m.data)){famSave();famRefresh();toast("Updated by family")}}paintFam()}catch(x){}};
     famES.addEventListener("put",on);famES.addEventListener("patch",on);famES.onerror=()=>{if(!navigator.onLine)famStatus="offline";else if(Date.now()-famLast>30e3)famStatus="connecting";paintFam()}}catch(e){}}
 addEventListener("online",()=>{famFlush();if(FAM&&!famES)famStart()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")famFlush()});
-function paintFam(){const el=document.getElementById("famBox");if(!el)return;
+function paintFam(){document.querySelectorAll("#famBox,#setFam").forEach(paintFam1)}
+function paintFam1(el){
   const st={on:"Edits are shared with everyone ✓",connecting:"Connecting to shared edits…",offline:"Offline: your edits will share when you're back online",error:"Couldn't reach shared edits. Will keep trying."}[famStatus]||"";
   const pend=Object.keys(PEND).length;
   el.innerHTML=`<p class="famst ${famStatus}">${st}${pend&&famStatus!=="on"?` · ${pend} waiting to send`:""}</p>`}
@@ -1142,9 +1174,12 @@ function feeTxt(){const f=revFee(),c=nyClosed();
   return `Includes Revolut’s ${+(f*100).toFixed(1)}% fee: ${c?"weekend rate (Fri 5pm to Sun 6pm New York time)":""}${c&&overLimit?", ":""}${overLimit?"over your A$2,000 monthly allowance":""}`}
 function renderStops(c,d){
   if(!d.s.length&&!editing)return `<p class="empty">Nothing planned. Free day.</p>`;
+  const hideI=SET.ideas==="off"&&!editing;
+  if(hideI&&d.s.every(isIdea))return `<p class="empty">Only ideas for this day. Turn on “Show ideas” in Settings to see them.</p>`;
   let h=d.s.length&&d.s.every(s=>s[5])&&!editing?'<p class="empty">Nothing booked yet. Some ideas:</p>':"";
   h+='<ol class="stops">';let prev=null;
   d.s.forEach((s,i)=>{
+    if(hideI&&isIdea(s))return;
     if(prev&&s.num&&!editing){const w=walkTxt(km([prev[2],prev[3]],[s[2],s[3]]));if(w)h+=`<li class="walk"><span></span><span>${w}</span></li>`}
     if(s.num)prev=s;
     const fromMe=myPos&&s.num?km(myPos,[s[2],s[3]]):null;
@@ -1338,7 +1373,7 @@ document.getElementById("recenter").onclick=()=>selected?zoomDay():zoomAll();
 (function(){const td=parseD(todayStr()),a=parseD(CITIES[0].days[0].d),b=parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d),n=Math.round((td-a)/864e5)+1,tot=Math.round((b-a)/864e5)+1,tc=cityForDate(todayStr());
  document.getElementById("sub").textContent=n===tot?"Welcome home":n<1?`Starts in ${1-n} day${n===0?"":"s"}`:n>tot?"Trip complete":`Day ${n} of ${tot}${tc?", "+tc.name:""}`})();
 function setMode(m){document.body.classList.toggle("sat",m==="sat");if(proj){drawSat();renderOverlay();queueTiles(true)}document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));try{localStorage.setItem("mapMode",m)}catch(e){}}
-setMode("map");
+setMode(SET.map==="sat"?"sat":"map");
 document.getElementById("todayBtn").onclick=()=>{const c=cityForDate(todayStr());c?selectCity(c.id):showAll()};
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(byId[h]&&h!==selected)selectCity(h)});
 let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(proj&&wrap.clientWidth===W&&wrap.clientHeight===H)return;layout();selected?zoomDay():zoomAll()},120)}).observe(wrap);
@@ -1563,10 +1598,12 @@ function tripTick(){
 }
 // location turns on by itself when the app opens (and during journeys), without zooming the map.
 // It only does this if location is already allowed, or you've used it in this app before, so it never surprises family with a question.
-function autoLocate(){if(watchId!==null||!navigator.geolocation)return;let used=false;try{used=localStorage.getItem("locUsed")==="1"}catch(e){}
+function autoLocate(){if(SET.loc==="off"||watchId!==null||!navigator.geolocation)return;let used=false;try{used=localStorage.getItem("locUsed")==="1"}catch(e){}
   const go=()=>{if(watchId===null)locate(true)};
   try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(r=>{if(r.state==="granted"||(r.state==="prompt"&&used))go()}).catch(()=>{if(used)go()});else if(used)go()}catch(e){if(used)go()}}
-addEventListener("appready",()=>setTimeout(autoLocate,400),{once:true});if(window.__appReady)setTimeout(autoLocate,400);
+function stopLocate(){try{if(watchId!==null)navigator.geolocation.clearWatch(watchId)}catch(e){}watchId=null;myPos=null;
+  const b=document.getElementById("locate");if(b)b.classList.remove("on","busy");drawMe();if(typeof tripTick==="function")tripTick()}
+addEventListener("appready",()=>{setTimeout(autoLocate,400);paintHome()},{once:true});if(window.__appReady)paintHome();if(window.__appReady)setTimeout(autoLocate,400);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(autoLocate,500)});
 famStart();
 setInterval(tripTick,30e3);onLoaded(()=>setTimeout(tripTick,1200));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tripTick()});
@@ -1743,8 +1780,73 @@ function renderSheet(){
   if(k==="weather"){t.textContent=`${c.short||c.name} weather`;body.innerHTML=weatherSheet(c,sheetState.ds);wireWeatherSheet(c)}
   if(k==="money"){t.textContent=`Money in ${c.short||c.name}`;body.innerHTML=moneySheet(c);wireConv(c)}
   if(k==="say"){t.textContent=`Speak ${PHRASES[c.country]?PHRASES[c.country].name:"the language"}`;body.innerHTML=saySheet(c);wireSay(c)}
+  if(k==="settings"){t.textContent="Settings";body.innerHTML=settingsSheet();wireSettings()}
   body.scrollTop=st;
 }
+
+// ---- settings ----
+const sayPref=()=>{try{return localStorage.getItem("voice1")==="phone"?"phone":"google"}catch(e){return "google"}};
+function setSeg(k,opts){return `<div class="setseg">${opts.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${v}" class="${SET[k]===v?"on":""}">${l}</button>`).join("")}</div>`}
+const setRow=(label,k,opts,hint)=>`<div class="setrow"><span>${label}</span>${setSeg(k,opts)}${hint?`<p class="sethint">${hint}</p>`:""}</div>`;
+function settingsSheet(){const v=sayPref();return `
+  <div class="setgrp"><h4>Whose trip</h4><div class="setseg"><button type="button" data-who="family" class="${WHO==="family"?"on":""}">Family</button><button type="button" data-who="poppy" class="${WHO==="poppy"?"on":""}">Grandma &amp; Poppy</button></div></div>
+  <div class="setgrp"><h4>Look</h4>
+    ${setRow("Light or dark","theme",[["auto","Auto"],["light","Light"],["dark","Dark"]],SET.theme==="auto"?"Auto follows your phone.":"")}
+    ${setRow("Text size","size",[["normal","Normal"],["large","Large"]])}
+    ${setRow("Map opens on","map",[["map","Street"],["sat","Satellite"]])}</div>
+  <div class="setgrp"><h4>Times and places</h4>
+    ${setRow("Clock","clock",[["12","12-hour"],["24","24-hour"]],SET.clock==="24"?"Like the tickets and station boards: 13:44.":"")}
+    ${setRow("Sydney time","home",[["on","Show"],["off","Hide"]],SET.home==="on"?"Shown at the top, next to the day.":"")}
+    ${setRow("Directions open in","dir",[["google","Google Maps"],["apple","Apple Maps"]])}</div>
+  <div class="setgrp"><h4>Plan</h4>
+    ${setRow("Ideas","ideas",[["on","Show"],["off","Hide"]],SET.ideas==="off"?"Only what’s planned is shown. Ideas still show while editing.":"")}
+    ${setRow("Past days","past",[["show","Show"],["hide","Hide"]],SET.past==="hide"?"The day buttons and the route start at today.":"")}</div>
+  <div class="setgrp"><h4>Speaker</h4>
+    <div class="setrow"><span>Voice</span><div class="setseg"><button type="button" data-voice="google" class="${v==="google"?"on":""}">Google voice</button><button type="button" data-voice="phone" class="${v==="phone"?"on":""}">Phone’s voice</button></div>
+    <p class="sethint">${v==="google"?"Sounds like Google Translate. Needs internet; offline it uses the phone’s voice.":"Works offline. Some phones don’t have every language."}</p></div>
+    ${setRow("Speed","speed",[["normal","Normal"],["slow","Slow"]])}
+    ${setRow("How to say it","pron",[["on","Show"],["off","Hide"]])}</div>
+  <div class="setgrp"><h4>Location</h4>
+    ${setRow("Use my location","loc",[["on","On"],["off","Off"]],SET.loc==="off"?"No blue dot or live train tracking. Saves battery. The 📍 button still works if you tap it.":"Shows where you are and tracks your train.")}</div>
+  <div class="setgrp"><h4>Offline</h4><button type="button" class="savebtn" id="setSave"></button><button type="button" class="savebtn" id="setSnap"></button><div id="setSnapOut"></div></div>
+  <div class="setgrp"><h4>Shared edits</h4><div id="setFam" class="fambox"></div></div>
+  <div class="setgrp"><h4>App</h4><button type="button" class="savebtn" id="setUpd">Check for a new version</button><p class="sethint">You have version ${APPV}.</p></div>`}
+function setSet(k,val){if(SET[k]===val)return;SET[k]=val;try{localStorage.setItem("set1",JSON.stringify(SET))}catch(e){}
+  const R=document.documentElement,redraw=()=>{if(selected)renderCity();else renderOverview()};
+  if(k==="theme"){if(val==="auto")delete R.dataset.theme;else R.dataset.theme=val;
+    const ms=document.querySelectorAll('meta[name="theme-color"]');
+    if(val==="auto"){if(ms[0]){ms[0].content="#f6f1e9";ms[0].media="(prefers-color-scheme: light)"}if(ms[1]){ms[1].content="#181512";ms[1].media="(prefers-color-scheme: dark)"}}
+    else ms.forEach(m=>{m.content=val==="dark"?"#181512":"#f6f1e9";m.removeAttribute("media")});
+    queueTiles(true);drawStops()}
+  if(k==="size"){if(val==="large")R.dataset.size="large";else delete R.dataset.size;setTimeout(()=>dispatchEvent(new Event("resize")),60)}
+  if(k==="map")setMode(val);
+  if(k==="clock"){setClockMode();if(val==="12"){redraw();tripTick();paintHome()}}
+  if(k==="home")paintHome();
+  if(k==="dir")redraw();
+  if(k==="ideas"){renumber();redraw();drawStops()}
+  if(k==="past"||k==="pron")bodySet();
+  if(k==="loc"){if(val==="off")stopLocate();else{try{localStorage.setItem("locUsed","1")}catch(e){}autoLocate()}}
+  renderSheet()}
+function paintHome(){const el=document.getElementById("homeClk");if(!el)return;el.hidden=SET.home!=="on";if(SET.home==="on")el.textContent="Sydney "+fmtT(Date.now(),"Australia/Sydney")}
+setInterval(paintHome,30000);
+function wireSettings(){const b=document.getElementById("sheetBody");
+  b.querySelectorAll("[data-who]").forEach(x=>x.onclick=()=>{const to=x.dataset.who;if(to===WHO)return;if(IS_APP)try{localStorage.setItem("who2",to)}catch(e){}location.replace(location.pathname+"?trip="+to)});
+  b.querySelectorAll("[data-voice]").forEach(x=>x.onclick=()=>{try{localStorage.setItem("voice1",x.dataset.voice)}catch(e){}renderSheet()});
+  b.querySelectorAll("[data-set]").forEach(x=>x.onclick=()=>setSet(x.dataset.set,x.dataset.v));
+  document.getElementById("setSave").onclick=()=>saveOffline();document.getElementById("setSnap").onclick=()=>geoCheck(true);
+  document.getElementById("setUpd").onclick=e=>checkUpdate(e.currentTarget);
+  paintSave();paintSnap();paintFam()}
+// gets the newest version from GitHub straight away (otherwise it arrives the next time the app is opened)
+async function checkUpdate(btn){
+  if(!navigator.onLine){btn.textContent="Connect to the internet first";return}
+  btn.textContent="Checking…";btn.disabled=true;
+  try{const r="serviceWorker" in navigator&&await navigator.serviceWorker.getRegistration();
+    if(r){await r.update();const w=r.installing||r.waiting;
+      if(w){btn.textContent="Getting the new version…";let gone=false;const go=()=>{if(!gone){gone=true;location.reload()}};
+        navigator.serviceWorker.addEventListener("controllerchange",go);w.addEventListener("statechange",()=>{if(w.state==="activated")go()});setTimeout(go,30000);return}}
+    btn.textContent="You have the newest version ✓"}
+  catch(e){btn.textContent="Couldn’t check. Try again later"}
+  btn.disabled=false}
 
 // ---- weather: hour by hour ----
 const HR={};try{Object.assign(HR,JSON.parse(localStorage.getItem("hr")||"{}"))}catch(e){}
@@ -1910,11 +2012,11 @@ function playOnline(lang,text,b){return new Promise((ok,no)=>{
   // Google's audio doesn't like being asked from other websites, so send this one request without a referrer
   let m=document.querySelector('meta[name="referrer"]');if(!m){m=document.createElement("meta");m.name="referrer";document.head.appendChild(m)}
   m.content="no-referrer";setTimeout(()=>{m.content="strict-origin-when-cross-origin"},1500);
-  const a=new Audio();ttsAudio=a;
+  const a=new Audio();ttsAudio=a;const rate=SET.speed==="slow"?.75:1;try{a.preservesPitch=true;a.defaultPlaybackRate=rate;a.playbackRate=rate}catch(e){}
   a.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+lang.split("-")[0]+"&q="+encodeURIComponent(text.slice(0,190));
   let done=false;const fin=f=>{if(!done){done=true;clearTimeout(t);f()}};
   const t=setTimeout(()=>fin(()=>{try{a.pause()}catch(e){}no("timeout")}),6000);
-  a.onplaying=()=>fin(()=>{b.classList.add("on");ok()});a.onended=()=>b.classList.remove("on");a.onerror=()=>fin(()=>no("error"));
+  a.onplaying=()=>fin(()=>{try{if(a.playbackRate!==rate)a.playbackRate=rate}catch(e){}b.classList.add("on");ok()});a.onended=()=>b.classList.remove("on");a.onerror=()=>fin(()=>no("error"));
   try{const p=a.play();if(p&&p.catch)p.catch(e=>fin(()=>no(e&&e.name||"play")))}catch(e){fin(()=>no("play"))}})}
 function wireSay(c){const P=PHRASES[c.country];if(!P)return;
   document.querySelectorAll("#sheetBody [data-say]").forEach(b=>b.onclick=()=>{
@@ -1928,12 +2030,12 @@ function wireSay(c){const P=PHRASES[c.country];if(!P)return;
       if(voicesReady&&!v){online("novoice");return}
       // iPhones drop speech that's started straight after cancel(), so only cancel when something is playing
       if(synth.speaking||synth.pending)synth.cancel();
-      const u=new SpeechSynthesisUtterance(text);window.__sayU=u;u.lang=P.lang;if(v)u.voice=v;u.rate=.85;
+      const u=new SpeechSynthesisUtterance(text);window.__sayU=u;u.lang=P.lang;if(v)u.voice=v;u.rate=SET.speed==="slow"?.6:.85;
       let started=false,failed=false;u.onstart=()=>{started=true;b.classList.add("on")};u.onend=()=>b.classList.remove("on");
       u.onerror=e=>{b.classList.remove("on");if(!started&&!failed&&e.error!=="interrupted"&&e.error!=="canceled"){failed=true;online("silent")}};
       synth.speak(u);if(synth.paused)synth.resume();
       setTimeout(()=>{if(!started&&!failed&&!synth.speaking){failed=true;online("silent")}},ANDROID?3000:1800)};
-    if(navigator.onLine){
+    if(navigator.onLine&&sayPref()==="google"){
       const pr=playOnline(P.lang,text,b);
       // iPhones only let the phone's voice start from a tap, so wake it now (silently) in case it's needed as the backup
       if(synth&&!ANDROID&&!window.__sayWoke){try{const z=new SpeechSynthesisUtterance(" ");z.volume=0;synth.speak(z);window.__sayWoke=1}catch(e){}}
@@ -1941,6 +2043,7 @@ function wireSay(c){const P=PHRASES[c.country];if(!P)return;
     native();
   })}
 if(window.speechSynthesis)speechSynthesis.getVoices();
+document.getElementById("setBtn").onclick=()=>openSheet("settings",byId[selected]||CITIES[0]);
 document.getElementById("sheetClose").onclick=closeSheet;
 document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 document.getElementById("sheet").addEventListener("close",()=>{if(window.speechSynthesis)speechSynthesis.cancel()});
@@ -1992,10 +2095,10 @@ function saveLabel(){try{const v=JSON.parse(localStorage.getItem(SAVEKEY)||"null
   if(SAVE.running)return `Saving maps… ${SAVE.total?Math.round(SAVE.done/SAVE.total*100):0}%`;
   if(v&&v.done)return `Street maps saved for offline ✓ <small>${v.date}</small>`;
   if(v&&v.started)return "Finish saving street maps";}catch(e){}return "Save street maps for offline"}
-function paintSave(){const b=document.getElementById("saveBtn");if(b){b.innerHTML=saveLabel();b.classList.toggle("saved",/✓/.test(b.textContent))}}
+function paintSave(){document.querySelectorAll("#saveBtn,#setSave").forEach(b=>{b.innerHTML=saveLabel();b.classList.toggle("saved",/✓/.test(b.textContent))})}
 async function saveOffline(){
   if(SAVE.running)return;
-  if(!navigator.onLine){const b=document.getElementById("saveBtn");if(b)b.textContent="Connect to the internet first";setTimeout(paintSave,2500);return}
+  if(!navigator.onLine){document.querySelectorAll("#saveBtn,#setSave").forEach(b=>b.textContent="Connect to the internet first");setTimeout(paintSave,2500);return}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const urls=new Set();
   CITIES.forEach(c=>{const pts=[];c.days.forEach(d=>d.s.forEach(s=>{if(s.num&&d3.geoDistance([s[2],s[3]],c.ll)*6371<20)pts.push([s[2],s[3]])}));if(!pts.length)pts.push(c.ll);
@@ -2039,7 +2142,8 @@ function cleanName(n){
 let geoRunning=false;
 // the pin-check button shows its own progress ("Checking pins 22/152") with a gold fill
 var GEOP=null;
-function paintSnap(){const b=document.getElementById("snapBtn");if(!b)return;
+function paintSnap(){document.querySelectorAll("#snapBtn,#setSnap").forEach(paintSnap1)}
+function paintSnap1(b){
   if(GEOP){const pc=GEOP.total?Math.round(GEOP.done/GEOP.total*100):0;b.textContent=`Checking pins ${GEOP.done}/${GEOP.total}`;b.classList.add("running");b.style.setProperty("--pc",pc+"%")}
   else{b.textContent="Check every pin location again";b.classList.remove("running");b.style.removeProperty("--pc")}}
 async function geoCheck(manual){
@@ -2070,7 +2174,7 @@ async function geoCheck(manual){
   applyGeo();renumber();draw();if(selected)renderCity();else renderOverview();
   geoRunning=false;GEOP=null;paintSnap();if(stat)stat.hidden=true;
   toast(`Pins checked: ${moved} moved onto the real place, ${same} already right${miss.length?`, ${miss.length} not found`:""}`);
-  if(out)out.innerHTML=`<p class="edhint">Moved ${moved} pins onto the real place. ${same} were already right.${miss.length?` Couldn’t find: ${miss.map(esc).join(", ")}.`:""}</p>`+(moved?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:"");
+  document.querySelectorAll("#snapOut,#setSnapOut").forEach(o=>o.innerHTML=`<p class="edhint">Moved ${moved} pins onto the real place. ${same} were already right.${miss.length?` Couldn’t find: ${miss.map(esc).join(", ")}.`:""}</p>`+(moved?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:""));
   const cf=document.getElementById("copyFix");if(cf)cf.onclick=()=>{const t=JSON.stringify(GEO);navigator.clipboard?.writeText(t).then(()=>cf.textContent="Copied ✓ Paste it into your chat with Claude").catch(()=>prompt("Copy this:",t))};
 }
 // first time online with this version: check every pin by itself, a few seconds after opening
