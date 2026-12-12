@@ -112,6 +112,7 @@ header{gap:.4rem}header .pill{padding:.38rem .7rem}header .pill.gear{padding:.38
 .setseg{display:flex;gap:.4rem}.setseg button{flex:1;padding:.6rem .5rem;border-radius:12px;background:var(--chip);font-size:.88rem;font-weight:500}
 .setseg button.on{background:var(--sel);color:var(--sel-ink)}
 .sethint{font-size:.8rem;color:var(--muted);margin:.45rem 0 0}
+.movedset .savebtn{margin-top:.7rem}
 .setrow{margin:.75rem 0 0}.setrow>span{display:block;font-size:.86rem;margin:0 0 .35rem}
 .setseg button{min-width:0;padding:.55rem .35rem}
 :root[data-size="large"]{font-size:112.5%}
@@ -750,7 +751,7 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=66;
+const APPV=67;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
@@ -1103,11 +1104,12 @@ function renderOverview(){
   const now=nowCard();
   content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${now}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
-  <button type="button" class="savebtn" id="saveBtn">Save street maps for offline</button><button type="button" class="savebtn" id="snapBtn">Check every pin location again</button><div id="snapOut"></div><div id="famBox" class="fambox"></div><div class="next">App version ${APPV}</div><div class="next">${WHO==="poppy"?"Fly Sydney to Paris on 23 Nov. Fly Vienna to Sydney via Dubai on 21 Dec, home 22 Dec.":"Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan."}</div>
-  <div class="next whobox">${WHO==="poppy"?"Showing Grandma &amp; Poppy’s trip.":"Showing the family trip."} <button type="button" class="linkbtn" id="whoBtn">${WHO==="poppy"?"Show the family trip":"Show Grandma &amp; Poppy’s trip"}</button></div>`;
+  <div class="next">${WHO==="poppy"?"Fly Sydney to Paris on 23 Nov. Fly Vienna to Sydney via Dubai on 21 Dec, home 22 Dec.":"Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan."}</div>
+  <div class="next movedset">Saving maps for offline, checking pins, shared edits, whose trip and the app version have all moved to <b>Settings</b> (⚙ top right).<button type="button" class="savebtn" id="toSet">Open Settings</button></div>`;
   content.querySelectorAll(".city").forEach(b=>b.onclick=()=>selectCity(b.dataset.id));
   const sb=document.getElementById("saveBtn");if(sb){sb.onclick=()=>saveOffline();paintSave()}
   const nb=document.getElementById("snapBtn");if(nb){nb.onclick=()=>geoCheck(true);paintSnap()}paintFam();
+  const ts=document.getElementById("toSet");if(ts)ts.onclick=()=>openSheet("settings",CITIES[0]);
   const wb=document.getElementById("whoBtn");if(wb)wb.onclick=()=>{const to=WHO==="poppy"?"family":"poppy";if(IS_APP)try{localStorage.setItem("who2",to)}catch(e){}location.replace(location.pathname+"?trip="+to)};
 }
 function renderCity(){
