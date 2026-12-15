@@ -112,6 +112,7 @@ header{gap:.4rem}header .pill{padding:.38rem .7rem}header .pill.gear{padding:.38
 .setseg{display:flex;gap:.4rem}.setseg button{flex:1;padding:.6rem .5rem;border-radius:12px;background:var(--chip);font-size:.88rem;font-weight:500}
 .setseg button.on{background:var(--sel);color:var(--sel-ink)}
 .sethint{font-size:.8rem;color:var(--muted);margin:.45rem 0 0}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)}}
 /* ---------- games ---------- */
 #games{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);border:0;background:var(--bg);color:var(--ink);overflow:hidden}
 #games[open]{display:flex;flex-direction:column}
@@ -918,7 +919,18 @@ body.splashIn main{animation:splashApp .8s cubic-bezier(.3,.7,.2,1) both}
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
 document.getElementById("nojs").remove();
-const APPV=71;
+// iPhone: after the on-screen keyboard closes, the page can stay slightly scrolled. Then taps land below where you press
+// (buttons only work if you press above them). The app never scrolls the whole page, so put it straight back.
+(function(){const typing=()=>{const a=document.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)};
+  const fix=()=>{if(typing())return;const vv=window.visualViewport,de=document.documentElement,b=document.body;
+    if(vv&&vv.scale>1.01)return;
+    if(window.scrollY||window.scrollX||de.scrollTop||de.scrollLeft||b.scrollTop||b.scrollLeft||vv&&(Math.abs(vv.offsetTop)>.5||Math.abs(vv.pageTop)>.5)){window.scrollTo(0,0);de.scrollTop=0;de.scrollLeft=0;b.scrollTop=0;b.scrollLeft=0}};
+  const soon=()=>{setTimeout(fix,60);setTimeout(fix,350);setTimeout(fix,900)};
+  document.addEventListener("focusout",soon);addEventListener("scroll",()=>{if(!typing())fix()},{passive:true});addEventListener("orientationchange",soon);addEventListener("pageshow",soon);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
+  if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
+  document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
+const APPV=72;
 // Whose trip: the family's (default) or Grandma & Poppy's (link ends in ?trip=poppy). Each keeps its own plan and shared edits.
 // The plain link always opens the family trip. Only a link ending in ?trip=poppy opens theirs. A home-screen app
 // remembers the last trip chosen inside it (so Grandma & Poppy's icon keeps opening their trip).
