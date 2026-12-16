@@ -338,6 +338,13 @@ header{gap:.4rem}header .pill{padding:.38rem .7rem}header .pill.gear{padding:.38
 .mp-howpop{position:absolute;left:12px;right:12px;top:40px;z-index:6;padding:.9rem 1rem;border-radius:16px;background:var(--bg);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.88rem;line-height:1.45}
 .mp-howpop p{margin:.3rem 0 .5rem;color:var(--muted)}.mp-howpop small{color:var(--muted)}
 
+.gm-who{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.45rem .1rem 0}
+.gm-who:empty{display:none}
+.gm-who span{color:var(--muted);font-size:.78rem;margin-right:.1rem}
+.gm-who button{border:1px solid var(--border);background:var(--chip);color:var(--ink);border-radius:999px;padding:.32rem .75rem;font:inherit;font-size:.85rem;font-weight:600;touch-action:manipulation}
+.gm-who button::before{content:"👤 ";font-size:.8em}
+.gm-pl{margin-top:.2rem}
+
 .movedset .savebtn{margin-top:.7rem}
 .setrow{margin:.75rem 0 0}.setrow>span{display:block;font-size:.86rem;margin:0 0 .35rem}
 .setseg button{min-width:0;padding:.55rem .35rem}
@@ -991,7 +998,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=78;
+const APPV=79;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -2853,17 +2860,35 @@ function confetti(){for(let i=0;i<3;i++)burst(W*(.2+i*.3),H*.35,{n:26,k:"conf",v
 const famOK=()=>{try{return typeof FB==="string"&&typeof FAM==="string"&&!!FAM}catch(e){return false}};
 const myName=()=>String(LS.get("gm_name","")||"").trim().slice(0,14);
 const myId=()=>{let p=LS.get("gm_pid","");if(!p){p=Math.random().toString(36).slice(2,12);LS.set("gm_pid",p)}return p};
+// scores, Jingle Words and streaks are kept per NAME, so a borrowed phone never mixes people up
+const pkey=n=>String(n||"").trim().toLowerCase().replace(/[.$#\[\]\/\s]+/g,"_").slice(0,20);
+const meK=()=>{const n=myName();return n?"@"+pkey(n):""};
+const better=(g,a,b)=>!!a&&(!b||(g.low?a<b:a>b));
+function names(){const a=LS.get("gm_names",[]);return Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.trim()):[]}
+function addName(n){if(!n)return;const k=n.toLowerCase();LS.set("gm_names",[n].concat(names().filter(x=>x.toLowerCase()!==k)).slice(0,6))}
+function setName(v){v=String(v||"").replace(/[^\p{L}\p{N} .'-]/gu,"").trim().slice(0,14);if(v===myName())return false;LS.set("gm_name",v);addName(v);return true}
+// once: scores saved before v79 belonged to whoever's name was on the phone then
+function migrate(){if(LS.get("gm_v79",0))return;LS.set("gm_v79",1);const n=myName();if(!n)return;const sx=meK();
+  const mv=k=>{try{const v=localStorage.getItem(k);if(v!=null){if(localStorage.getItem(k+sx)==null)localStorage.setItem(k+sx,v);localStorage.removeItem(k)}}catch(e){}};
+  GAMES.forEach(g=>mv("gm_"+g.id));mv("jw_day");mv("jw_stats");addName(n)}
 function famGet(path){if(!famOK()||navigator.onLine===false)return Promise.resolve(null);return fetch(`${FB}/families/${FAM}/games/${path}.json`).then(r=>r.ok?r.json():null).catch(()=>null)}
-function famPut(path,v){if(!famOK()||!myName())return;fetch(`${FB}/families/${FAM}/games/${path}.json`,{method:"PUT",body:JSON.stringify(v)}).catch(()=>{})}
+function famPut(path,v){if(!famOK()||!(v&&v.n||myName()))return;fetch(`${FB}/families/${FAM}/games/${path}.json`,{method:"PUT",body:JSON.stringify(v)}).catch(()=>{})}
 let FAMB={},famAt=0;
-function famLoad(){if(Date.now()-famAt<15000)return;famAt=Date.now();famGet("best").then(j=>{if(j&&typeof j==="object"){FAMB=j;paintCrowns()}})}
+function famLoad(){if(Date.now()-famAt<15000)return;famAt=Date.now();famGet("best").then(j=>{if(j&&typeof j==="object"){FAMB=j;syncUp();paintCrowns()}})}
+// the best score the family database has for one name
+function famBestFor(g,n){const k=String(n||"").trim().toLowerCase();let r=0;if(!k)return 0;Object.values(FAMB[g.id]||{}).forEach(v=>{if(v&&String(v.n||"").trim().toLowerCase()===k&&typeof v.s==="number"&&isFinite(v.s)&&better(g,v.s,r))r=v.s});return r}
+// scores made offline get shared later, each under the name that made it
+function syncUp(){if(navigator.onLine===false)return;names().forEach(n=>GAMES.forEach(g=>{if(g.noShare)return;const l=LS.get("gm_"+g.id+"@"+pkey(n),0);if(better(g,l,famBestFor(g,n)))shareBest(g,l,n)}))}
 // everyone's best score for a game, best first. Same name on two phones counts as one person.
 function famRanks(g){const m=FAMB[g.id]||{},me=myId(),by={};
   const add=(n,v)=>{if(!n||typeof v!=="number"||!isFinite(v))return;const nm=String(n).trim().slice(0,14),k=nm.toLowerCase();if(!k)return;const o=by[k];if(!o||(g.low?v<o.s:v>o.s))by[k]={n:nm,s:v}};
-  Object.entries(m).forEach(([id,v])=>{if(v&&id!==me)add(v.n,v.s)});const b=best(g);if(b&&myName())add(myName(),b);
+  Object.values(m).forEach(v=>{if(v)add(v.n,v.s)});const n=myName(),l=n?LS.get("gm_"+g.id+meK(),0):0;if(l)add(n,l);
   return Object.values(by).sort((a,b2)=>g.low?a.s-b2.s:b2.s-a.s)}
 function leader(g){return famRanks(g)[0]||null}
-function shareBest(g,score){if(!myName()||g.noShare)return;famPut(`best/${g.id}/${myId()}`,{n:myName(),s:score,at:Date.now()});(FAMB[g.id]=FAMB[g.id]||{})[myId()]={n:myName(),s:score}}
+// saved under the name (not the phone). Only replaces the family copy if this score is better.
+function shareBest(g,score,n){n=n||myName();if(!n||g.noShare||!famOK())return;const k=pkey(n),m=FAMB[g.id]=FAMB[g.id]||{};if(!m[k]||better(g,score,m[k].s))m[k]={n,s:score};if(navigator.onLine===false)return;
+  const url=`${FB}/families/${FAM}/games/best/${g.id}/${encodeURIComponent(k)}.json`;
+  fetch(url).then(r=>r.ok?r.json():Promise.reject()).then(v=>{if(v&&typeof v.s==="number"&&!better(g,score,v.s))return;return fetch(url,{method:"PUT",body:JSON.stringify({n,s:score,at:Date.now()})})}).catch(()=>{})}
 function paintCrowns(){if(!dlg||cur)return;dlg.querySelectorAll(".gm-tile").forEach(t=>{const g=GAMES.find(x=>x.id===t.dataset.g),el=t.querySelector(".gm-crown");if(!g||!el)return;const L=leader(g);
   el.textContent=L?`👑 ${L.n} · ${g.fmt?g.fmt(L.s):L.s}`:"";el.hidden=!L})}
 
@@ -2874,15 +2899,16 @@ const E={state:"ready",score:0,won:false,
   setScore(n){E.score=n;hudScore.textContent=cur.fmt?cur.fmt(n):n;if(E.mp)mpScore()},mp:null,mpSend(o){if(MP&&E.mp){const u={};for(const k in o)u[`mv/r${E.mp.r}/${k}`]=o[k];return fbDo("/"+MP.code,"PATCH",u)}},
   add(n){E.setScore(E.score+n)},
   over(title,sub){if(E.state!=="play")return;E.state="over";const g=cur,b=best(g);let nb=false;
-    if(g.low){if(E.won&&(!b||E.score<b)){LS.set("gm_"+g.id,E.score);nb=true}}else if(E.score>b){LS.set("gm_"+g.id,E.score);nb=true}
+    const lk="gm_"+g.id+meK(),who=myName();if(g.low?E.won&&(!b||E.score<b):E.score>b){nb=true}if(g.low?E.won&&better(g,E.score,LS.get(lk,0)):E.score>LS.get(lk,0))LS.set(lk,E.score);
     if(nb)shareBest(g,E.score);paintBest();
     if(E.won||nb&&b){sfx("win");if(!g.dom)confetti()}else{sfx(g.overSound||"bad");if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
     if(E.mp&&MP){mpOver(title,sub);return}
     const L=leader(g),fam=L&&!(nb&&L.n.toLowerCase()===myName().toLowerCase())?`<p class="gm-fam">👑 Family best: <b>${esc(L.n)}</b> · ${g.fmt?g.fmt(L.s):L.s}</p>`:"";
-    setTimeout(()=>{if(cur!==g||E.state!=="over")return;showOv(title||(E.won?"You did it!":"Game over"),`${sub?sub+"<br>":""}${g.scoreName||"Score"}: <b>${g.fmt?g.fmt(E.score):E.score}</b>${nb?" · new best! 🎉":""}`,"Play again",fam,E.won||nb&&b?"🏆":g.icon)},g.overDelay==null?450:g.overDelay)},
+    setTimeout(()=>{if(cur!==g||E.state!=="over")return;showOv(title||(E.won?"You did it!":"Game over"),`${sub?sub+"<br>":""}${g.scoreName||"Score"}: <b>${g.fmt?g.fmt(E.score):E.score}</b>${nb?(who&&!g.noShare?` · new best for <b>${esc(who)}</b>! 🎉`:" · new best! 🎉"):""}`,"Play again",fam,E.won||nb&&b?"🏆":g.icon)},g.overDelay==null?450:g.overDelay)},
   win(title,sub){E.won=true;E.over(title,sub)},
   burst,floatTxt,shake,sfx,confetti};
-const best=g=>LS.get("gm_"+g.id,0);
+// this player's best: their own on this phone, or their best from the family database if higher
+const best=g=>{const l=LS.get("gm_"+g.id+meK(),0),n=myName();if(!n||g.noShare)return l;const f=famBestFor(g,n);return better(g,f,l)?f:l};
 function paintBest(){const b=best(cur);hudBest.textContent=b?(cur.fmt?cur.fmt(b):b):"–"}
 function showOv(t,sub,btn,extra,icon){ov.innerHTML=`<div class="gm-card">${icon?`<div class="gm-cic">${icon}</div>`:""}<h3>${t}</h3>${sub?`<p>${sub}</p>`:""}${extra||""}<button type="button" class="gm-go">${btn}</button>${E.state==="over"?`<button type="button" class="gm-back2">Other games</button>`:""}</div>`;ov.hidden=false;
   ov.querySelector(".gm-go").onclick=e=>{e.stopPropagation();audio();begin()};const b2=ov.querySelector(".gm-back2");if(b2)b2.onclick=e=>{e.stopPropagation();list()}}
@@ -2913,26 +2939,34 @@ function wireInput(){
   document.addEventListener("keyup",e=>{if(!dlg.open||!cur||E.state!=="play"||!cur.keyUp)return;const k=KEYS[e.key];if(k)cur.keyUp(k)})}
 const CATS=[["action","🏃 Action"],["puzzle","🧩 Puzzles"],["brain","🧠 Brain & trip"],["duo","👫 Play together"],["online","🌐 Map games · need internet"]];
 let inBoard=false;
-function list(){stop();mpLeave();E.mp=null;cur=null;inBoard=false;FX=[];dlg.querySelector(".gm-play").hidden=true;const L=dlg.querySelector(".gm-list");L.hidden=false;dlg.querySelector(".gm-title").textContent="Games";
+function list(){migrate();stop();mpLeave();E.mp=null;cur=null;inBoard=false;FX=[];dlg.querySelector(".gm-play").hidden=true;const L=dlg.querySelector(".gm-list");L.hidden=false;dlg.querySelector(".gm-title").textContent="Games";
   const off=navigator.onLine===false,nm=myName();
-  const tile=g=>{const b=best(g);return `<button type="button" class="gm-tile${g.feat?" gm-feat":""}${g.online&&off?" gm-off":""}" data-g="${g.id}" style="--c1:${g.col[0]};--c2:${g.col[1]}"><span class="gm-ic">${g.icon}</span><span class="gm-tx"><b>${g.name}</b><small>${g.online&&off?"Needs internet":g.tileSub?g.tileSub():b?"Best "+(g.fmt?g.fmt(b):b):g.tag}</small><em class="gm-crown" hidden></em></span></button>`};
+  const sm=g=>{const b=best(g);return g.online&&off?"Needs internet":g.tileSub?g.tileSub():b?"Best "+(g.fmt?g.fmt(b):b):g.tag};
+  const tile=g=>`<button type="button" class="gm-tile${g.feat?" gm-feat":""}${g.online&&off?" gm-off":""}" data-g="${g.id}" style="--c1:${g.col[0]};--c2:${g.col[1]}"><span class="gm-ic">${g.icon}</span><span class="gm-tx"><b>${g.name}</b><small>${sm(g)}</small><em class="gm-crown" hidden></em></span></button>`;
+  const noteTx=n=>n?`Playing as <b>${esc(n)}</b>. New scores save as ${esc(n)}. Borrowing this phone? Change the name first.`:"Add your first name to share best scores with the family.";
+  const whoTx=()=>{const n=myName().toLowerCase(),o=names().filter(x=>x.toLowerCase()!==n);return o.length?`<span>Switch to</span>${o.map(x=>`<button type="button" data-n="${esc(x)}">${esc(x)}</button>`).join("")}`:""};
   L.innerHTML=`<div class="gm-me"><label><span>👤</span><input class="gm-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Your first name" value="${esc(nm)}"></label><button type="button" class="gm-snd" aria-label="Sound">${SND?"🔊":"🔇"}</button></div>
-    <p class="gm-note">${nm?`Playing as <b>${esc(nm)}</b>. Your best scores are shared with the family.`:"Add your first name to share best scores with the family."}</p>
+    <div class="gm-who">${whoTx()}</div><p class="gm-note">${noteTx(nm)}</p>
     <div class="gm-btns2"><button type="button" class="gm-lbbtn">🏆 Family leaderboard</button><button type="button" class="gm-mpbtn">🌐 Play online</button></div>
     ${CATS.map(([c,t])=>{const gs=GAMES.filter(g=>g.cat===c);return gs.length?`<h4 class="gm-cat">${t}</h4><div class="gm-grid">${gs.map(tile).join("")}</div>`:""}).join("")}`;
   L.querySelectorAll(".gm-tile").forEach(b=>b.onclick=()=>play(b.dataset.g));L.querySelector(".gm-lbbtn").onclick=board;L.querySelector(".gm-mpbtn").onclick=hub;L.scrollTop=0;
-  const inp=L.querySelector(".gm-name"),save=()=>{const v=inp.value.replace(/[^\p{L}\p{N} .'-]/gu,"").trim().slice(0,14);if(v===myName())return;LS.set("gm_name",v);
-    if(v)GAMES.forEach(g=>{const b=best(g);if(b)shareBest(g,b)});L.querySelector(".gm-note").innerHTML=v?`Playing as <b>${esc(v)}</b>. Your best scores are shared with the family.`:"Add your first name to share best scores with the family.";paintCrowns()};
+  // new name = new player: their own scores show, nobody else's move over
+  const refresh=()=>{const n=myName();inp.value=n;L.querySelector(".gm-note").innerHTML=noteTx(n);const w=L.querySelector(".gm-who");w.innerHTML=whoTx();bindWho();
+    L.querySelectorAll(".gm-tile").forEach(t=>{const g=GAMES.find(x=>x.id===t.dataset.g),e=t.querySelector("small");if(g&&e)e.textContent=sm(g)});paintCrowns()};
+  const bindWho=()=>L.querySelectorAll(".gm-who button").forEach(b=>b.onclick=()=>{if(setName(b.dataset.n)){sfx("coin");refresh()}});
+  const inp=L.querySelector(".gm-name"),save=()=>{if(setName(inp.value))refresh();else inp.value=myName()};bindWho();
   inp.addEventListener("change",save);inp.addEventListener("blur",save);inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur()});
   L.querySelector(".gm-snd").onclick=e=>{SND=SND?0:1;LS.set("gm_snd",SND);e.currentTarget.textContent=SND?"🔊":"🔇";if(SND){audio();sfx("coin")}};
   paintCrowns();famLoad()}
+// one Jingle Words row per person (best result if the same name played on two phones)
+function jwUniq(vs){const by={};vs.filter(v=>v&&v.n).forEach(v=>{const o={n:String(v.n).trim().slice(0,14),g:+v.g||0,r:String(v.r||"").replace(/[^cpa]/g,"")},k=o.n.toLowerCase(),p=by[k];if(!p||(o.g||9)<(p.g||9))by[k]=o});return Object.values(by).sort((a,b)=>(a.g||9)-(b.g||9))}
 function board(){stop();cur=null;inBoard=true;dlg.querySelector(".gm-play").hidden=true;const L=dlg.querySelector(".gm-list");L.hidden=false;L.scrollTop=0;dlg.querySelector(".gm-title").textContent="Family leaderboard";
   const med=["🥇","🥈","🥉"],sq={c:"#2f8f5b",p:"#d4a72c",a:"#7c8796"};let jw=null,note="Loading the latest scores…";
   const render=()=>{if(!inBoard)return;const games=GAMES.filter(g=>!g.noShare),tot={};
     const cards=games.map(g=>{const r=famRanks(g);r.slice(0,3).forEach((p,i)=>{const k=p.n.toLowerCase(),t=tot[k]=tot[k]||{n:p.n,m:[0,0,0],pts:0};t.m[i]++;t.pts+=3-i});
       return `<div class="lb-g"><div class="lb-gh"><span class="gm-ic" style="--c1:${g.col[0]};--c2:${g.col[1]}">${g.icon}</span><b>${g.name}</b></div>${r.length?r.slice(0,3).map((p,i)=>`<div class="lb-r"><i>${med[i]}</i><span>${esc(p.n)}</span><b>${g.fmt?g.fmt(p.s):p.s}</b></div>`).join(""):`<p class="lb-none">No scores yet</p>`}</div>`}).join("");
     const T=Object.values(tot).sort((a,b)=>b.pts-a.pts||b.m[0]-a.m[0]||a.n.localeCompare(b.n));
-    const jwRows=Object.values(jw||{}).filter(v=>v&&v.n).map(v=>({n:String(v.n).slice(0,14),g:+v.g||0,r:String(v.r||"").replace(/[^cpa]/g,"")})).sort((a,b)=>(a.g||9)-(b.g||9));
+    const jwRows=jwUniq(Object.values(jw||{}));
     L.innerHTML=`<div class="lb"><p class="gm-note">${myName()?"":"Add your first name on the games page to join in. "}${note}</p>
       <h4 class="gm-cat">🏆 Overall</h4><div class="lb-card">${T.length?T.map((p,i)=>`<div class="lb-o${i===0?" top":""}"><i>${i<3?med[i]:i+1}</i><span>${esc(p.n)}</span><em>🥇${p.m[0]} 🥈${p.m[1]} 🥉${p.m[2]}</em><b>${p.pts}</b></div>`).join(""):`<p class="lb-none">No scores yet.</p>`}
         <p class="lb-how">Points: 1st place in a game = 3, 2nd = 2, 3rd = 1.</p></div>
@@ -2940,8 +2974,8 @@ function board(){stop();cur=null;inBoard=true;dlg.querySelector(".gm-play").hidd
       <h4 class="gm-cat">🎮 Every game</h4><div class="lb-grid">${cards}</div></div>`};
   render();
   Promise.all([famGet("best"),famGet(`jw/${dayKey()}`)]).then(([b,j])=>{if(b&&typeof b==="object"){FAMB=b;famAt=Date.now()}jw=j;
-    note=b===null&&navigator.onLine===false?"You’re offline, so these may not be the newest scores.":"Up to date.";render()})}
-function play(id,opts){inBoard=false;inHub=false;if(!(opts&&opts.mp))E.mp=null;const g=GAMES.find(x=>x.id===id);if(!g)return;stop();ov.hidden=true;E.state="ready";palette();FX=[];shakeT=0;dlg.querySelector(".gm-list").hidden=true;const pl=dlg.querySelector(".gm-play");pl.hidden=false;
+    note=b===null&&navigator.onLine===false?"You’re offline, so these may not be the newest scores.":"Up to date.";if(b)syncUp();render()})}
+function play(id,opts){migrate();inBoard=false;inHub=false;if(!(opts&&opts.mp))E.mp=null;const g=GAMES.find(x=>x.id===id);if(!g)return;stop();ov.hidden=true;E.state="ready";palette();FX=[];shakeT=0;dlg.querySelector(".gm-list").hidden=true;const pl=dlg.querySelector(".gm-play");pl.hidden=false;
   dlg.querySelector(".gm-title").textContent=g.name;hudTitle.textContent=g.scoreName||"Score";cur=g;
   domEl.hidden=!g.dom;cv.hidden=!!g.dom;hudEl.hidden=g.hud===false;domEl.innerHTML="";domEl.className="gm-dom"+(g.dom?" gm-"+g.id:"");
   ctrls.innerHTML=(g.controls||[]).map(([l,k,rep,hold])=>`<button type="button" data-k="${k}"${rep?' data-r="1"':""}${hold?' data-h="1"':""}>${l}</button>`).join("");ctrls.hidden=!g.controls||!!(E.mp&&g.mpTurn);ctrls.className="gm-ctrls"+(g.bigCtrls?" big":"");
@@ -2950,7 +2984,7 @@ function play(id,opts){inBoard=false;inHub=false;if(!(opts&&opts.mp))E.mp=null;c
     b.addEventListener("pointerdown",e=>{e.preventDefault();audio();go();if(b.dataset.h)b.classList.add("on");if(b.dataset.r){clearInterval(repeatT);repeatT=setTimeout(()=>{repeatT=setInterval(go,70)},180)}});
     const end=()=>{clearTimeout(repeatT);clearInterval(repeatT);if(b.dataset.h){b.classList.remove("on");if(cur&&cur.keyUp&&E.state==="play")cur.keyUp(k)}};b.addEventListener("pointerup",end);b.addEventListener("pointerleave",end);b.addEventListener("pointercancel",end)});
   requestAnimationFrame(()=>{size();E.state="ready";E.won=false;g.init(E);paintC();E.setScore(g.startScore||0);paintBest();
-    if(E.mp)mpCountdown();else if(g.introOnce&&LS.get("gm_seen_"+g.id,0))begin();else{if(g.introOnce)LS.set("gm_seen_"+g.id,1);showOv(g.name,g.how,"Start",g.online&&navigator.onLine===false?`<p class="gm-fam">⚠️ You look offline. This game needs internet for its map.</p>`:"",g.icon)}
+    if(E.mp)mpCountdown();else if(g.introOnce&&LS.get("gm_seen_"+g.id,0))begin();else{if(g.introOnce)LS.set("gm_seen_"+g.id,1);showOv(g.name,g.how,"Start",(g.online&&navigator.onLine===false?`<p class="gm-fam">⚠️ You look offline. This game needs internet for its map.</p>`:"")+(myName()&&!g.noShare?`<p class="gm-fam gm-pl">👤 Playing as <b>${esc(myName())}</b></p>`:""),g.icon)}
     last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)})}
 function stop(){cancelAnimationFrame(raf);raf=0;if(cur&&cur.stop)try{cur.stop()}catch(e){}if(E.state==="play"){E.state="ready"}}
 function build(){
@@ -2997,7 +3031,7 @@ function hub(){stop();mpLeave();cur=null;inBoard=false;inHub=true;dlg.querySelec
     <h4 class="gm-cat">🟢 Join a game</h4><div class="lb-card mp-open"><p class="lb-none">Looking for games…</p></div>
     <h4 class="gm-cat">⚔️ Made for playing together</h4><div class="gm-grid">${turnGames().map(tile).join("")}</div>
     <h4 class="gm-cat">🏁 Race: everyone plays the same level</h4><div class="gm-grid">${GAMES.filter(canRace).map(tile).join("")}</div></div>`;
-  const inp=L.querySelector(".gm-name");if(inp){const save=()=>{const v=inp.value.replace(/[^\p{L}\p{N} .'-]/gu,"").trim().slice(0,14);if(v){LS.set("gm_name",v);GAMES.forEach(g=>{const b=best(g);if(b)shareBest(g,b)});hub()}};inp.addEventListener("change",save);inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur()})}
+  const inp=L.querySelector(".gm-name");if(inp){const save=()=>{if(inp.value.trim()&&setName(inp.value))hub()};inp.addEventListener("change",save);inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur()})}
   L.querySelectorAll(".gm-tile").forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.g);if(!myName()){const i=L.querySelector(".gm-name");if(i)i.focus();return}mpCreate(g)});
   const box=L.querySelector(".mp-open");if(off){box.innerHTML=`<p class="lb-none">No internet.</p>`;return}
   let cleaned=false;RS=fbStream("",rooms=>{if(!inHub||!box.isConnected)return;if(rooms===undefined){box.innerHTML=`<p class="lb-none">Couldn’t reach the family games. Check your internet.</p>`;return}
@@ -3597,7 +3631,7 @@ const nyNow=(d=new Date())=>(d.getMonth()===11&&d.getDate()===31)||(d.getMonth()
 const dayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const WORD={id:"words",name:"Jingle Words",icon:"🎄",introOnce:true,cat:"brain",col:["#1d5a3b","#3fae6f"],noShare:true,dom:true,hud:false,tag:"A new word every day",
   how:`Guess the 5-letter word in 6 tries.<span class="jw-how"><i class="jw-c">G</i> right letter, right spot<br><i class="jw-p">O</i> in the word, wrong spot<br><i class="jw-a">X</i> not in the word</span>Everyone in the family gets the same word each day!`,
-  tileSub(){const st=LS.get("jw_stats",null),d=LS.get("jw_day",null),done=d&&d.date===dayKey()&&d.done,fire=st&&st.streak?" · 🔥 "+st.streak:"";return (done?(d.won?"Solved today ✓":"New word tomorrow"):"Today’s word is ready")+fire},
+  tileSub(){const st=LS.get("jw_stats"+meK(),null),d=LS.get("jw_day"+meK(),null),done=d&&d.date===dayKey()&&d.done,fire=st&&st.streak?" · 🔥 "+st.streak:"";return (done?(d.won?"Solved today ✓":"New word tomorrow"):"Today’s word is ready")+fire},
   todayWord(d){const pin={"2026-12-16":"rails","2026-12-24":"santa","2026-12-25":"merry","2026-12-31":"party","2027-01-01":"happy"}[dayKey(d)];if(pin)return pin;const ms=new Date(dayKey(d)+"T12:00:00")-new Date("2026-12-01T12:00:00"),n=Math.round(ms/864e5);return JW_DAILY[((n%JW_DAILY.length)+JW_DAILY.length)%JW_DAILY.length]},
   init(){const s=this,el=E.dom;s.el=el;s.mode="daily";if(E.mp){s.ans="";s.setup(false);s.mode="race"}else s.setup(true);s.t0=Date.now();
     const fl=Array.from({length:16},()=>`<i style="left:${rnd(0,100).toFixed(1)}%;animation-duration:${rnd(7,14).toFixed(1)}s;animation-delay:-${rnd(0,14).toFixed(1)}s;font-size:${rnd(8,15).toFixed(0)}px">❄</i>`).join("");
@@ -3610,7 +3644,7 @@ const WORD={id:"words",name:"Jingle Words",icon:"🎄",introOnce:true,cat:"brain
     s.kb.querySelectorAll(".jw-key").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();if(E.state!=="play")return;const k=b.dataset.k;s.input(k==="⏎"?"Enter":k==="⌫"?"Backspace":k)}));
     el.querySelector(".jw").classList.toggle("dark",!!P.dark);el.querySelector(".jw-statb").onclick=()=>s.showEnd(true);el.querySelector(".jw-help").onclick=()=>s.showHelp();s.layout();s.paint()},
   setup(daily){const s=this;s.cur="";s.rows=[];s.res=[];s.busy=false;s.over=false;s.won=false;
-    if(daily){s.mode="daily";s.ans=s.todayWord().toUpperCase();const d=LS.get("jw_day",null);if(d&&d.date===dayKey()&&d.ans===s.ans){s.rows=d.rows||[];s.res=s.rows.map(w=>s.score(w));s.over=!!d.done;s.won=!!d.won}}
+    if(daily){s.mode="daily";s.ans=s.todayWord().toUpperCase();const d=LS.get("jw_day"+meK(),null);if(d&&d.date===dayKey()&&d.ans===s.ans){s.rows=d.rows||[];s.res=s.rows.map(w=>s.score(w));s.over=!!d.done;s.won=!!d.won}}
     else{s.mode="practice";const pool=nyNow()?JW_NY.concat(JW_NY,JW_FEST):JW_FEST;let w;do{w=pick(pool)}while(w.toUpperCase()===s.ans);s.ans=w.toUpperCase()}},
   start(){const s=this;s.t0=Date.now();if(s.over&&!E.mp)setTimeout(()=>s.showEnd(),300)},
   raceEnd(won){const s=this,secs=(Date.now()-s.t0)/1000,pts=won?(7-s.rows.length)*100+Math.max(0,Math.round(240-secs)):0;E.setScore(pts);setTimeout(()=>{if(cur===s)E.over(won?"Solved! 🎉":"Out of guesses",`The word was <b>${s.ans}</b>`)},won?1600:1400)},
@@ -3631,9 +3665,9 @@ const WORD={id:"words",name:"Jingle Words",icon:"🎄",introOnce:true,cat:"brain
       else if(win){s.over=true;s.won=true;s.toast(["Ho ho ho! 🎅","Magnificent!","Splendid!","Great!","Nice one!","Phew!"][r],1800);tiles.forEach((t,i)=>setTimeout(()=>{t.classList.add("bounce")},i*90));s.fly();s.record(true);setTimeout(()=>s.showEnd(),1900)}
       else if(lost){s.over=true;s.toast(s.ans,2600);s.record(false);setTimeout(()=>s.showEnd(),2000)}
       else s.save()},5*260+300)},
-  save(){const s=this;if(s.mode!=="daily")return;LS.set("jw_day",{date:dayKey(),ans:s.ans,rows:s.rows,done:s.over,won:s.won})},
-  record(won){const s=this;s.save();if(s.mode!=="daily")return;const st=LS.get("jw_stats",{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:""});
-    st.played++;if(won){st.wins++;st.dist[s.rows.length-1]++;st.streak=(st.last&&s.dayDiff(st.last)===1?st.streak:0)+1;st.max=Math.max(st.max,st.streak)}else st.streak=0;st.last=dayKey();LS.set("jw_stats",st);if(myName())famPut(`jw/${dayKey()}/${myId()}`,{n:myName(),g:won?s.rows.length:0,r:s.res.map(r=>r.join("")).join("")})},
+  save(){const s=this;if(s.mode!=="daily")return;LS.set("jw_day"+meK(),{date:dayKey(),ans:s.ans,rows:s.rows,done:s.over,won:s.won})},
+  record(won){const s=this;s.save();if(s.mode!=="daily")return;const st=LS.get("jw_stats"+meK(),{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0],last:""});
+    st.played++;if(won){st.wins++;st.dist[s.rows.length-1]++;st.streak=(st.last&&s.dayDiff(st.last)===1?st.streak:0)+1;st.max=Math.max(st.max,st.streak)}else st.streak=0;st.last=dayKey();LS.set("jw_stats"+meK(),st);if(myName())famPut(`jw/${dayKey()}/${encodeURIComponent(pkey(myName()))}`,{n:myName(),g:won?s.rows.length:0,r:s.res.map(r=>r.join("")).join("")})},
   dayDiff(a){return Math.round((new Date(dayKey()+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)},
   paint(){const s=this;for(let r=0;r<6;r++){const w=r<s.rows.length?s.rows[r]:r===s.rows.length?s.cur:"";for(let c=0;c<5;c++){const t=s.grid.querySelector(`[data-r="${r}"][data-c="${c}"]`);t.textContent=w[c]||"";
       if(r<s.rows.length){t.className="jw-tile jw-"+s.res[r][c]}else{t.className="jw-tile"+(w[c]?" full":"")}}}s.paintKeys();
@@ -3644,7 +3678,7 @@ const WORD={id:"words",name:"Jingle Words",icon:"🎄",introOnce:true,cat:"brain
   toast(t,ms){const m=this.msgEl;m.textContent=t;m.hidden=false;clearTimeout(this.tt);this.tt=setTimeout(()=>m.hidden=true,ms||1200)},
   fly(){const sl=this.sleigh;sl.classList.remove("go");void sl.offsetWidth;sl.classList.add("go")},
   shareText(){const s=this,sq={c:"🟩",p:"🟨",a:"⬜"};return `🎄 Jingle Words ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"})} ${s.won?s.rows.length:"X"}/6\n\n`+s.res.map(r=>r.map(x=>sq[x]).join("")).join("\n")},
-  showEnd(statsOnly){const s=this,st=LS.get("jw_stats",{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0]}),mx=Math.max(1,...st.dist),daily=s.mode==="daily";
+  showEnd(statsOnly){const s=this,st=LS.get("jw_stats"+meK(),{played:0,wins:0,streak:0,max:0,dist:[0,0,0,0,0,0]}),mx=Math.max(1,...st.dist),daily=s.mode==="daily";
     const head=statsOnly&&!s.over?"<h3>Your stats</h3>":s.won?`<h3>You got it${s.rows.length===1?" first go!":" in "+s.rows.length+"!"} 🎉</h3>`:`<h3>The word was <b class="jw-ans">${s.ans}</b></h3>`;
     s.end.innerHTML=`<div class="jw-card">${head}
       <div class="jw-stats"><span><b>${st.played}</b>Played</span><span><b>${st.played?Math.round(st.wins/st.played*100):0}</b>Win %</span><span><b>${st.streak}</b>Streak</span><span><b>${st.max}</b>Best streak</span></div>
@@ -3658,8 +3692,8 @@ const WORD={id:"words",name:"Jingle Words",icon:"🎄",introOnce:true,cat:"brain
     s.end.onclick=e=>{if(e.target===s.end)s.end.hidden=true};if(daily)s.famBoard()},
   famBoard(){const s=this,box=s.end.querySelector(".jw-fam");if(!box)return;if(!myName()){box.innerHTML=`<p class="jw-fh">Add your name on the games page to see the family’s results here.</p>`;return}
     box.innerHTML=`<p class="jw-dh">Family today</p><p class="jw-fh">Loading…</p>`;
-    famGet(`jw/${dayKey()}`).then(j=>{if(!box.isConnected)return;const rows=Object.entries(j||{}).filter(([id,v])=>v&&v.n).map(([id,v])=>({id,n:id===myId()&&myName()?myName():String(v.n).slice(0,14),g:+v.g||0,r:String(v.r||"").replace(/[^cpa]/g,"")}));
-      if(s.over&&s.mode==="daily"&&!rows.some(r=>r.id===myId()))rows.push({n:myName()||"Me",g:s.won?s.rows.length:0,r:s.res.map(r=>r.join("")).join("")});
+    famGet(`jw/${dayKey()}`).then(j=>{if(!box.isConnected)return;const rows=jwUniq(Object.values(j||{})),me=myName().toLowerCase();
+      if(s.over&&s.mode==="daily"&&!rows.some(r=>r.n.toLowerCase()===me))rows.push({n:myName()||"Me",g:s.won?s.rows.length:0,r:s.res.map(r=>r.join("")).join("")});
       if(!rows.length){box.innerHTML=`<p class="jw-dh">Family today</p><p class="jw-fh">${j===null&&navigator.onLine===false?"Connect to the internet to see the family’s results.":"Nobody else has finished today’s word yet."}</p>`;return}
       rows.sort((a,b)=>(a.g||9)-(b.g||9));const col={c:"var(--c)",p:"var(--p)",a:"var(--a)"};
       box.innerHTML=`<p class="jw-dh">Family today</p>`+rows.map(r=>`<div class="jw-fr"><b>${esc(r.n)}</b><span class="jw-mini">${(r.r.match(/.{1,5}/g)||[]).map(row=>`<i>${row.split("").map(x=>`<u style="background:${col[x]}"></u>`).join("")}</i>`).join("")}</span><em>${r.g?r.g+"/6":"X/6"}</em></div>`).join("")})},
