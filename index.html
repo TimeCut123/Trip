@@ -998,7 +998,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=79;
+const APPV=80;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -2896,10 +2896,10 @@ function paintCrowns(){if(!dlg||cur)return;dlg.querySelectorAll(".gm-tile").forE
 let dlg,stage,cv,ctx,ov,ctrls,domEl,hudEl,hudScore,hudBest,hudTitle,cur=null,raf=0,last=0,down=null,W=0,H=0,repeatT=0;
 const E={state:"ready",score:0,won:false,
   get W(){return W},get H(){return H},get dom(){return domEl},get cv(){return cv},
-  setScore(n){E.score=n;hudScore.textContent=cur.fmt?cur.fmt(n):n;if(E.mp)mpScore()},mp:null,mpSend(o){if(MP&&E.mp){const u={};for(const k in o)u[`mv/r${E.mp.r}/${k}`]=o[k];return fbDo("/"+MP.code,"PATCH",u)}},
+  setScore(n){E.score=n;hudScore.textContent=cur.fmt?cur.fmt(n):n;if(E.mp)mpScore()},mp:null,live(d){liveSend(d)},mpSend(o){if(MP&&E.mp){const u={};for(const k in o)u[`mv/r${E.mp.r}/${k}`]=o[k];return fbDo("/"+MP.code,"PATCH",u)}},
   add(n){E.setScore(E.score+n)},
-  over(title,sub){if(E.state!=="play")return;E.state="over";const g=cur,b=best(g);let nb=false;
-    const lk="gm_"+g.id+meK(),who=myName();if(g.low?E.won&&(!b||E.score<b):E.score>b){nb=true}if(g.low?E.won&&better(g,E.score,LS.get(lk,0)):E.score>LS.get(lk,0))LS.set(lk,E.score);
+  over(title,sub){if(E.state!=="play")return;E.state="over";const g=cur,b=best(g),vs=!!(E.mp&&g.mpTurn);let nb=false;
+    const lk="gm_"+g.id+meK(),who=myName();if(!vs&&(g.low?E.won&&(!b||E.score<b):E.score>b)){nb=true}if(!vs&&(g.low?E.won&&better(g,E.score,LS.get(lk,0)):E.score>LS.get(lk,0)))LS.set(lk,E.score);
     if(nb)shareBest(g,E.score);paintBest();
     if(E.won||nb&&b){sfx("win");if(!g.dom)confetti()}else{sfx(g.overSound||"bad");if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
     if(E.mp&&MP){mpOver(title,sub);return}
@@ -2916,10 +2916,10 @@ function howTo(){if(!cur)return;sfx("tick");if(E.mp&&E.state==="play"){const d=s
 function begin(){if(E.state==="paused"){ov.hidden=true;E.state="play";last=0;return}ov.hidden=true;FX=[];shakeT=0;if(E.state==="over"){cur.init(E)}E.won=false;E.setScore(cur.startScore||0);E.state="play";cur.start&&cur.start()}
 function size(){const r=stage.getBoundingClientRect();W=Math.max(200,Math.floor(r.width));H=Math.max(200,Math.floor(r.height));DPR=Math.min(3,window.devicePixelRatio||1);
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(DPR,0,0,DPR,0,0)}
-function loop(t){raf=requestAnimationFrame(loop);if(!cur)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+function loop(t){raf=requestAnimationFrame(loop);if(!cur)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(E.mp)ghostTick();
   if(E.state==="play"&&cur.update)cur.update(dt);if(!cur||cur.dom)return;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   ctx.save();if(shakeT>0){shakeT-=dt;const k=shakeM*Math.min(1,shakeT/.2);ctx.translate(fr(-k,k),fr(-k,k));if(shakeT<=0)shakeM=0}
-  cur.draw(ctx,dt);drawFX(ctx,dt);ctx.restore()}
+  cur.draw(ctx,dt);if(E.mp){ghostDraw(ctx)}drawFX(ctx,dt);ctx.restore()}
 const pt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
 const KEYS={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"left",d:"right",w:"up",s:"down"," ":"action",Enter:"action"};
 function wireInput(){
@@ -2976,9 +2976,9 @@ function board(){stop();cur=null;inBoard=true;dlg.querySelector(".gm-play").hidd
   Promise.all([famGet("best"),famGet(`jw/${dayKey()}`)]).then(([b,j])=>{if(b&&typeof b==="object"){FAMB=b;famAt=Date.now()}jw=j;
     note=b===null&&navigator.onLine===false?"You’re offline, so these may not be the newest scores.":"Up to date.";if(b)syncUp();render()})}
 function play(id,opts){migrate();inBoard=false;inHub=false;if(!(opts&&opts.mp))E.mp=null;const g=GAMES.find(x=>x.id===id);if(!g)return;stop();ov.hidden=true;E.state="ready";palette();FX=[];shakeT=0;dlg.querySelector(".gm-list").hidden=true;const pl=dlg.querySelector(".gm-play");pl.hidden=false;
-  dlg.querySelector(".gm-title").textContent=g.name;hudTitle.textContent=g.scoreName||"Score";cur=g;
+  dlg.querySelector(".gm-title").textContent=g.name;hudTitle.textContent=(E.mp&&g.mpScoreName)||g.scoreName||"Score";cur=g;
   domEl.hidden=!g.dom;cv.hidden=!!g.dom;hudEl.hidden=g.hud===false;domEl.innerHTML="";domEl.className="gm-dom"+(g.dom?" gm-"+g.id:"");
-  ctrls.innerHTML=(g.controls||[]).map(([l,k,rep,hold])=>`<button type="button" data-k="${k}"${rep?' data-r="1"':""}${hold?' data-h="1"':""}>${l}</button>`).join("");ctrls.hidden=!g.controls||!!(E.mp&&g.mpTurn);ctrls.className="gm-ctrls"+(g.bigCtrls?" big":"");
+  ctrls.innerHTML=(g.controls||[]).map(([l,k,rep,hold])=>`<button type="button" data-k="${k}"${rep?' data-r="1"':""}${hold?' data-h="1"':""}>${l}</button>`).join("");ctrls.hidden=!g.controls||!!(E.mp&&g.mpTurn&&!g.mpCtrls);ctrls.className="gm-ctrls"+(g.bigCtrls?" big":"");
   const paintC=()=>ctrls.querySelectorAll("button").forEach(x=>x.classList.toggle("on",!!(cur&&cur.isOn&&cur.isOn(x.dataset.k))));
   ctrls.querySelectorAll("button").forEach(b=>{const k=b.dataset.k,go=()=>{if(E.state!=="play"&&!g.ctrlAlways){if(!g.ctrlStarts)return;begin()}cur.key&&cur.key(k);paintC()};
     b.addEventListener("pointerdown",e=>{e.preventDefault();audio();go();if(b.dataset.h)b.classList.add("on");if(b.dataset.r){clearInterval(repeatT);repeatT=setTimeout(()=>{repeatT=setInterval(go,70)},180)}});
@@ -3017,28 +3017,28 @@ function fbApply(obj,m,type){const base=String(m.path||"/").split("/").filter(Bo
   const k=base[base.length-1];if(m.data===null)delete o[k];else o[k]=m.data;return obj}
 function fbStream(path,cb){if(typeof EventSource==="undefined")return null;let es;try{es=new EventSource(roomURL(path))}catch(e){return null}let data=null,got=false;
   const on=e=>{try{const m=JSON.parse(e.data);if(!m||!("path" in m))return;data=fbApply(data,m,e.type);got=true;cb(data)}catch(x){}};es.addEventListener("put",on);es.addEventListener("patch",on);es.onerror=()=>{if(!got)cb(undefined)};return es}
-const canRace=g=>!g.duo&&!g.mpTurn,turnGames=()=>GAMES.filter(g=>g.mpTurn);
+const canRace=g=>!g.duo&&!g.mpTurn,turnGames=()=>{const t=GAMES.filter(g=>g.mpTurn),live=["hockey","snake","pop"];return live.map(id=>t.find(g=>g.id===id)).filter(Boolean).concat(t.filter(g=>!live.includes(g.id)))};
 const fresh=v=>v&&Date.now()-(+v.t||0)<30000;
 function mpName(id,room){const v=room&&room.p&&room.p[id];return v&&v.n?String(v.n).slice(0,14):"Someone"}
 function mpPlayers(room){return Object.entries((room&&room.p)||{}).filter(([id,v])=>v&&v.n).sort((a,b)=>(+a[1].j||0)-(+b[1].j||0))}
 // ---- the "Play online" page ----
 function hub(){stop();mpLeave();cur=null;inBoard=false;inHub=true;dlg.querySelector(".gm-play").hidden=true;const L=dlg.querySelector(".gm-list");L.hidden=false;L.scrollTop=0;dlg.querySelector(".gm-title").textContent="Play online";
   const nm=myName(),off=navigator.onLine===false||!famOK();
-  const tile=g=>`<button type="button" class="gm-tile" data-g="${g.id}" style="--c1:${g.col[0]};--c2:${g.col[1]}"><span class="gm-ic">${g.icon}</span><span class="gm-tx"><b>${g.name}</b><small>${g.mpTurn?"2 players, take turns":g.tag}</small></span></button>`;
+  const tile=g=>`<button type="button" class="gm-tile" data-g="${g.id}" style="--c1:${g.col[0]};--c2:${g.col[1]}"><span class="gm-ic">${g.icon}</span><span class="gm-tx"><b>${g.name}</b><small>${g.mpTurn?g.mpTag||"2 players, take turns":g.ghost?"Race side by side, live":g.tag}</small></span></button>`;
   L.innerHTML=`<div class="mp"><p class="gm-note">Play with the family at the same time, on your own phones. Everyone needs internet.</p>
     ${!nm?`<div class="mp-warn">👤 Type your first name first, so the others know who you are:<label class="mp-name"><input class="gm-name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Your first name"></label></div>`:""}
     ${off?`<div class="mp-warn">📶 You’re offline. Connect to the internet to play online.</div>`:""}
     <h4 class="gm-cat">🟢 Join a game</h4><div class="lb-card mp-open"><p class="lb-none">Looking for games…</p></div>
-    <h4 class="gm-cat">⚔️ Made for playing together</h4><div class="gm-grid">${turnGames().map(tile).join("")}</div>
-    <h4 class="gm-cat">🏁 Race: everyone plays the same level</h4><div class="gm-grid">${GAMES.filter(canRace).map(tile).join("")}</div></div>`;
+    <h4 class="gm-cat">⚔️ Play against each other, live</h4><div class="gm-grid">${turnGames().map(tile).join("")}</div>
+    <h4 class="gm-cat">🏁 Race: same level, scores live</h4><div class="gm-grid">${GAMES.filter(canRace).map(tile).join("")}</div></div>`;
   const inp=L.querySelector(".gm-name");if(inp){const save=()=>{if(inp.value.trim()&&setName(inp.value))hub()};inp.addEventListener("change",save);inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur()})}
   L.querySelectorAll(".gm-tile").forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.g);if(!myName()){const i=L.querySelector(".gm-name");if(i)i.focus();return}mpCreate(g)});
   const box=L.querySelector(".mp-open");if(off){box.innerHTML=`<p class="lb-none">No internet.</p>`;return}
   let cleaned=false;RS=fbStream("",rooms=>{if(!inHub||!box.isConnected)return;if(rooms===undefined){box.innerHTML=`<p class="lb-none">Couldn’t reach the family games. Check your internet.</p>`;return}
     const now=Date.now(),list=Object.entries(rooms||{}).filter(([c,r])=>r&&typeof r==="object"&&GAMES.some(g=>g.id===r.g));
-    if(!cleaned){cleaned=true;list.forEach(([c,r])=>{if(now-(+r.made||0)>864e5)fbDo("/"+c,"DELETE")})}
+    if(!cleaned){cleaned=true;list.forEach(([c,r])=>{if(now-(+r.made||0)>864e5){fbDo("/"+c,"DELETE");fetch(`${fbBase()}/families/${FAM}/games/live/${c}.json`,{method:"DELETE"}).catch(()=>{})}})}
     const open=list.filter(([c,r])=>now-(+r.made||0)<6*36e5&&mpPlayers(r).some(([id,v])=>fresh(v))).sort((a,b)=>(+b[1].made||0)-(+a[1].made||0));
-    box.innerHTML=open.length?open.map(([c,r])=>{const g=GAMES.find(x=>x.id===r.g),ps=mpPlayers(r).filter(([id,v])=>fresh(v)),me=r.p&&r.p[myId()],full=g.mpTurn&&ps.length>=2&&!me;
+    box.innerHTML=open.length?open.map(([c,r])=>{const g=GAMES.find(x=>x.id===r.g),ps=mpPlayers(r).filter(([id,v])=>fresh(v)),me=r.p&&r.p[myId()],full=g.mpTurn&&ps.length>=(g.mpMax||2)&&!me;
       return `<div class="mp-room"><span class="gm-ic" style="--c1:${g.col[0]};--c2:${g.col[1]}">${g.icon}</span><span class="mp-rt"><b>${g.name}</b><small>${ps.map(([id,v])=>esc(v.n)).join(", ")}${r.st==="go"?" · playing now":" · waiting"}</small></span>
         <button type="button" class="mp-join" data-c="${c}"${full?" disabled":""}>${me?"Back in":full?"Full":"Join"}</button></div>`}).join(""):`<p class="lb-none">No games open right now. Start one below and tell the others to tap <b>Play online</b>!</p>`;
     box.querySelectorAll(".mp-join").forEach(b=>b.onclick=()=>{if(!myName()){const i=L.querySelector(".gm-name");if(i)i.focus();return}mpJoin(b.dataset.c)})})}
@@ -3047,10 +3047,11 @@ function mpCreate(g){const code=String(1000+Math.floor(Math.random()*9000)),now=
 function mpJoin(code){const now=Date.now();fbDo(`/${code}/p/${myId()}`,"PATCH",{n:myName(),t:now,j:now}).then(ok=>{if(ok===null){mpErr();return}lobby(code)})}
 function mpErr(){const L=dlg.querySelector(".gm-list"),b=L.querySelector(".mp-open");if(b)b.innerHTML=`<p class="lb-none">⚠️ Couldn’t connect. Check your internet and try again.</p>`}
 // ---- waiting room ----
-function lobby(code){if(RS){RS.close();RS=null}inHub=false;MP={code,room:null,live:false,round:0,hb:0,es:null};const me=myId();
+function lobby(code){if(RS){RS.close();RS=null}inHub=false;MP={code,room:null,live:false,round:0,hb:0,es:null};const me=myId();GH={};liveStart(code);
   MP.hb=setInterval(()=>{if(MP)fbDo(`/${MP.code}/p/${me}`,"PATCH",{t:Date.now()})},8000);
   MP.es=fbStream("/"+code,room=>{if(!MP||MP.code!==code)return;if(room===undefined)return;MP.room=room;
     if(room===null){mpLeave();hub();return}
+    livePeers();
     const go=room.go;if(room.st==="go"&&go&&(+go.r||0)>MP.round&&room.p&&room.p[me]){MP.round=+go.r;mpStart(room);return}
     if(!MP.live)paintLobby();else{paintStrip();if(cur&&cur.onRoom)cur.onRoom(mpView(room));if(MP.waiting)paintResults()}});
   paintLobby()}
@@ -3059,21 +3060,23 @@ function paintLobby(){if(!MP||MP.live)return;const L=dlg.querySelector(".gm-list
   const g=GAMES.find(x=>x.id===room.g);if(!g)return;dlg.querySelector(".gm-title").textContent=g.name;
   const ps=mpPlayers(room).filter(([id,v])=>fresh(v)||id===myId());
   L.innerHTML=`<div class="mp"><div class="mp-head"><span class="gm-ic" style="--c1:${g.col[0]};--c2:${g.col[1]}">${g.icon}</span><span><b>${g.name}</b><small>Room ${MP.code} · ${ps.length} player${ps.length===1?"":"s"}</small></span></div>
-    <div class="lb-card">${ps.map(([id,v],i)=>`<div class="lb-r"><i>${g.mpTurn&&i<2?(i?"🟢":"🔴"):"👤"}</i><span>${esc(v.n)}${id===myId()?" (me)":""}</span><b>${id===room.host?"started it":"ready"}</b></div>`).join("")}</div>
-    <p class="gm-note">${g.mpTurn?"This game is for 2 players. ":"Everyone plays the same level at the same time. "}The others can join from <b>Games → Play online</b>.</p>
+    <div class="lb-card">${ps.map(([id,v],i)=>`<div class="lb-r"><i>${g.seatIc&&i<g.seatIc.length?g.seatIc[i]:"👤"}</i><span>${esc(v.n)}${id===myId()?" (me)":""}</span><b>${id===room.host?"started it":"ready"}</b></div>`).join("")}</div>
+    <p class="gm-note">${g.mpTurn?(g.mpMax>2?`This game is for 2 to ${g.mpMax} players${ps.length>g.mpMax?` (the first ${g.mpMax} play, the others watch)`:""}. `:"This game is for 2 players. "):"Everyone plays the same level at the same time. You see each other’s scores live. "}The others can join from <b>Games → Play online</b>.</p>
     ${g.mpTurn&&ps.length<2?`<p class="mp-wait">Waiting for someone to join…</p>`:""}
     <button type="button" class="gm-go mp-start"${g.mpTurn&&ps.length<2?" disabled":""}>▶ Start${ps.length<2&&!g.mpTurn?" (just me for now)":""}</button>
     <button type="button" class="gm-back2 mp-leave">Leave</button><details class="mp-how"${howOpen?" open":""}><summary>How to play ${g.name}</summary><p>${g.how}</p></details></div>`;
   L.querySelector(".mp-start").onclick=()=>mpGo();L.querySelector(".mp-leave").onclick=()=>{mpLeave();hub()}}
 function mpGo(){if(!MP||!MP.room)return;const room=MP.room,now=Date.now(),ps=mpPlayers(room).filter(([id,v])=>fresh(v)||id===myId()).map(([id])=>id),go0=room.go||{},upd={st:"go",mv:null};
-  const prev=go0.seats||[],seats=prev.length===2&&ps.includes(prev[0])&&ps.includes(prev[1])?[prev[1],prev[0]]:ps.slice(0,2);upd.go={r:(+go0.r||0)+1,seed:Math.floor(Math.random()*1e9),at:now+3500,seats};
+  const g=GAMES.find(x=>x.id===room.g)||{},n=g.mpMax||2,prev=go0.seats||[],base=ps.slice(0,n),rr=(+go0.r||0)+1;
+  // 2 players swap who goes first each game; with more players the first turn moves round the table
+  const seats=n===2?(prev.length===2&&ps.includes(prev[0])&&ps.includes(prev[1])?[prev[1],prev[0]]:base):base.map((_,i)=>base[(i+rr)%base.length]);upd.go={r:(+go0.r||0)+1,seed:Math.floor(Math.random()*1e9),at:now+3500,seats};
   ps.forEach(id=>{upd[`p/${id}/sc`]=0;upd[`p/${id}/out`]=0;upd[`p/${id}/won`]=0});fbDo("/"+MP.code,"PATCH",upd).then(ok=>{if(ok===null)alert("Couldn’t start. Check your internet.")})}
 function mpLeave(){if(RS){RS.close();RS=null}inHub=false;if(!MP)return;const m=MP;MP=null;E.mp=null;clearInterval(m.hb);if(m.es)m.es.close();GR=Math.random;const st=stage&&stage.querySelector(".mp-strip");if(st)st.hidden=true;
-  const others=mpPlayers(m.room).filter(([id,v])=>id!==myId()&&fresh(v));if(!others.length)fbDo("/"+m.code,"DELETE");else fbDo(`/${m.code}/p/${myId()}`,"DELETE")}
+  const others=mpPlayers(m.room).filter(([id,v])=>id!==myId()&&fresh(v));liveStop(!others.length);GH={};if(!others.length)fbDo("/"+m.code,"DELETE");else fbDo(`/${m.code}/p/${myId()}`,"DELETE")}
 // ---- playing ----
 // a game's moves for this round live at mv/r<round>; games see them as room.m
 function mpView(room){const r=E.mp?E.mp.r:0,v=(room.mv&&room.mv["r"+r])||{};return Object.assign({},room,{m:""},v)}
-function mpStart(room){const g=GAMES.find(x=>x.id===room.g);if(!g)return;MP.live=true;MP.waiting=false;MP.g=g;MP.lastPush=0;
+function mpStart(room){const g=GAMES.find(x=>x.id===room.g);if(!g)return;GH={};MP.live=true;MP.waiting=false;MP.g=g;MP.lastPush=0;
   const go=room.go||{},seats=go.seats||[];seedRandom((+go.seed||1)+(+go.r||0)*7919);E.mp={room,r:+go.r||0,code:MP.code,me:myId(),seats,seat:seats.indexOf(myId()),name:id=>mpName(id,MP&&MP.room)};
   play(g.id,{mp:true})}
 function mpCountdown(){if(!MP)return;const room=MP.room,at=+((room.go||{}).at)||0,tick=()=>{if(!MP||!MP.live||E.state!=="ready")return;const left=Math.ceil((at-Date.now())/1000);
@@ -3097,6 +3100,65 @@ function paintResults(){if(!MP||!MP.waiting||!MP.room)return;const g=MP.g,room=M
   const b=ov.querySelector(".gm-go");if(!done&&b)b.disabled=true;wireRes()}
 function wireRes(){const b=ov.querySelector(".gm-go");if(b)b.onclick=e=>{e.stopPropagation();if(b.disabled)return;MP.cheered=false;mpGo()};const l=ov.querySelector(".mp-leave2");if(l)l.onclick=e=>{e.stopPropagation();mpLeave();hub()};
   const b2=ov.querySelector(".gm-back2:not(.mp-leave2)");if(b2)b2.remove()}
+// ---------------- live link between phones ----------------
+// Live games send small messages many times a second. Phones try to connect directly (WebRTC: very fast on the same Wi-Fi).
+// The family database is always there as a backup, so it still works on hotel Wi-Fi or mobile data, just a bit slower.
+// Data lives at families/<family>/games/live/<room code>: r/<player> = latest message, s/<from>~<to> = connection set-up.
+const LV={on:false,code:"",peers:{},es:null,data:null,seen:{},rtt:{},seq:0,pend:null,busy:false,putMs:0,pingT:0};
+const liveURL=p=>`${fbBase()}/families/${FAM}/games/live/${LV.code}${p||""}.json`;
+function liveStart(code){if(LV.on&&LV.code===code)return;liveStop(false);Object.assign(LV,{on:true,code,peers:{},data:null,seen:{},rtt:{},seq:Date.now(),pend:null,busy:0,lastPut:0,pT:0});
+  if(typeof EventSource!=="undefined")try{LV.es=new EventSource(liveURL(""));const on=e=>{try{const m=JSON.parse(e.data);if(m&&"path" in m)liveIn(m,e.type)}catch(x){}};LV.es.addEventListener("put",on);LV.es.addEventListener("patch",on)}catch(e){LV.es=null}
+  clearInterval(LV.pingT);LV.pingT=setInterval(()=>{for(const id in LV.peers)if(LV.peers[id].open)liveRaw(id,{pi:performance.now()});livePeers()},2000)}
+function liveStop(all){clearInterval(LV.pingT);if(LV.es)LV.es.close();LV.es=null;for(const id in LV.peers)try{LV.peers[id].pc.close()}catch(e){}LV.peers={};
+  if(LV.on&&LV.code)fetch(liveURL(all?"":`/r/${myId()}`),{method:"DELETE"}).catch(()=>{});LV.on=false}
+// a message from the database stream
+function liveIn(m,type){LV.data=fbApply(LV.data,m,type);const d=LV.data||{},me=myId();
+  const r=d.r||{};for(const id in r)if(id!==me&&r[id]&&typeof r[id]==="object")liveGot(id,r[id],"fb");
+  const sg=d.s||{};for(const k in sg){const [from,to]=k.split("~"),v=sg[k];if(to!==me||!v||typeof v!=="object")continue;
+    if(v.o&&from<me)liveAnswer(from,v.o,v.k);
+    else if(v.a&&me<from){const P=LV.peers[from];if(P&&P.k===v.k&&!P.got){P.got=1;P.pc.setRemoteDescription({type:"answer",sdp:v.a}).catch(()=>{P.state="failed"})}}}}
+function liveGot(from,m,via){if(!m)return;
+  if(m.pi!=null){liveRaw(from,{po:m.pi});return}
+  if(m.po!=null){const r=performance.now()-m.po;LV.rtt[from]=LV.rtt[from]?LV.rtt[from]*.7+r*.3:r;return}
+  if(!(+m.q>(LV.seen[from]||0)))return;LV.seen[from]=+m.q;
+  const age=via==="dc"?(LV.rtt[from]||40)/2:((LV.putMs||160)+(+m.u||160))/2;
+  if(!E.mp||!m.d)return;const d=m.d;
+  if(d.gh!==undefined)GH[from]={st:d.gh,n:mpName(from,MP&&MP.room),at:performance.now()};
+  if(cur&&cur.onLive)try{cur.onLive(from,d,age,via)}catch(e){}}
+// send to everyone in the room: straight to each phone that's connected, and through the database for anyone who isn't
+function liveSend(d){if(!LV.on||!MP)return;const m={q:++LV.seq,d},me=myId();let need=false;
+  mpPlayers(MP.room).forEach(([id,v])=>{if(id===me||!fresh(v))return;const P=LV.peers[id];if(P&&P.open&&P.dc&&P.dc.readyState==="open"){try{P.dc.send(JSON.stringify(m))}catch(e){need=true}}else need=true});
+  if(need||window.__NORTC){LV.pend=m;relayPush()}}
+function liveRaw(id,m){const P=LV.peers[id];if(P&&P.open&&P.dc&&P.dc.readyState==="open")try{P.dc.send(JSON.stringify(m))}catch(e){}}
+// up to 3 database writes on the way at once, at most one every 40 ms; if more messages come meanwhile, only the newest is sent
+function relayPush(){if(!LV.pend||!LV.on||LV.busy>=3)return;const now=performance.now(),wait=40-(now-(LV.lastPut||0));if(wait>0){if(!LV.pT)LV.pT=setTimeout(()=>{LV.pT=0;relayPush()},wait);return}
+  const m=LV.pend;LV.pend=null;LV.busy=(LV.busy||0)+1;LV.lastPut=now;m.u=Math.round(LV.putMs||160);const code=LV.code;
+  fetch(liveURL(`/r/${myId()}`),{method:"PUT",body:JSON.stringify(m)}).then(r=>{const d=performance.now()-now;if(r.ok)LV.putMs=LV.putMs?LV.putMs*.75+d*.25:d}).catch(()=>{}).finally(()=>{if(LV.code!==code)return;LV.busy--;if(LV.pend)relayPush()})}
+// how each other player is connected: "direct", "internet" or ""
+function liveVia(id){const P=LV.peers[id];return P&&P.open?"direct":"internet"}
+// --- direct connections (WebRTC). The player with the smaller id makes the offer. ---
+function livePeers(){if(!LV.on||!MP||!MP.room||window.__NORTC||typeof RTCPeerConnection==="undefined")return;const me=myId(),now=Date.now();
+  mpPlayers(MP.room).forEach(([id,v])=>{if(id===me||!fresh(v)||!(me<id))return;const P=LV.peers[id];
+    if(P&&(P.open||(P.state!=="failed"&&now-P.t0<12000)))return;if(P&&P.tries>=3)return;const tries=P?(P.tries||0)+1:1;if(P)try{P.pc.close()}catch(e){}liveOffer(id,tries)})}
+function rtcNew(id){const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}),P={pc,dc:null,open:false,t0:Date.now()};LV.peers[id]=P;
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==="failed"||s==="closed"||s==="disconnected"){P.open=false;if(s!=="disconnected")P.state="failed"}};return P}
+function dcWire(id,P,dc){P.dc=dc;dc.onopen=()=>{P.open=true;liveRaw(id,{pi:performance.now()})};dc.onclose=()=>{P.open=false};dc.onmessage=e=>{try{liveGot(id,JSON.parse(e.data),"dc")}catch(x){}}}
+const iceDone=pc=>new Promise(res=>{if(pc.iceGatheringState==="complete")return res();const t=setTimeout(res,2500);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);res()}})});
+async function liveOffer(id,tries){const P=rtcNew(id),k=String(Date.now());P.k=k;P.tries=tries;
+  try{dcWire(id,P,P.pc.createDataChannel("g",{ordered:false,maxRetransmits:0}));await P.pc.setLocalDescription(await P.pc.createOffer());await iceDone(P.pc);if(LV.peers[id]!==P)return;
+    await fetch(liveURL(`/s/${myId()}~${id}`),{method:"PUT",body:JSON.stringify({o:P.pc.localDescription.sdp,k})})}catch(e){P.state="failed"}}
+async function liveAnswer(id,o,k){let P=LV.peers[id];if(P&&P.k===k)return;if(P)try{P.pc.close()}catch(e){}if(window.__NORTC||typeof RTCPeerConnection==="undefined")return;P=rtcNew(id);P.k=k;P.pc.ondatachannel=e=>dcWire(id,P,e.channel);
+  try{await P.pc.setRemoteDescription({type:"offer",sdp:o});await P.pc.setLocalDescription(await P.pc.createAnswer());await iceDone(P.pc);if(LV.peers[id]!==P)return;
+    await fetch(liveURL(`/s/${myId()}~${id}`),{method:"PUT",body:JSON.stringify({a:P.pc.localDescription.sdp,k})})}catch(e){P.state="failed"}}
+// ---- ghosts: in race games you see the other players live as see-through ghosts ----
+let GH={},ghT=0;
+function ghostTick(){if(!E.mp||!MP||!cur||!cur.ghost)return;const now=performance.now();if(now-ghT<(E.state==="play"?90:400))return;ghT=now;
+  const st=cur.ghost();if(!st)return;if(E.state!=="play")st.dead=1;liveSend({gh:st})}
+function ghostDraw(c){if(!E.mp||!cur||!cur.drawGhost)return;const now=performance.now(),me=myId();
+  for(const id in GH){const g=GH[id];if(id===me||now-g.at>4000||!g.st)continue;c.save();c.globalAlpha=g.st.dead?.28:.5;try{cur.drawGhost(c,g.st,g.n)}catch(e){}c.restore()}}
+function ghostTag(c,x,y,name,arrow){const t=(arrow||"")+String(name||"").slice(0,10);c.save();c.globalAlpha=Math.max(c.globalAlpha,.85);c.font="800 12px system-ui,sans-serif";const w=c.measureText(t).width+12;
+  x=clamp(x,w/2+2,W-w/2-2);y=clamp(y,10,H-10);c.fillStyle="rgba(20,30,45,.7)";rr(c,x-w/2,y-9,w,18,9);c.fill();c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(t,x,y+.5);c.restore()}
+if(window.__FBTEST)window.__LV={LV,liveVia,GH:()=>GH};
 
 // ---------------- drawn sprites (no emoji): reindeer, pine trees, Santa's sleigh ----------------
 // deer: (x,y) = left foot point on the ground, k = pixels per unit. Faces right. Size about 52 × 61 units.
@@ -3181,6 +3243,9 @@ const RUN={id:"run",name:"Reindeer Run",icon:"🦌",cat:"action",col:["#8b5a2b",
     s.peaks=Array.from({length:14},(_,i)=>({x:i*60+rnd(-10,10),h:rnd(40,95)}));s.hill=Array.from({length:10},(_,i)=>({x:i*90+rnd(-15,15),h:rnd(18,34),tr:ri(0,3)}));
     s.bush=Array.from({length:7},(_,i)=>({x:i*110+rnd(0,60),s:rnd(.7,1.3)}));s.off={far:0,mid:0,fg:0}},
   start(){this.jump();this.p.held=false},
+  // online race: the others run beside you as see-through reindeer
+  ghost(){const s=this,p=s.p;return {y:Math.round(p.y*10)/10,po:p.dead?"dead":p.air?"jump":p.duck?"duck":"run",ph:Math.round(p.ph*100)/100,d:Math.round(s.dist)}},
+  drawGhost(c,g,n){const s=this,k=s.k,x=(s.x0+(g.d-s.dist))*k,y=s.gy-g.y*k;if(x>-60*k&&x<W+10){deer(c,x,y,k,g.po,g.ph,{});ghostTag(c,x+26*k,y-(g.po==="duck"?40:62)*k,n)}else ghostTag(c,x<0?10:W-10,s.gy-70*k,n,x<0?"◀ ":"▶ ")},
   jump(){const p=this.p;p.held=true;if(p.dead)return;if(!p.air){p.vy=-(560+this.S*.12);p.air=true;p.duck=false;p.peak=false;sfx("jump")}else p.buf=.1},
   key(k){if(k==="up"||k==="action")this.jump();if(k==="down")this.duckOn()},
   keyUp(k){if(k==="up"||k==="action")this.p.held=false;if(k==="down")this.p.duck=false},
@@ -3278,6 +3343,8 @@ const FLY={id:"fly",name:"Snowbird",icon:"🐦",cat:"action",col:["#d9653f","#f2
     const die=t=>{s.dead=true;sfx("hit");E.shake(6);E.burst(b.x,b.y,{n:14,c:["#7d6a58","#e2603c","#f4eee6"],k:"conf",r0:2,r1:4});E.over(t)};
     if(b.y+s.r*.8>=s.ground){die("Down in the snow!");return}
     const rr2=s.r*.78;for(const p of s.pipes){if(Math.abs(p.x-b.x)<s.pw/2+rr2&&(b.y-rr2<p.cy-p.gap/2||b.y+rr2>p.cy+p.gap/2)){die("Bonk! Hit a candy cane");return}}},
+  ghost(){const b=this.b;return {y:Math.round(b.y/H*1e3)/1e3,v:Math.round(b.vy),f:Math.round(b.ft*100)/100}},
+  drawGhost(c,g,n){const s=this,y=g.y*H;robin(c,s.b.x,y,s.r*1.05,g.f,clamp(g.v/900,-.5,.9),true);ghostTag(c,s.b.x,y-s.r*2.1,n)},
   pole(c,x,y,w,h,top){c.save();rr(c,x-w/2,y,w,h,w*.18);c.clip();c.fillStyle="#fff";c.fillRect(x-w/2,y,w,h);c.fillStyle="#d83a32";
     for(let i=-h;i<h*2;i+=w*.55){c.beginPath();c.moveTo(x-w/2,y+i);c.lineTo(x+w/2,y+i-w*.5);c.lineTo(x+w/2,y+i-w*.25);c.lineTo(x-w/2,y+i+w*.25);c.closePath();c.fill()}
     const sh=c.createLinearGradient(x-w/2,0,x+w/2,0);sh.addColorStop(0,"rgba(0,0,0,.12)");sh.addColorStop(.35,"rgba(255,255,255,.25)");sh.addColorStop(1,"rgba(0,0,0,.2)");c.fillStyle=sh;c.fillRect(x-w/2,y,w,h);c.restore();
@@ -3339,21 +3406,21 @@ const CHASE={id:"maze",name:"Cookie Maze",icon:"🍪",cat:"action",col:["#a8662e
     if(s.msgT>0)txtO(c,s.msg,W/2,s.oy+cs*8.5,Math.round(cs*.9),P.gold,"rgba(0,0,0,.4)",900)}};
 
 // ---------------- Luggage Train (snake) ----------------
-const SNAKE={id:"snake",name:"Luggage Train",icon:"🚂",cat:"action",col:["#2f6f9e","#5fb0d9"],tag:"Grow the train",how:"Swipe or use the arrows to steer the train.<br>Pick up the luggage. Don’t hit the walls or your own carriages!",
-  controls:[["◀","left"],["▲","up"],["▼","down"],["▶","right"]],
-  init(){const s=this;s.C=13;s.cs=Math.floor(W/s.C);s.R=Math.floor(H/s.cs);s.ox=Math.floor((W-s.cs*s.C)/2);s.oy=Math.floor((H-s.cs*s.R)/2);
+const SNAKE={id:"snake",name:"Luggage Train",icon:"🚂",cat:"action",col:["#2f6f9e","#5fb0d9"],tag:"Grow the train",how:"Swipe or use the arrows to steer the train.<br>Pick up the luggage. Don’t hit the walls or your own carriages!<br><b>🌐 Online train battle (2–4 players):</b> everyone drives a train on the same board, live. Crash into a wall or any train and you’re out. Last train running wins!",
+  controls:[["◀","left"],["▲","up"],["▼","down"],["▶","right"]],mpTurn:true,mpMax:4,mpCtrls:true,mpTag:"2–4 players, live train battle",mpScoreName:"Luggage",seatIc:["🔴","🟢","🟡","🔵"],
+  init(){const s=this;s.on=false;if(E.mp){s.netInit();return}s.C=13;s.cs=Math.floor(W/s.C);s.R=Math.floor(H/s.cs);s.ox=Math.floor((W-s.cs*s.C)/2);s.oy=Math.floor((H-s.cs*s.R)/2);
     const y=Math.floor(s.R/2);s.body=[[4,y],[3,y],[2,y]];s.prev=s.body.map(b=>b.slice());s.d=[1,0];s.q=[];s.t=0;s.int=.17;s.food=s.place();s.alive=true;s.pulse=0;s.smoke=[]},
   place(){const s=this;let f;do{f=[ri(0,s.C-1),ri(0,s.R-1)]}while(s.body.some(b=>b[0]===f[0]&&b[1]===f[1]));f.e=pick(["🧳","🎁","🧳","🎒","🎿"]);return f},
-  dir(d){const s=this,v=DIRS[d],lastd=s.q.length?s.q[s.q.length-1]:s.d;if(!v||(v[0]===-lastd[0]&&v[1]===-lastd[1])||(v[0]===lastd[0]&&v[1]===lastd[1]))return;if(s.q.length<3)s.q.push(v)},
+  dir(d){const s=this;if(s.on){s.netDir(d);return}const v=DIRS[d],lastd=s.q.length?s.q[s.q.length-1]:s.d;if(!v||(v[0]===-lastd[0]&&v[1]===-lastd[1])||(v[0]===lastd[0]&&v[1]===lastd[1]))return;if(s.q.length<3)s.q.push(v)},
   swipe(d){this.dir(d)},key(k){this.dir(k)},
-  update(dt){const s=this;s.t+=dt;s.pulse+=dt;for(const p of s.smoke){p.t+=dt;p.y-=dt*18;p.r+=dt*6}s.smoke=s.smoke.filter(p=>p.t<1);if(s.t<s.int)return;s.t=0;if(s.q.length)s.d=s.q.shift();
+  update(dt){const s=this;if(s.on){s.netUpdate(dt);return}s.t+=dt;s.pulse+=dt;for(const p of s.smoke){p.t+=dt;p.y-=dt*18;p.r+=dt*6}s.smoke=s.smoke.filter(p=>p.t<1);if(s.t<s.int)return;s.t=0;if(s.q.length)s.d=s.q.shift();
     const h=[s.body[0][0]+s.d[0],s.body[0][1]+s.d[1]];
     if(h[0]<0||h[1]<0||h[0]>=s.C||h[1]>=s.R){sfx("hit");E.shake(6);E.over("Off the rails!");return}
     if(s.body.slice(0,-1).some(b=>b[0]===h[0]&&b[1]===h[1])){sfx("hit");E.shake(6);E.over("Crashed into a carriage!");return}
     const old=s.body.map(b=>b.slice());s.body.unshift(h);
     if(h[0]===s.food[0]&&h[1]===s.food[1]){E.add(1);sfx("coin");const X=s.ox+h[0]*s.cs+s.cs/2,Y=s.oy+h[1]*s.cs+s.cs/2;E.burst(X,Y,{n:10,k:"star",r0:2,r1:3.5,v0:40,v1:140});s.food=s.place();s.int=Math.max(.075,s.int-.006);s.prev=old.concat([old[old.length-1].slice()])}else{s.body.pop();s.prev=old}
     if(GR()<.6){const b=s.body[0];s.smoke.push({x:s.ox+b[0]*s.cs+s.cs/2,y:s.oy+b[1]*s.cs+s.cs*.2,r:s.cs*.14,t:0})}},
-  draw(c){const s=this,cs=s.cs,k=E.state==="play"?clamp(s.t/s.int,0,1):1;c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+  draw(c){const s=this;if(s.on){s.netDraw(c);return}const cs=s.cs,k=E.state==="play"?clamp(s.t/s.int,0,1):1;c.fillStyle=P.bg;c.fillRect(0,0,W,H);
     for(let y=0;y<s.R;y++)for(let x=0;x<s.C;x++)if((x+y)%2){c.fillStyle=P.panel;c.fillRect(s.ox+x*cs,s.oy+y*cs,cs,cs)}
     c.strokeStyle=P.line;c.lineWidth=2;c.strokeRect(s.ox,s.oy,s.C*cs,s.R*cs);
     emo(c,s.food.e,s.ox+s.food[0]*cs+cs/2,s.oy+s.food[1]*cs+cs/2,cs*.85*(1+Math.sin(s.pulse*5)*.06));
@@ -3365,6 +3432,62 @@ const SNAKE={id:"snake",name:"Luggage Train",icon:"🚂",cat:"action",col:["#2f6
       c.fillStyle="rgba(0,0,0,.18)";c.fillRect(x-w/2,y+w*.2,w,w*.08)}
     const [hx,hy]=at(0);c.fillStyle="rgba(200,200,210,.5)";for(const p of s.smoke){c.globalAlpha=(1-p.t)*.6;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}c.globalAlpha=1;
     emo(c,"🚂",hx,hy,cs*1.08,s.d[0]>0,s.d[1]?(s.d[1]>0?-Math.PI/2:Math.PI/2)*(s.d[0]>0?-1:1):0)}};
+
+// Luggage Train battle (online, live). The first player's phone runs the board and sends it every step;
+// the others send their turns. Everyone sees the same board.
+Object.assign(SNAKE,{TC:["#c8443a","#2f8a58","#c99a3e","#3b82c4"],
+  netInit(){const s=this,mp=E.mp;s.on=true;s.seats=mp.seats.slice();s.me=s.seats.indexOf(mp.me);s.host=s.me===0;s.C=13;s.R=19;s.top=34;
+    s.cs=Math.floor(Math.min(W/s.C,(H-s.top-4)/s.R));s.ox=Math.floor((W-s.cs*s.C)/2);s.oy=s.top+Math.floor((H-s.top-s.cs*s.R)/2);
+    const mid=Math.floor(s.R/2),st=[[3,2,1,0],[s.C-4,s.R-3,-1,0],[3,mid+2,1,0],[s.C-4,mid-2,-1,0]];
+    s.tr=s.seats.map((id,i)=>{const [x,y,dx,dy]=st[i];return {b:[[x,y],[x-dx,y],[x-2*dx,y]],d:[dx,dy],al:1,sc:0,q:[],li:0}});
+    s.prevB=s.tr.map(t=>t.b.map(c=>c.slice()));s.food=[];s.tick=0;s.int=.2;s.t=0;s.time=0;s.rt=performance.now();s.lastIn=performance.now();s.myQ=[];s.myI=0;s.qT=0;s.pulse=0;s.win=null;s.finT=0;
+    if(s.host)s.food=[s.netPlace(),s.netPlace()]},
+  netPlace(){const s=this;let f,n=0;do{f=[Math.floor(Math.random()*s.C),Math.floor(Math.random()*s.R)];n++}while(n<200&&(s.tr.some(t=>t.al&&t.b.some(b=>b[0]===f[0]&&b[1]===f[1]))||s.food.some(o=>o&&o[0]===f[0]&&o[1]===f[1])));f.push(Math.floor(Math.random()*5));return f},
+  netDir(d){const s=this;if(s.me<0||!DIRS[d]||E.state!=="play")return;if(s.host){const t=s.tr[0];if(t.q.length<3)t.q.push(d)}else{s.myQ.push([++s.myI,d]);s.myQ=s.myQ.slice(-4);s.qT=0;s.netInput()}},
+  netInput(){const s=this;E.live({k:3,iq:s.myQ})},
+  onLive(from,d){const s=this;if(!s.on||!d)return;
+    if(d.k===3&&s.host){const i=s.seats.indexOf(from),t=s.tr[i];if(!t||!Array.isArray(d.iq))return;d.iq.forEach(([id,dir])=>{if(id>t.li&&DIRS[dir]){t.li=id;if(t.q.length<3)t.q.push(dir)}});return}
+    if(d.k===2&&!s.host&&from===s.seats[0]&&d.n>s.tick){s.lastIn=performance.now();s.prevB=s.tr.map(t=>t.b.map(c=>c.slice()));
+      d.tr.forEach((a,i)=>{const t=s.tr[i];if(!t)return;const wasAl=t.al,sc0=t.sc;t.al=a[0];t.sc=a[1];t.d=[a[2],a[3]];const b=[];for(let j=4;j+1<a.length;j+=2)b.push([a[j],a[j+1]]);if(b.length)t.b=b;
+        if(wasAl&&!t.al)s.boom(t,i);else if(t.sc>sc0)s.yum(t,i)});
+      s.food=d.f||[];s.tick=d.n;s.int=d.iv||s.int;s.time=d.tm||s.time;s.rt=performance.now();if(d.e!=null)s.netEnd(d.e)}},
+  boom(t,i){const s=this,h=t.b[0];sfx(i===s.me?"hit":"bad");if(i===s.me)E.shake(6);E.burst(s.ox+h[0]*s.cs+s.cs/2,s.oy+h[1]*s.cs+s.cs/2,{n:16,c:[s.TC[i],"#fff","#7d6a58"],k:"conf",r0:2,r1:4})},
+  yum(t,i){const s=this,h=t.b[0];if(i===s.me){sfx("coin");E.setScore(t.sc)}E.burst(s.ox+h[0]*s.cs+s.cs/2,s.oy+h[1]*s.cs+s.cs/2,{n:8,k:"star",r0:2,r1:3.5,v0:40,v1:120})},
+  netUpdate(dt){const s=this,now=performance.now();s.pulse+=dt;
+    if(s.host){s.t+=dt;s.time+=dt;if(s.t>=s.int){s.t-=s.int;s.netTick()}return}
+    if(s.me>=0&&s.myQ.length){s.qT-=dt;if(s.qT<=0){s.qT=.25;s.netInput()}}
+    if(now-s.lastIn>12000&&E.state==="play")E.over("The game stopped",`${esc(E.mp.name(s.seats[0]))} left`)},
+  netTick(){const s=this,T=s.tr;s.prevB=T.map(t=>t.b.map(c=>c.slice()));
+    T.forEach(t=>{if(!t.al)return;while(t.q.length){const v=DIRS[t.q.shift()];if(v&&!(v[0]===-t.d[0]&&v[1]===-t.d[1])&&!(v[0]===t.d[0]&&v[1]===t.d[1])){t.d=v;break}}});
+    const heads=T.map(t=>t.al?[t.b[0][0]+t.d[0],t.b[0][1]+t.d[1]]:null),eat=heads.map(h=>h?s.food.findIndex(f=>f[0]===h[0]&&f[1]===h[1]):-1),occ=new Set();
+    T.forEach((t,i)=>{if(!t.al)return;const n=eat[i]>=0?t.b.length:t.b.length-1;for(let j=0;j<n;j++)occ.add(t.b[j][0]+","+t.b[j][1])});
+    const die=heads.map((h,i)=>!!h&&(h[0]<0||h[1]<0||h[0]>=s.C||h[1]>=s.R||occ.has(h[0]+","+h[1])||heads.some((o,j)=>j!==i&&o&&o[0]===h[0]&&o[1]===h[1])));
+    T.forEach((t,i)=>{if(!t.al)return;if(die[i]){t.al=0;s.boom(t,i);return}t.b.unshift(heads[i]);if(eat[i]>=0){t.sc++;s.yum(t,i)}else t.b.pop()});
+    eat.forEach((e,i)=>{if(e>=0&&!die[i])s.food[e]=null});s.food=s.food.filter(Boolean);while(s.food.length<2)s.food.push(s.netPlace());
+    s.tick++;s.rt=performance.now();s.int=Math.max(.13,.2-s.time*.0006);
+    const al=T.map((t,i)=>t.al?i:-1).filter(i=>i>=0);let e=null;
+    if(al.length===1&&T.length>1)e=al[0];
+    else if(!al.length||s.time>150){const pool=al.length?al:T.map((t,i)=>die[i]?i:-1).filter(i=>i>=0),mx=Math.max(...pool.map(i=>T[i].sc)),top=pool.filter(i=>T[i].sc===mx);e=top.length===1?top[0]:-1}
+    s.netSend(e);if(e!=null){let k=0;const again=()=>{s.netSend(e);if(++k<6)s.finT=setTimeout(again,300)};s.finT=setTimeout(again,300);s.netEnd(e)}},
+  netSend(e){const s=this,d={k:2,n:s.tick,iv:Math.round(s.int*1e3)/1e3,tm:Math.round(s.time),tr:s.tr.map(t=>[t.al,t.sc,t.d[0],t.d[1]].concat(...t.b)),f:s.food};if(e!=null)d.e=e;E.live(d)},
+  netEnd(e){const s=this;if(E.state!=="play")return;s.win=e;const nm=i=>i===s.me?"You":E.mp.name(s.seats[i]),sub=s.tr.map((t,i)=>`${esc(nm(i))} ${t.sc}`).join(" · ");E.won=e===s.me;
+    setTimeout(()=>{if(E.state==="play")E.over(e<0?"It’s a tie! 🤝":e===s.me?"You win! 🎉":`${esc(nm(e))} wins!`,`Luggage: ${sub}`)},700)},
+  stop(){clearTimeout(this.finT)},
+  netDraw(c){const s=this,cs=s.cs,k=clamp((performance.now()-s.rt)/(s.int*1000),0,1);c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+    for(let y=0;y<s.R;y++)for(let x=0;x<s.C;x++)if((x+y)%2){c.fillStyle=P.panel;c.fillRect(s.ox+x*cs,s.oy+y*cs,cs,cs)}
+    c.strokeStyle=P.line;c.lineWidth=2;c.strokeRect(s.ox,s.oy,s.C*cs,s.R*cs);
+    const em=["🧳","🎁","🎒","🎿","🧳"];s.food.forEach(f=>emo(c,em[f[2]]||"🧳",s.ox+f[0]*cs+cs/2,s.oy+f[1]*cs+cs/2,cs*.85*(1+Math.sin(s.pulse*5)*.06)));
+    // players across the top
+    const n=s.tr.length,w=(W-8)/n;s.tr.forEach((t,i)=>{const x=4+i*w,me=i===s.me;c.fillStyle=me?(P.dark?"#33291f":"#fff"):P.panel;rr(c,x+2,4,w-4,s.top-8,8);c.fill();c.fillStyle=s.TC[i];rr(c,x+7,10,10,s.top-20,3);c.fill();
+      txt(c,`${(me?"You":E.mp.name(s.seats[i])).slice(0,7)} ${t.al?t.sc:"💥"}`,x+w/2+6,s.top/2,12,t.al?P.ink:P.muted,800)});
+    s.tr.forEach((t,i)=>{if(!t.al)return;const pv=s.prevB[i]||t.b,at=j=>{const b=t.b[j],p=pv[j]||pv[pv.length-1]||b;return [s.ox+(p[0]+(b[0]-p[0])*k)*cs+cs/2,s.oy+(p[1]+(b[1]-p[1])*k)*cs+cs/2]};
+      c.strokeStyle=P.dark?"#6b5b4a":"#8c7a66";c.lineWidth=3;c.beginPath();for(let j=0;j<t.b.length;j++){const [x,y]=at(j);j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+      for(let j=t.b.length-1;j>=1;j--){const [x,y]=at(j),w2=cs*.84;c.fillStyle="#2a2521";[-.28,.28].forEach(o=>{c.beginPath();c.arc(x+o*cs,y+w2*.42,cs*.1,0,7);c.fill()});
+        c.fillStyle=s.TC[i];rr(c,x-w2/2,y-w2/2,w2,w2*.86,cs*.16);c.fill();c.fillStyle="rgba(255,255,255,.85)";rr(c,x-w2*.32,y-w2*.3,w2*.26,w2*.24,2);c.fill();rr(c,x+w2*.06,y-w2*.3,w2*.26,w2*.24,2);c.fill()}
+      const [hx,hy]=at(0);c.fillStyle=s.TC[i];c.beginPath();c.arc(hx,hy,cs*.62,0,7);c.fill();emo(c,"🚂",hx,hy,cs*1.02,t.d[0]>0,t.d[1]?(t.d[1]>0?-Math.PI/2:Math.PI/2)*(t.d[0]>0?-1:1):0);
+      if(i!==s.me)ghostTag(c,hx,hy-cs*.95,E.mp.name(s.seats[i]))});
+    if(E.state==="play"&&s.tick<8&&s.me>=0){const t=s.tr[s.me],h=t.b[0];txtO(c,"👇 You",s.ox+h[0]*cs+cs/2,s.oy+h[1]*cs-cs*.9,13,"#fff","rgba(0,0,0,.55)",900)}
+    if(!s.host&&performance.now()-s.lastIn>3000&&E.state==="play")txtO(c,`Waiting for ${E.mp.name(s.seats[0])}…`,W/2,H/2,16,"#fff","rgba(0,0,0,.55)",800)}});
 
 // ---------------- Gift 2048 ----------------
 const TWO={id:"2048",name:"Gift 2048",icon:"🎁",cat:"puzzle",col:["#b8262a","#e7675b"],tag:"Merge the presents",how:"Swipe to slide the presents. Two the same join into one bigger present.<br>Can you make 2048?",
@@ -3456,16 +3579,36 @@ const SWEEP={id:"sweep",name:"Snow Sweeper",icon:"⛄",cat:"puzzle",col:["#5a7ea
     const fl=s.g.flat().filter(k=>k.f).length;txt(c,`⛄ ${s.mines-fl} left`,W/2,Math.max(10,s.oy-12),13,P.muted,600)}};
 
 // ---------------- Trip Pairs ----------------
-const MEM={id:"memory",name:"Trip Pairs",icon:"🃏",cat:"brain",col:["#2f8a58","#7cc79a"],tag:"Find the pairs",how:"Tap two cards to turn them over. Find all the matching pairs in as few turns as you can.",
-  low:true,scoreName:"Turns",
+const MEM={id:"memory",name:"Trip Pairs",icon:"🃏",cat:"brain",col:["#2f8a58","#7cc79a"],tag:"Find the pairs",how:"Tap two cards to turn them over. Find all the matching pairs in as few turns as you can.<br><b>🌐 Online (2–4 players):</b> take turns on your own phones. Find a pair and you go again. Most pairs wins!",
+  low:true,scoreName:"Turns",mpScoreName:"Pairs",mpTurn:true,mpMax:4,mpTag:"2–4 players, take turns",
   init(){const s=this,set=["🗼","🥨","🍺","🏰","🎄","🎅","🦌","❄️","🎁","🍪"];s.cols=4;s.rows=5;const cards=shuffle(set.concat(set)).map(e=>({e,up:0,done:0,flip:0,pulse:0}));s.cards=cards;s.open=[];s.lock=0;
-    const gap=8,cw=Math.floor((W-gap*(s.cols+1))/s.cols),ch=Math.floor((H-gap*(s.rows+1))/s.rows);s.cw=Math.min(cw,ch*.8);s.ch=Math.min(ch,s.cw*1.3);s.gap=gap;
-    s.ox=(W-(s.cw*s.cols+gap*(s.cols-1)))/2;s.oy=(H-(s.ch*s.rows+gap*(s.rows-1)))/2},
-  tap(x,y){const s=this;if(s.lock>0)return;for(let i=0;i<s.cards.length;i++){const cx=s.ox+(i%s.cols)*(s.cw+s.gap),cy=s.oy+Math.floor(i/s.cols)*(s.ch+s.gap),k=s.cards[i];
-      if(x>=cx&&x<=cx+s.cw&&y>=cy&&y<=cy+s.ch){if(k.up||k.done)return;k.up=1;s.open.push(k);sfx("tick");
+    s.on=!!E.mp;const top=s.on?54:0;
+    const gap=8,cw=Math.floor((W-gap*(s.cols+1))/s.cols),ch=Math.floor((H-top-gap*(s.rows+1))/s.rows);s.cw=Math.min(cw,ch*.8);s.ch=Math.min(ch,s.cw*1.3);s.gap=gap;
+    s.ox=(W-(s.cw*s.cols+gap*(s.cols-1)))/2;s.oy=top+(H-top-(s.ch*s.rows+gap*(s.rows-1)))/2;
+    if(s.on){const mp=E.mp;s.seats=mp.seats.slice();s.turn=0;s.pairs=s.seats.map(()=>0);s.done=0;s.q=[];s.qT=0;s.next=null;s.skipAt=0}},
+  // ---- online: moves are card numbers, sent through the room; "s" skips someone who left ----
+  onRoom(room){const s=this;if(!s.on)return;const m=String(room.m||""),all=m?m.split(","):[];if(all.length>s.done+s.q.length)s.q.push(...all.slice(s.done+s.q.length))},
+  myTurn(){const s=this;return s.on&&s.seats[s.turn]===E.mp.me},
+  who(i){const s=this,id=s.seats[i];return id===E.mp.me?"You":E.mp.name(id)},
+  pick(i,mine){const s=this,k=s.cards[i];if(!k||k.up||k.done)return false;k.up=1;s.open.push(k);sfx("tick");
+    if(s.open.length===2){const [a,b]=s.open;if(a.e===b.e){a.done=b.done=1;a.pulse=b.pulse=1;s.open=[];s.pairs[s.turn]++;if(s.myTurn())E.setScore(s.pairs[s.turn]);sfx(s.myTurn()?"coin":"ding");const cx=s.ox+(i%s.cols)*(s.cw+s.gap),cy=s.oy+Math.floor(i/s.cols)*(s.ch+s.gap);E.burst(cx+s.cw/2,cy+s.ch/2,{n:10,k:"star",v0:40,v1:150,r0:2,r1:3.5});
+        if(s.cards.every(c=>c.done))setTimeout(()=>s.end(),600)}else{s.lock=1.1;s.next=(s.turn+1)%s.seats.length}}return true},
+  end(){const s=this;if(E.state!=="play")return;const mx=Math.max(...s.pairs),top=s.pairs.map((v,i)=>v===mx?i:-1).filter(i=>i>=0),meI=s.seats.indexOf(E.mp.me),sub=s.seats.map((id,i)=>`${esc(s.who(i))} ${s.pairs[i]}`).join(" · ");
+    E.won=top.length===1&&top[0]===meI;E.over(top.length>1?"It’s a tie! 🤝":E.won?"You win! 🎉":`${esc(s.who(top[0]))} wins!`,`Pairs: ${sub}`)},
+  netUpdate(dt){const s=this;if(s.lock>0)return;if(s.next!=null){s.open.forEach(k=>k.up=0);s.open=[];s.turn=s.next;s.next=null}
+    if(s.q.length){s.qT-=dt;if(s.qT>0)return;const mv=s.q.shift();s.done++;if(mv==="s"){s.open.forEach(k=>k.up=0);s.open=[];s.turn=(s.turn+1)%s.seats.length}else s.pick(+mv,false);s.qT=.45;return}
+    // whoever is next after a player who has left can skip them
+    const room=MP&&MP.room,id=s.seats[s.turn],gone=room&&(!room.p||!room.p[id]||!fresh(room.p[id]));
+    if(gone&&s.seats[(s.turn+1)%s.seats.length]===E.mp.me&&performance.now()-s.skipAt>4000&&!s.open.length){s.skipAt=performance.now();s.send("s")}},
+  send(mv){const s=this,m=(MP&&MP.room&&mpView(MP.room).m)||"",all=m?m.split(","):[];all.length=s.done;E.mpSend({m:all.concat([mv]).join(",")})},
+  tap(x,y){const s=this;if(s.on){if(!s.myTurn()||s.lock>0||s.q.length||s.next!=null||E.state!=="play")return}else if(s.lock>0)return;for(let i=0;i<s.cards.length;i++){const cx=s.ox+(i%s.cols)*(s.cw+s.gap),cy=s.oy+Math.floor(i/s.cols)*(s.ch+s.gap),k=s.cards[i];
+      if(x>=cx&&x<=cx+s.cw&&y>=cy&&y<=cy+s.ch){if(k.up||k.done)return;if(s.on){s.send(String(i));s.done++;s.pick(i,true);return}k.up=1;s.open.push(k);sfx("tick");
         if(s.open.length===2){E.add(1);const [a,b]=s.open;if(a.e===b.e){a.done=b.done=1;a.pulse=b.pulse=1;s.open=[];sfx("coin");E.burst(cx+s.cw/2,cy+s.ch/2,{n:10,k:"star",v0:40,v1:150,r0:2,r1:3.5});if(s.cards.every(c=>c.done))setTimeout(()=>E.win("All pairs found! 🎉"),450)}else s.lock=.85}return}}},
-  update(dt){const s=this;if(s.lock>0){s.lock-=dt;if(s.lock<=0){s.open.forEach(k=>k.up=0);s.open=[]}}for(const k of s.cards){const t=k.up||k.done?1:0;k.flip+=(t-k.flip)*Math.min(1,dt*14);if(k.pulse>0)k.pulse-=dt*2}},
-  draw(c){const s=this;c.fillStyle=P.bg;c.fillRect(0,0,W,H);s.cards.forEach((k,i)=>{const x=s.ox+(i%s.cols)*(s.cw+s.gap),y=s.oy+Math.floor(i/s.cols)*(s.ch+s.gap),f=k.flip,sx=Math.abs(Math.cos(f*Math.PI)),pz=1+Math.max(0,k.pulse)*.08;
+  update(dt){const s=this;if(s.on){if(s.lock>0)s.lock-=dt;s.netUpdate(dt)}else if(s.lock>0){s.lock-=dt;if(s.lock<=0){s.open.forEach(k=>k.up=0);s.open=[]}}for(const k of s.cards){const t=k.up||k.done?1:0;k.flip+=(t-k.flip)*Math.min(1,dt*14);if(k.pulse>0)k.pulse-=dt*2}},
+  draw(c){const s=this;c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+    if(s.on){const n=s.seats.length,w=(W-16)/n;s.seats.forEach((id,i)=>{const x=8+i*w,on=i===s.turn&&E.state==="play";c.fillStyle=on?(P.dark?"#2f4a37":"#e3f1e6"):P.panel;rr(c,x+2,6,w-4,40,10);c.fill();if(on){c.strokeStyle=P.green;c.lineWidth=2;rr(c,x+3,7,w-6,38,9);c.stroke()}
+      txt(c,(on?"👉 ":"")+s.who(i).slice(0,9),x+w/2,19,12,P.ink,on?900:700);txt(c,`${s.pairs[i]} pair${s.pairs[i]===1?"":"s"}`,x+w/2,35,11,P.muted||"#888",700)})}
+    s.cards.forEach((k,i)=>{const x=s.ox+(i%s.cols)*(s.cw+s.gap),y=s.oy+Math.floor(i/s.cols)*(s.ch+s.gap),f=k.flip,sx=Math.abs(Math.cos(f*Math.PI)),pz=1+Math.max(0,k.pulse)*.08;
       c.save();c.translate(x+s.cw/2,y+s.ch/2);c.scale(Math.max(.02,sx)*pz,pz);const w=s.cw,h=s.ch;
       if(f<.5){const g=c.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,"#d0312d");g.addColorStop(1,"#9e1f1f");c.fillStyle=g;rr(c,-w/2,-h/2,w,h,10);c.fill();
         c.strokeStyle="rgba(240,194,75,.9)";c.lineWidth=1.5;rr(c,-w/2+5,-h/2+5,w-10,h-10,7);c.stroke();
@@ -3752,12 +3895,13 @@ const SIMON={id:"simon",name:"Jingle Bells",icon:"🔔",cat:"brain",col:["#c99a3
     txt(c,txtS,W/2,s.oy-24,16,P.muted,700)}};
 
 // ---------------- Elf Pop ----------------
-const POP={id:"pop",name:"Elf Pop",icon:"🧝",cat:"action",col:["#2f8a58","#e2574c"],overSound:"ding",tag:"Tap the elves",how:"Elves pop out of the chimneys. Tap them fast! 🌟 is worth 3.<br>Don’t tap the snowman ⛄. You have 45 seconds.",
-  init(){const s=this;s.cols=3;s.rows=4;s.cw=Math.min(W/3,(H-50)/4.2);s.ox=(W-s.cw*3)/2;s.oy=50+((H-50)-s.cw*4)/2;s.holes=Array.from({length:12},()=>null);s.t=45;s.spawn=.4;s.lives=3;s.fx=[];s.flash=0},
-  update(dt){const s=this;s.t-=dt;if(s.t<=0){s.t=0;E.over("Time’s up! ⏰");return}if(s.flash>0)s.flash-=dt;
+const POP={id:"pop",name:"Elf Pop",icon:"🧝",cat:"action",col:["#2f8a58","#e2574c"],overSound:"ding",tag:"Tap the elves",how:"Elves pop out of the chimneys. Tap them fast! 🌟 is worth 3.<br>Don’t tap the snowman ⛄. You have 45 seconds.<br><b>🌐 Online battle (2–4 players):</b> everyone sees the same elves, live. Whoever taps an elf first gets it! A snowman costs you 2 points.",
+  mpTurn:true,mpMax:4,mpTag:"2–4 players, live: tap the elves first",mpScoreName:"Points",seatIc:["🔴","🟢","🟡","🔵"],
+  init(){const s=this;s.on=false;s.cols=3;s.rows=4;s.cw=Math.min(W/3,(H-50)/4.2);s.ox=(W-s.cw*3)/2;s.oy=50+((H-50)-s.cw*4)/2;s.holes=Array.from({length:12},()=>null);s.t=45;s.spawn=.4;s.lives=3;s.fx=[];s.flash=0;if(E.mp)s.netInit()},
+  update(dt){const s=this;if(s.on){s.netUpdate(dt);return}s.t-=dt;if(s.t<=0){s.t=0;E.over("Time’s up! ⏰");return}if(s.flash>0)s.flash-=dt;
     s.spawn-=dt;if(s.spawn<=0){const free=s.holes.map((h,i)=>h?-1:i).filter(i=>i>=0);if(free.length){const r=GR(),k=pick(free),life=clamp(1.15-(45-s.t)*.012,.6,1.15);s.holes[k]={e:r<.1?"🌟":r<.28?"⛄":"🧝",t:0,life}}s.spawn=clamp(.75-(45-s.t)*.008,.32,.75)*rnd(.7,1.2)}
     s.holes.forEach((h,i)=>{if(!h)return;h.t+=dt;if(h.t>h.life)s.holes[i]=null});s.fx=s.fx.filter(f=>(f.t+=dt)<.7)},
-  press(x,y){const s=this;const cx=Math.floor((x-s.ox)/s.cw),cy=Math.floor((y-s.oy)/s.cw);if(cx<0||cy<0||cx>=3||cy>=4)return;const i=cy*3+cx,h=s.holes[i];if(!h||h.hit)return;
+  press(x,y){const s=this;const cx=Math.floor((x-s.ox)/s.cw),cy=Math.floor((y-s.oy)/s.cw);if(cx<0||cy<0||cx>=3||cy>=4)return;const i=cy*3+cx,h=s.holes[i];if(!h||h.hit)return;if(s.on){s.netTap(i,h,cx,cy);return}
     const X=s.ox+cx*s.cw+s.cw/2,Y=s.oy+cy*s.cw+s.cw*.45;h.hit=1;h.life=Math.min(h.life,h.t+.15);
     if(h.e==="⛄"){s.lives--;s.flash=.35;sfx("bad");E.shake(5);s.fx.push({x:X,y:Y,s:"−❤️",t:0});if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}if(s.lives<=0)E.over("Oops, too many snowmen ⛄")}
     else{const v=h.e==="🌟"?3:1;E.add(v);sfx(v>1?"coin":"pop");E.burst(X,Y,{n:v>1?16:8,k:"star",c:v>1?[P.gold,"#fff"]:[P.green,P.red,"#fff"],v0:50,v1:170,r0:2,r1:3.6});s.fx.push({x:X,y:Y,s:"+"+v,t:0})}},
@@ -3768,13 +3912,45 @@ const POP={id:"pop",name:"Elf Pop",icon:"🧝",cat:"action",col:["#2f8a58","#e25
       c.fillStyle=P.snow;c.beginPath();c.moveTo(0,Y+5);for(let x=0;x<=W;x+=16)c.quadraticCurveTo(x+8,Y+(x/16%2?9:3),x+16,Y+5);c.lineTo(W,Y-3);c.lineTo(0,Y-3);c.fill()}
     if(s.flash>0){c.fillStyle=`rgba(220,40,40,${s.flash*.5})`;c.fillRect(0,0,W,H)}
     c.fillStyle=P.line;rr(c,12,14,W-24,8,4);c.fill();c.fillStyle=s.t<10?P.red:P.green;rr(c,12,14,(W-24)*s.t/45,8,4);c.fill();
-    txt(c,"❤️".repeat(Math.max(0,s.lives)),12,36,14,P.ink,600,"left");txt(c,Math.ceil(s.t)+"s",W-12,36,14,P.muted,700,"right");
+    if(s.on){const n=s.seats.length,w=(W-24)/n;s.seats.forEach((id,i)=>{const x=12+i*w;txt(c,`${s.PC[i]} ${(i===s.me?"You":E.mp.name(id)).slice(0,8)} ${s.pts[i]}`,x+w/2,36,12,i===s.me?P.ink:P.muted,i===s.me?900:700)})}
+    else{txt(c,"❤️".repeat(Math.max(0,s.lives)),12,36,14,P.ink,600,"left");txt(c,Math.ceil(s.t)+"s",W-12,36,14,P.muted,700,"right")}
     for(let i=0;i<12;i++){const cx=i%3,cy=Math.floor(i/3),X=s.ox+cx*cw,Y=s.oy+cy*cw,h=s.holes[i],w=cw*.66,x0=X+(cw-w)/2,yb=Y+cw*.62;
       if(h){const k=Math.min(1,h.t/.12,(h.life-h.t)/.12),up=Math.max(0,k);c.save();c.beginPath();c.rect(X,Y-cw,cw,yb-Y+cw);c.clip();emo(c,h.e,X+cw/2,yb+cw*.27-cw*.52*up,cw*.5*(h.hit?.85:1));c.restore()}
       c.fillStyle=P.red;c.fillRect(x0,yb,w,cw*.3);c.strokeStyle=P.dark?"#7a2a22":"#f1c6c0";c.lineWidth=1.5;
       for(let r=0;r<3;r++){const yy=yb+r*cw*.1;c.beginPath();c.moveTo(x0,yy);c.lineTo(x0+w,yy);c.stroke();for(let q=0;q<4;q++){const xx=x0+(q+(r%2?.5:0))*w/4;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+cw*.1);c.stroke()}}
       c.fillStyle=P.snow;rr(c,x0-5,yb-6,w+10,9,5);c.fill()}
-    for(const f of s.fx)txt(c,f.s,f.x,f.y-f.t*40,20,f.s[0]==="+"?P.green:P.red,900)}};
+    for(const f of s.fx)txt(c,f.s,f.x,f.y-f.t*40,f.z||20,f.c||(f.s[0]==="+"?P.green:P.red),900);
+    if(s.on&&!s.host&&performance.now()-s.lastIn>3000&&E.state==="play")txtO(c,`Waiting for ${E.mp.name(s.seats[0])}…`,W/2,H/2,16,"#fff","rgba(0,0,0,.55)",800)}};
+// Elf Pop battle (online, live). The first player's phone makes the elves and decides who tapped first.
+Object.assign(POP,{PC:["🔴","🟢","🟡","🔵"],
+  netInit(){const s=this,mp=E.mp;s.on=true;s.seats=mp.seats.slice();s.me=s.seats.indexOf(mp.me);s.host=s.me===0;s.pts=s.seats.map(()=>0);s.nid=0;s.claims=[];s.cT=0;s.sT=0;s.lastIn=performance.now();s.done=false;s.finT=0},
+  netTap(i,h,cx,cy){const s=this;if(s.me<0||E.state!=="play"||h.o!=null)return;const X=s.ox+cx*s.cw+s.cw/2,Y=s.oy+cy*s.cw+s.cw*.45;h.hit=1;
+    if(s.host)s.claim(s.me,h.id);else{s.claims.push(h.id);s.claims=s.claims.slice(-6);s.cT=0;E.live({k:5,c:s.claims});
+      if(h.e==="⛄"){sfx("bad");E.shake(4);s.fx.push({x:X,y:Y,s:"−2",t:0})}else{sfx(h.e==="🌟"?"coin":"pop");E.burst(X,Y,{n:8,k:"star",c:[P.green,P.red,"#fff"],v0:50,v1:170,r0:2,r1:3.6});s.fx.push({x:X,y:Y,s:"+"+(h.e==="🌟"?3:1),t:0})}}},
+  // host: the first tap to arrive wins the elf
+  claim(seat,id){const s=this,i=s.holes.findIndex(h=>h&&h.id===id);if(i<0)return;const h=s.holes[i];if(h.o!=null)return;h.o=seat;h.hit=1;h.life=Math.min(h.life,h.t+.35);
+    const v=h.e==="⛄"?-2:h.e==="🌟"?3:1;s.pts[seat]=Math.max(0,s.pts[seat]+v);const X=s.ox+(i%3)*s.cw+s.cw/2,Y=s.oy+Math.floor(i/3)*s.cw+s.cw*.45;
+    if(seat===s.me){if(v<0){sfx("bad");E.shake(4)}else{sfx(v>1?"coin":"pop");E.burst(X,Y,{n:8,k:"star",c:[P.green,P.red,"#fff"],v0:50,v1:170,r0:2,r1:3.6})}s.fx.push({x:X,y:Y,s:(v>0?"+":"−")+Math.abs(v),t:0});E.setScore(s.pts[seat])}
+    else s.fx.push({x:X,y:Y,s:E.mp.name(s.seats[seat]).slice(0,8),t:0,z:15,c:P.blue});s.netSend()},
+  onLive(from,d){const s=this;if(!s.on||!d)return;
+    if(d.k===5&&s.host){const seat=s.seats.indexOf(from);if(seat>=0&&Array.isArray(d.c))d.c.forEach(id=>s.claim(seat,id));return}
+    if(d.k===4&&!s.host&&from===s.seats[0]&&d.n>=(s.lastN||0)){s.lastN=d.n;s.lastIn=performance.now();s.t=d.tm;
+      const old=s.holes;s.holes=Array.from({length:12},()=>null);(d.h||[]).forEach(([i,id,e,life,age,o])=>{const was=old[i]&&old[i].id===id?old[i]:null,h={id,e:["🧝","🌟","⛄"][e],life,t:was?Math.max(was.t,age):age,o:o<0?null:o,hit:was&&was.hit||o>=0?1:0};
+        if(o>=0&&was&&was.o==null&&o!==s.me&&was.hit){const X=s.ox+(i%3)*s.cw+s.cw/2,Y=s.oy+Math.floor(i/3)*s.cw+s.cw*.2;s.fx.push({x:X,y:Y,s:E.mp.name(s.seats[o]).slice(0,8)+" was faster!",t:0,z:13,c:P.blue})}
+        else if(o>=0&&was&&was.o==null&&o!==s.me){const X=s.ox+(i%3)*s.cw+s.cw/2,Y=s.oy+Math.floor(i/3)*s.cw+s.cw*.45;s.fx.push({x:X,y:Y,s:E.mp.name(s.seats[o]).slice(0,8),t:0,z:15,c:P.blue})}
+        s.holes[i]=h});
+      const mine=d.p[s.me];if(s.me>=0&&mine!==E.score)E.setScore(mine);s.pts=d.p.slice();if(d.e)s.netEnd()}},
+  netSend(){const s=this;s.sT=.1;s.nN=(s.nN||0)+1;E.live({k:4,n:s.nN,tm:Math.round(s.t*100)/100,p:s.pts,h:s.holes.map((h,i)=>h?[i,h.id,["🧝","🌟","⛄"].indexOf(h.e),Math.round(h.life*100)/100,Math.round(h.t*100)/100,h.o==null?-1:h.o]:null).filter(Boolean),e:s.done?1:0})},
+  netUpdate(dt){const s=this;if(s.flash>0)s.flash-=dt;s.fx=s.fx.filter(f=>(f.t+=dt)<.9);
+    s.holes.forEach((h,i)=>{if(!h)return;h.t+=dt;if(h.t>h.life+(s.host?0:.4))s.holes[i]=null});
+    if(!s.host){if(s.claims.length){s.cT-=dt;if(s.cT<=0){s.cT=.25;E.live({k:5,c:s.claims})}}if(s.t>0)s.t-=dt;if(performance.now()-s.lastIn>12000&&E.state==="play")E.over("The game stopped",`${esc(E.mp.name(s.seats[0]))} left`);return}
+    s.t-=dt;if(s.t<=0){s.t=0;s.done=true;s.netSend();let k=0;const again=()=>{s.netSend();if(++k<6)s.finT=setTimeout(again,300)};s.finT=setTimeout(again,300);s.netEnd();return}
+    s.spawn-=dt;if(s.spawn<=0){const free=s.holes.map((h,i)=>h?-1:i).filter(i=>i>=0);if(free.length){const r=Math.random(),k=free[Math.floor(Math.random()*free.length)],life=clamp(1.35-(45-s.t)*.012,.85,1.35)+.25;s.holes[k]={id:++s.nid,e:r<.1?"🌟":r<.25?"⛄":"🧝",t:0,life}}
+      s.spawn=clamp(.62-(45-s.t)*.006,.3,.62)*(.7+Math.random()*.5);s.netSend()}
+    s.sT-=dt;if(s.sT<=0)s.netSend()},
+  netEnd(){const s=this;if(E.state!=="play")return;const mx=Math.max(...s.pts),top=s.pts.map((v,i)=>v===mx?i:-1).filter(i=>i>=0),nm=i=>i===s.me?"You":E.mp.name(s.seats[i]);E.won=top.length===1&&top[0]===s.me;
+    E.over(top.length>1?"It’s a tie! 🤝":E.won?"You win! 🎉":`${esc(nm(top[0]))} wins!`,`Points: ${s.pts.map((v,i)=>`${esc(nm(i))} ${v}`).join(" · ")}`)},
+  stop(){clearTimeout(this.finT)}});
 
 // ---------------- Present Catch ----------------
 const CATCH={id:"catch",name:"Present Catch",icon:"🛷",cat:"action",col:["#c8302c","#f0c24b"],tag:"Fill Santa’s sled",how:"Slide your finger to move the sled. Catch the presents 🎁 and stars ⭐.<br>Don’t catch the coal 🪨, and don’t drop presents!",
@@ -3850,6 +4026,8 @@ const SKI={id:"ski",name:"Snowy Slalom",icon:"⛷️",cat:"action",col:["#2f6f9e
   how:"Slide your finger left and right to steer Santa down the mountain.<br>Go between the flags, jump the ramps, grab presents 🎁 and dodge the trees.<br>Watch out for the <b>yeti</b>!",
   init(){const s=this;s.sz=clamp(W*.085,26,40);s.x=W/2;s.tx=W/2;s.sy=H*.3;s.v=230;s.dist=0;s.bonus=0;s.obs=[];s.next=0;s.lives=3;s.crash=0;s.inv=0;s.air=0;s.boost=0;s.ang=0;s.trail=[];s.flag=0;
     s.yeti=null;s.nextYeti=650;s.t=0;s.dots=Array.from({length:40},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(1,2.2)}));s.msg="";s.msgT=0},
+  ghost(){const s=this;return {x:Math.round(s.x/W*1e3)/1e3,d:Math.round(s.dist),a:Math.round(s.ang*100)/100,c:s.crash>0?1:0}},
+  drawGhost(c,g,n){const s=this,x=g.x*W,y=s.sy+(g.d-s.dist);if(y>-20&&y<H+20){skier(c,x,y,s.sz,g.c?.8:g.a,0,false);ghostTag(c,x,y-s.sz*1.4,n)}else ghostTag(c,x,y<0?12:H-12,n,y<0?"▲ ":"▼ ")},
   drag(x){this.tx=clamp(x,16,W-16)},key(k){if(k==="left")this.tx=clamp(this.x-W*.18,16,W-16);if(k==="right")this.tx=clamp(this.x+W*.18,16,W-16)},
   spawn(y){const s=this,r=GR(),sz=s.sz,lvl=Math.min(1,s.dist/9000);
     if(r<.2){const gap=clamp(W*.34-lvl*W*.08,sz*3,W*.4),cx=rnd(gap/2+20,W-gap/2-20);s.obs.push({t:"gate",x:cx,y,gap,col:(s.flag++%2)?P.blue:P.red,done:0})}
@@ -4267,6 +4445,9 @@ const JUMP={id:"jump",name:"Gingerbread Jump",icon:"🍭",cat:"action",col:["#b9
   controls:[["◀","left",1],["▶","right",1]],
   init(){const s=this;s.r=clamp(W*.05,15,22);s.g=H*2.25;s.jv=H*1.38;s.p={x:W/2,y:H*.8,vy:-H*1.38,face:1,sq:0};s.tx=W/2;s.cam=0;s.top=H*.8;s.bonus=0;s.plats=[];s.mons=[];s.stars=[];s.t=0;
     s.plats.push({x:W/2,y:H*.86,w:W*.5,t:"n"});s.hiY=H*.86;s.gen(-H*1.2);s.sky=Array.from({length:50},()=>[rnd(0,1),rnd(0,1),rnd(.6,1.7)])},
+  ghost(){const s=this,p=s.p;return {x:Math.round(p.x/W*1e3)/1e3,h:Math.round((H*.8-p.y)/H*1e3)/1e3,f:p.face}},
+  drawGhost(c,g,n){const s=this,x=g.x*W,y=H*.8-g.h*H-s.cam;if(y>-10&&y<H+40){c.save();c.translate(x,y);c.scale(g.f||1,1);c.translate(0,-s.r*.95);ginger(c,s.r);c.restore();ghostTag(c,x,y-s.r*2.3,n)}
+    else ghostTag(c,x,y<0?12:H-12,`${n} ${Math.max(0,Math.round(g.h*H/8))}m`,y<0?"▲ ":"▼ ")},
   height(){return Math.max(0,Math.round((H*.8-this.top)/8))},
   gen(upto){const s=this;while(s.hiY>upto){const h=Math.max(0,(H*.8-s.hiY)/8),d=Math.min(1,h/4000),gap=lerp(H*.085,H*.19,d)*rnd(.75,1.1);s.hiY-=gap;
     const w=clamp(W*.2-d*W*.05,52,90),r=GR();let t="n";if(h>150&&r<.16+d*.14)t="m";else if(h>300&&r<.3+d*.1)t="b";const pl={x:rnd(w/2+6,W-w/2-6),y:s.hiY,w,t,vx:t==="m"?rnd(50,90+d*70)*(GR()<.5?-1:1):0};s.plats.push(pl);
@@ -4354,33 +4535,36 @@ const CHIM={id:"chimney",name:"Chimney Drop",icon:"🎅",cat:"action",col:["#1f3
     if(E.state==="play"&&t<4){c.globalAlpha=clamp(4-t,0,1);txtO(c,"Tap to drop a present",W/2,H*.42,16,"#fff","rgba(0,0,0,.45)",800);c.globalAlpha=1}}};
 
 // ---------------- Penguin Hockey (air hockey, 1 or 2 players) ----------------
-const HOCK={id:"hockey",name:"Penguin Hockey",icon:"🏒",cat:"duo",col:["#2f6f9e","#e2574c"],tag:"Air hockey · 1 or 2 players",scoreName:"Wins in a row",ctrlAlways:true,noPause:false,
-  how:"Drag your paddle to hit the puck into the other goal.<br><b>🤖 1 player:</b> you’re red at the bottom, playing the penguin. First to 3 goals wins, and each win makes the penguin better.<br><b>👫 2 players:</b> hold the phone flat between you. Red plays at the bottom, blue at the top. First to 5!",
+const HOCK={id:"hockey",name:"Penguin Hockey",icon:"🏒",cat:"duo",mpTurn:true,mpScoreName:"Goals",mpTag:"2 players, live: you vs each other",col:["#2f6f9e","#e2574c"],tag:"Air hockey · also live online",scoreName:"Wins in a row",ctrlAlways:true,noPause:false,
+  how:"Drag your paddle to hit the puck into the other goal.<br><b>🤖 1 player:</b> you’re red at the bottom, playing the penguin. First to 3 goals wins, and each win makes the penguin better.<br><b>👫 2 players:</b> hold the phone flat between you. Red plays at the bottom, blue at the top. First to 5!<br><b>🌐 Online:</b> play live against someone on their own phone. You’re always red at the bottom of your screen. First to 5!",
   controls:[["🤖 1 player","p1"],["👫 2 players","p2"]],bigCtrls:true,
   isOn(k){return k===(LS.get("gm_hockmode","p1"))},
-  key(k){if(k==="p1"||k==="p2"){if(k===LS.get("gm_hockmode","p1"))return;LS.set("gm_hockmode",k);this.mode=k;E.score=0;E.setScore(0);this.lvl=0;this.newMatch();if(E.state==="play")E.state="ready",showOv(this.name,k==="p2"?"2 players: red at the bottom, blue at the top. First to 5!":"1 player against the penguin. First to 3!","Start",null,"🏒")}},
-  init(){const s=this;s.mode=LS.get("gm_hockmode","p1");s.lvl=0;s.newMatch();s.bind()},
-  newMatch(){const s=this;s.pr=clamp(W*.045,12,20);s.mr=clamp(W*.085,24,38);s.gw=W*.42;s.top=8;s.bot=H-8;s.goals=[0,0];s.to=s.mode==="p2"?5:3;s.me={x:W/2,y:H*.82,vx:0,vy:0,tx:W/2,ty:H*.82};s.ai={x:W/2,y:H*.18,vx:0,vy:0,tx:W/2,ty:H*.18};s.serve(1);s.msg="";s.msgT=0},
+  key(k){if(E.mp)return;if(k==="p1"||k==="p2"){if(k===LS.get("gm_hockmode","p1"))return;LS.set("gm_hockmode",k);this.mode=k;E.score=0;E.setScore(0);this.lvl=0;this.newMatch();if(E.state==="play")E.state="ready",showOv(this.name,k==="p2"?"2 players: red at the bottom, blue at the top. First to 5!":"1 player against the penguin. First to 3!","Start",null,"🏒")}},
+  init(){const s=this;s.mode=E.mp?"on":LS.get("gm_hockmode","p1");s.lvl=0;s.newMatch();s.bind()},
+  newMatch(){const s=this;s.pr=clamp(W*.045,12,20);s.mr=clamp(W*.085,24,38);s.gw=W*.42;s.top=8;s.bot=H-8;s.goals=[0,0];s.to=s.mode==="p1"?3:5;s.me={x:W/2,y:H*.82,vx:0,vy:0,tx:W/2,ty:H*.82};s.ai={x:W/2,y:H*.18,vx:0,vy:0,tx:W/2,ty:H*.18};s.msg="";s.msgT=0;s.vis={x:0,y:0};
+    if(s.mode==="on")s.netInit();else s.serve(1)},
   serve(toward){const s=this;s.pk={x:W/2,y:H/2+(toward>0?H*.06:-H*.06),vx:0,vy:0};s.wait=.6},
   bind(){const s=this,cv=E.cv;if(s.bound)return;s.ptr={};const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
     s.h1=e=>{if(E.state!=="play")return;const [x,y]=pos(e);s.ptr[e.pointerId]=(s.mode==="p2"&&y<H/2)?"ai":"me";s.h2(e)};
     s.h2=e=>{const who=s.ptr[e.pointerId];if(!who)return;const [x,y]=pos(e),m=s[who];m.tx=x;m.ty=y};
     s.h3=e=>{delete s.ptr[e.pointerId]};cv.addEventListener("pointerdown",s.h1);cv.addEventListener("pointermove",s.h2);cv.addEventListener("pointerup",s.h3);cv.addEventListener("pointercancel",s.h3);s.bound=1},
-  stop(){const s=this,cv=E.cv;if(!s.bound)return;cv.removeEventListener("pointerdown",s.h1);cv.removeEventListener("pointermove",s.h2);cv.removeEventListener("pointerup",s.h3);cv.removeEventListener("pointercancel",s.h3);s.bound=0},
+  stop(){const s=this,cv=E.cv;clearTimeout(s.finT);if(!s.bound)return;cv.removeEventListener("pointerdown",s.h1);cv.removeEventListener("pointermove",s.h2);cv.removeEventListener("pointerup",s.h3);cv.removeEventListener("pointercancel",s.h3);s.bound=0},
   start(){},
   moveM(m,dt,lo,hi,maxV){const s=this,tx=clamp(m.tx,s.mr,W-s.mr),ty=clamp(m.ty,lo+s.mr,hi-s.mr);let dx=tx-m.x,dy=ty-m.y;const d=Math.hypot(dx,dy),mv=maxV*dt;if(d>mv){dx*=mv/d;dy*=mv/d}
     m.vx=dx/dt;m.vy=dy/dt;m.x+=dx;m.y+=dy},
-  hit(m){const s=this,p=s.pk,dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy),min=s.pr+s.mr;if(d>=min||d===0)return;const nx=dx/d,ny=dy/d;p.x=m.x+nx*min;p.y=m.y+ny*min;
-    const rv=(p.vx-m.vx)*nx+(p.vy-m.vy)*ny;if(rv<0){p.vx-=1.9*rv*nx;p.vy-=1.9*rv*ny}const sp=Math.hypot(p.vx,p.vy),mx=H*2.2;if(sp>mx){p.vx*=mx/sp;p.vy*=mx/sp}sfx("tick");if(navigator.vibrate&&m===s.me)try{navigator.vibrate(8)}catch(e){}},
-  update(dt){const s=this,p=s.pk;if(s.msgT>0)s.msgT-=dt;if(s.wait>0){s.wait-=dt}
+  hit(m){const s=this,p=s.pk,dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy),min=s.pr+s.mr;if(d>=min||d===0)return false;const nx=dx/d,ny=dy/d;p.x=m.x+nx*min;p.y=m.y+ny*min;
+    const rv=(p.vx-m.vx)*nx+(p.vy-m.vy)*ny;if(rv<0){p.vx-=1.9*rv*nx;p.vy-=1.9*rv*ny}const sp=Math.hypot(p.vx,p.vy),mx=H*2.2;if(sp>mx){p.vx*=mx/sp;p.vy*=mx/sp}sfx("tick");if(navigator.vibrate&&m===s.me)try{navigator.vibrate(8)}catch(e){}return true},
+  // the sides and ends of the table (not the goal mouths)
+  wall(q,snd){const s=this;if(q.x<s.pr){q.x=s.pr;q.vx=Math.abs(q.vx)*.92;if(snd)sfx("tick")}if(q.x>W-s.pr){q.x=W-s.pr;q.vx=-Math.abs(q.vx)*.92;if(snd)sfx("tick")}
+    const inG=Math.abs(q.x-W/2)<s.gw/2;if(q.y<s.top+s.pr&&!inG){q.y=s.top+s.pr;q.vy=Math.abs(q.vy)*.92}if(q.y>s.bot-s.pr&&!inG){q.y=s.bot-s.pr;q.vy=-Math.abs(q.vy)*.92}},
+  update(dt){const s=this,p=s.pk;if(s.msgT>0)s.msgT-=dt;
+    if(s.mode==="on"){s.netUpdate(dt);return}
+    if(s.wait>0){s.wait-=dt}
     s.moveM(s.me,dt,H/2,s.bot,H*3);
     if(s.mode==="p2")s.moveM(s.ai,dt,s.top,H/2,H*3);
     else{const L=s.lvl,sp=H*(.75+L*.18),a=s.ai;if(p.y<H*.52&&p.vy<H*.4){let dx=W/2-p.x,dy=H-p.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const back=a.y<p.y-s.mr*.3?s.mr*.6:s.mr*1.2;a.tx=p.x-dx*back;a.ty=p.y-dy*back}else{a.tx=W/2+(p.x-W/2)*.5;a.ty=H*.13}s.moveM(a,dt,s.top,H/2,sp)}
     if(s.wait>0)return;
-    const steps=3;for(let i=0;i<steps;i++){p.x+=p.vx*dt/steps;p.y+=p.vy*dt/steps;s.hit(s.me);s.hit(s.ai);
-      if(p.x<s.pr){p.x=s.pr;p.vx=Math.abs(p.vx)*.92;sfx("tick")}if(p.x>W-s.pr){p.x=W-s.pr;p.vx=-Math.abs(p.vx)*.92;sfx("tick")}
-      const inG=Math.abs(p.x-W/2)<s.gw/2;
-      if(p.y<s.top+s.pr&&!inG){p.y=s.top+s.pr;p.vy=Math.abs(p.vy)*.92}if(p.y>s.bot-s.pr&&!inG){p.y=s.bot-s.pr;p.vy=-Math.abs(p.vy)*.92}
+    const steps=3;for(let i=0;i<steps;i++){p.x+=p.vx*dt/steps;p.y+=p.vy*dt/steps;s.hit(s.me);s.hit(s.ai);s.wall(p,true);
       if(p.y<-s.pr){s.goal(0);return}if(p.y>H+s.pr){s.goal(1);return}}
     const f=Math.pow(.992,dt*60);p.vx*=f;p.vy*=f},
   goal(who){const s=this;s.goals[who]++;const red=who===0;sfx(red||s.mode==="p2"?"win":"bad");E.burst(W/2,red?20:H-20,{n:30,k:"conf",v0:120,v1:340,up:red?-200:200,c:red?[P.red,"#fff",P.gold]:["#3b82c4","#fff",P.gold]});
@@ -4389,19 +4573,66 @@ const HOCK={id:"hockey",name:"Penguin Hockey",icon:"🏒",cat:"duo",col:["#2f6f9
       if(red){E.add(1);s.lvl++;sfx("win");E.confetti();s.msg=`You won ${s.goals[0]}–${s.goals[1]}! Next match: penguin level ${s.lvl+1}`;s.msgT=2.4;const keep=s.msg;s.newMatch();s.msg=keep;s.msgT=2.4;s.wait=2.2}
       else E.over("The penguin won 🐧",`${s.goals[0]} – ${s.goals[1]}`);return}
     s.serve(red?-1:1)},
+  // ---------- online: live, each on their own phone ----------
+  // Each phone shows its own player at the bottom. Whoever has the puck in their half moves it (so your own hits feel instant)
+  // and sends it ~20 times a second; when it crosses the middle line the other phone takes over. A goal is counted by the phone it went into.
+  netInit(){const s=this,mp=E.mp;s.seat=mp.seat;s.oppId=s.seat<0?"":mp.seats[1-s.seat]||"";s.oppN=s.oppId?mp.name(s.oppId):"";s.conc=0;s.oconc=0;s.n=1;s.ownSeat=0;s.own=s.seat===0;s.prov=false;
+    s.sendT=0;s.lastSend=0;s.lastIn=performance.now();s.lost=false;s.seenOpp=0;s.gave=null;s.serve(s.seat===1?-1:1);s.wait=1.2},
+  nx(x,y){return this.seat===1?[1-x/W,1-y/H]:[x/W,y/H]},lx(a){return this.seat===1?[(1-a[0])*W,(1-a[1])*H]:[a[0]*W,a[1]*H]},
+  nv(vx,vy){return this.seat===1?[-vx/W,-vy/H]:[vx/W,vy/H]},lv(a){return this.seat===1?[-a[0]*W,-a[1]*H]:[a[0]*W,a[1]*H]},
+  pkNet(p){const s=this,r=v=>Math.round(v*1e4)/1e4,[x,y]=s.nx(p.x,p.y),[vx,vy]=s.nv(p.vx,p.vy);return [r(x),r(y),r(vx),r(vy)]},
+  // a puck state from the other phone, moved on by how long it took to get here
+  pkLocal(a,age){const s=this,[x,y]=s.lx(a),[vx,vy]=s.lv([a[2],a[3]]),q={x,y,vx,vy};let t=Math.min(.6,Math.max(0,age));const h=1/120;
+    while(t>1e-6){const d=Math.min(h,t);t-=d;q.x+=q.vx*d;q.y+=q.vy*d;s.wall(q,false);if(q.y<-s.pr){q.y=-s.pr;q.vx=q.vy=0;break}if(q.y>H+s.pr)break;const f=Math.pow(.992,d*60);q.vx*=f;q.vy*=f}return q},
+  setPk(q){const s=this,p=s.pk,dx=p.x+s.vis.x-q.x,dy=p.y+s.vis.y-q.y;if(Math.hypot(dx,dy)<H*.25){s.vis.x=dx;s.vis.y=dy}else s.vis.x=s.vis.y=0;s.pk=q},
+  netUpdate(dt){const s=this,now=performance.now();if(s.seat<0)return;
+    s.moveM(s.me,dt,H/2,s.bot,H*3);const a=s.ai,k=Math.min(1,dt*18);a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k;
+    const dk=Math.pow(1e-5,dt);s.vis.x*=dk;s.vis.y*=dk;
+    if(s.wait>0)s.wait-=dt;
+    else{const p=s.pk,own=s.own,steps=3;
+      for(let i=0;i<steps;i++){p.x+=p.vx*dt/steps;p.y+=p.vy*dt/steps;if(own&&s.hit(s.me))s.send(true);s.wall(p,own);
+        if(p.y<-s.pr){p.y=-s.pr;p.vx=p.vy=0}   // in their goal: their phone says if it counts
+        if(p.y>H+s.pr){if(own){s.conceded();return}p.y=H+s.pr;p.vx=p.vy=0}}
+      const f=Math.pow(.992,dt*60);p.vx*=f;p.vy*=f;
+      if(s.own&&p.y<H/2&&p.vy<0){s.n++;s.ownSeat=1-s.seat;s.own=false;s.prov=false;s.gave={n:s.n,p:s.pkNet(p),t:now};s.send(true)}   // over to them
+      else if(!s.own&&p.y>H/2&&p.vy>0){s.n++;s.ownSeat=s.seat;s.own=true;s.prov=true}}   // coming to me: take it straight away
+    s.sendT-=dt;if(s.sendT<=0)s.send(false);
+    const q=(now-s.lastIn)/1000;s.lost=q>2.5;if(q>15&&E.state==="play"){E.over(`${s.oppN} left the game`,`${s.oconc} – ${s.conc}`)}},
+  send(urgent){const s=this;if(s.seat<0||!E.mp)return;const now=performance.now();if(now-s.lastSend<(urgent?12:40))return;s.lastSend=now;s.sendT=.05;
+    const r=v=>Math.round(v*1e4)/1e4,[mx,my]=s.nx(s.me.x,s.me.y),d={k:1,m:[r(mx),r(my)],n:s.n,o:s.ownSeat,g:s.conc};
+    if(s.own){d.p=s.pkNet(s.pk);d.pa=0}else if(s.gave&&s.gave.n===s.n){d.p=s.gave.p;d.pa=Math.round(now-s.gave.t)}
+    E.live(d)},
+  conceded(){const s=this;s.conc++;s.goals=[s.oconc,s.conc];sfx("bad");E.shake(4);E.burst(W/2,H-20,{n:26,k:"conf",v0:120,v1:320,up:200,c:["#3b82c4","#fff",P.gold]});s.msg=`${s.oppN} scored`;s.msgT=1.3;
+    s.n++;s.ownSeat=s.seat;s.own=true;s.prov=false;s.gave=null;s.serve(1);s.wait=1.1;s.lastSend=0;s.send(true);
+    if(s.conc>=s.to){const fin=(i)=>{s.lastSend=0;s.send(true);if(i<6)s.finT=setTimeout(()=>fin(i+1),250)};fin(0);s.finish(false)}},
+  finish(won){const s=this;if(E.state!=="play")return;E.won=won;if(won){sfx("win");E.confetti()}E.over(won?"You win! 🎉":`${s.oppN} wins!`,`${s.oconc} – ${s.conc}`)},
+  onLive(from,d,age){const s=this;if(s.mode!=="on"||s.seat<0||from!==s.oppId||!d||d.k!==1)return;s.lastIn=performance.now();
+    if(d.m){const [x,y]=s.lx(d.m);s.ai.tx=x;s.ai.ty=y;if(!s.seenOpp){s.seenOpp=1;s.ai.x=x;s.ai.y=y}}
+    if(+d.g>s.oconc){s.oconc=+d.g;s.goals=[s.oconc,s.conc];E.setScore(s.oconc);if(E.state==="play"){sfx("win");E.burst(W/2,20,{n:30,k:"conf",v0:120,v1:340,up:-200,c:[P.red,"#fff",P.gold]});s.msg="GOAL! 🎉";s.msgT=1.2}
+      if(s.oconc>=s.to){s.finish(true);return}}
+    if(E.state!=="play")return;const me=s.seat,them=1-me,st=d.p?s.pkLocal(d.p,(age+(+d.pa||0))/1000):null;
+    if(d.n>s.n){s.n=d.n;s.ownSeat=d.o;s.prov=false;
+      if(d.o===me){if(!s.own&&st)s.setPk(st);s.own=true;s.wait=0}   // they passed it to me
+      else{s.own=false;if(st)s.setPk(st);s.wait=d.p&&d.p[2]===0&&d.p[3]===0?.3:0}}
+    else if(d.n===s.n){if(d.o===them&&!s.own&&st)s.setPk(st);else if(d.o===me&&s.prov)s.prov=false}
+    else if(s.prov&&d.n===s.n-1&&d.o===them&&st&&st.y<H/2){s.n=d.n;s.ownSeat=them;s.own=false;s.prov=false;s.setPk(st)}},   // I took it early but they hit it back first
   draw(c){const s=this;c.fillStyle=P.dark?"#cfdde8":"#eef6fb";c.fillRect(0,0,W,H);c.strokeStyle="rgba(59,130,196,.35)";c.lineWidth=2;c.strokeRect(4,4,W-8,H-8);
     c.strokeStyle="rgba(200,68,58,.55)";c.lineWidth=3;c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();c.strokeStyle="rgba(59,130,196,.4)";c.lineWidth=2;c.beginPath();c.arc(W/2,H/2,W*.16,0,7);c.stroke();
     [[0,1],[H,-1]].forEach(([y,d])=>{c.strokeStyle="rgba(59,130,196,.4)";c.beginPath();c.arc(W/2,y,s.gw*.6,0,Math.PI*2);c.stroke();c.fillStyle=d>0?"#3b82c4":"#d0312d";c.fillRect(W/2-s.gw/2,y-(d>0?0:8),s.gw,8)});
     txt(c,String(s.goals[1]),W-24,H/2-24,26,"rgba(59,130,196,.7)",900);txt(c,String(s.goals[0]),W-24,H/2+26,26,"rgba(200,68,58,.75)",900);
     const mal=(m,col,pen)=>{c.fillStyle="rgba(0,0,0,.15)";c.beginPath();c.arc(m.x+2,m.y+4,s.mr,0,7);c.fill();const g=c.createRadialGradient(m.x-s.mr*.3,m.y-s.mr*.3,s.mr*.1,m.x,m.y,s.mr);g.addColorStop(0,"#fff");g.addColorStop(.25,col);g.addColorStop(1,wsShade(col,-.3));c.fillStyle=g;c.beginPath();c.arc(m.x,m.y,s.mr,0,7);c.fill();
       c.fillStyle=wsShade(col,-.15);c.beginPath();c.arc(m.x,m.y,s.mr*.42,0,7);c.fill();if(pen)emo(c,"🐧",m.x,m.y,s.mr*1.05)};
-    mal(s.ai,"#3b82c4",s.mode==="p1");mal(s.me,"#d0312d",false);
-    const p=s.pk;c.fillStyle="#222";c.beginPath();c.arc(p.x,p.y,s.pr,0,7);c.fill();c.strokeStyle="#555";c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,s.pr*.65,0,7);c.stroke();
+    const on=s.mode==="on";if(!on||s.seat>=0)mal(s.ai,"#3b82c4",s.mode==="p1");if(!on||s.seat>=0)mal(s.me,"#d0312d",false);
+    const p=s.pk,px=p.x+(on?s.vis.x:0),py=p.y+(on?s.vis.y:0);c.fillStyle="#222";c.beginPath();c.arc(px,py,s.pr,0,7);c.fill();c.strokeStyle="#555";c.lineWidth=2;c.beginPath();c.arc(px,py,s.pr*.65,0,7);c.stroke();
     if(s.mode==="p1")txt(c,`Penguin level ${s.lvl+1}`,12,H/2-16,12,"rgba(59,130,196,.85)",800,"left");
+    if(on){if(s.seat<0){txtO(c,"Two people are playing.",W/2,H/2-14,16,"#fff","rgba(0,0,0,.5)",800);txtO(c,"You can play the next game.",W/2,H/2+12,14,"#fff","rgba(0,0,0,.5)",700);return}
+      txt(c,"🔵 "+s.oppN,12,H/2-16,12,"rgba(59,130,196,.9)",800,"left");txt(c,"🔴 You",12,H/2+18,12,"rgba(200,68,58,.9)",800,"left");
+      txt(c,liveVia(s.oppId)==="direct"?"⚡ direct":"🌐 via internet",12,H/2+38,10,"rgba(60,80,100,.55)",700,"left");
+      if(s.lost&&E.state==="play")txtO(c,`Waiting for ${s.oppN}…`,W/2,H*.3,16,"#fff","rgba(0,0,0,.5)",800)}
     if(s.msgT>0)txtO(c,s.msg,W/2,H/2,Math.min(20,W/18),"#fff","rgba(0,0,0,.5)",900)}};
 
 // ---------------- Four in a Row (1 or 2 players) ----------------
-const FOUR={id:"four",name:"Four in a Row",icon:"🔴",cat:"duo",mpTurn:true,col:["#c8443a","#2f8a58"],tag:"Bauble connect 4 · 1 or 2 players",scoreName:"Wins in a row",ctrlAlways:true,
+const FOUR={id:"four",name:"Four in a Row",icon:"🔴",cat:"duo",mpTurn:true,seatIc:["🔴","🟢"],col:["#c8443a","#2f8a58"],tag:"Bauble connect 4 · 1 or 2 players",scoreName:"Wins in a row",ctrlAlways:true,
   how:"Take turns dropping baubles into the columns. Tap a column to drop yours.<br>The first to get <b>4 in a row</b> (across, up and down, or diagonal) wins!<br><b>🤖 1 player:</b> you’re red against the elf, who gets cleverer every time you win. <b>👫 2 players:</b> red and green take turns.",
   controls:[["🤖 1 player","p1"],["👫 2 players","p2"]],bigCtrls:true,
   isOn(k){return k===(LS.get("gm_fourmode","p1"))},
@@ -4464,7 +4695,7 @@ function snowman(c,x,y,s,scarf,hp,face,t,hit){c.save();c.translate(x,y);if(hit>0
   c.fillStyle="#2a1d14";c.fillRect(-s*.18,-s*1.52,s*.36,s*.08);c.fillRect(-s*.12,-s*1.72,s*.24,s*.22);c.fillStyle=scarf;c.fillRect(-s*.12,-s*1.57,s*.24,s*.05);
   c.strokeStyle="#6d4527";c.lineWidth=s*.04;c.lineCap="round";c.beginPath();c.moveTo(-s*.3*face,-s*.88);c.lineTo(-s*.6*face,-s*1.08);c.moveTo(s*.3*face,-s*.88);c.lineTo(s*.55*face,-s*.75+Math.sin(t*3)*s*.03);c.stroke();
   c.restore();for(let i=0;i<3;i++)txt(c,i<hp?"❤️":"🤍",x+(i-1)*s*.32,y-s*1.95,s*.24,P.ink,400)}
-const SNOW={id:"snowball",name:"Snowball Battle",icon:"⛄",cat:"duo",mpTurn:true,col:["#3b82c4","#d0312d"],tag:"Take turns · 1 or 2 players",scoreName:"Wins in a row",ctrlAlways:true,
+const SNOW={id:"snowball",name:"Snowball Battle",icon:"⛄",cat:"duo",mpTurn:true,seatIc:["🔴","🟢"],col:["#3b82c4","#d0312d"],tag:"Take turns · 1 or 2 players",scoreName:"Wins in a row",ctrlAlways:true,
   how:"Take turns throwing snowballs at the other snowman. <b>Drag back</b> from your snowman (like a slingshot) to aim, then let go to throw. Longer drag = harder throw.<br>Watch the 🚩 wind, it pushes the snowball! Hit the other snowman 3 times to win.<br><b>🤖 1 player</b> against the computer · <b>👫 2 players</b> on one phone · or play online from <b>Play online</b>.",
   controls:[["🤖 1 player","p1"],["👫 2 players","p2"]],bigCtrls:true,
   isOn(k){return k===LS.get("gm_snowmode","p1")},
