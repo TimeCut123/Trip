@@ -1125,6 +1125,14 @@ body.picking .santapill{visibility:hidden}
 #santa .rb{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,246,230,.2);background:rgba(16,25,62,.72);color:#fff6e6;display:grid;place-items:center;padding:0}
 #santa .rb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #santa .sbar i{width:44px}
+#santa .sbar h2{pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:.4rem .3rem;-webkit-tap-highlight-color:transparent}#santa .sbar h2 img{-webkit-touch-callout:none;pointer-events:none}
+#santa .dly{margin:0 0 .6rem;padding:.7rem 1rem;border-radius:16px;background:#ffd98a;color:#5a2a06;font-weight:600;line-height:1.35}
+#santa .dch{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0}
+#santa .dc .dch button,#santa .dc label button{min-height:46px;border-radius:14px;border:1px solid #d9c9ac;background:#fff;color:#1d3b4d;font-weight:500}
+#santa .dc .dch button.on{background:#157241;border-color:#157241;color:#fff}
+#santa .dc label{display:block;font-size:.92rem;color:#4b6272}#santa .dc label span{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-top:.4rem}#santa .dc label button{padding:0 1.2rem}
+#santa .dc input{min-width:0;width:100%;box-sizing:border-box;min-height:46px;padding:.4rem .8rem;border-radius:14px;border:1px solid #d9c9ac;background:#fff;color:#1d3b4d;font:inherit;font-size:16px;-webkit-appearance:none}
+#santa .kc .dst{font-size:.88rem;min-height:1.4em}
 #santa .sz{position:absolute;z-index:2;right:.9rem;bottom:2.5rem;display:grid;gap:.55rem}
 #santa .zz{display:grid;border-radius:22px;border:1px solid rgba(255,246,230,.2);background:rgba(16,25,62,.72);overflow:hidden}
 #santa .zz .rb{border:0;border-radius:0;background:none;height:42px;width:42px}
@@ -1344,15 +1352,34 @@ function vWire(){const v=q.v;if(!vDone())v.src=VSRC;
   dlg.addEventListener("click",vPrime)}
 // ---- the screen ----
 let dlg,q={},cv,cx,W=0,H=0,DPR=1,open=false,tm=0,raf=0,cam=null,zoom=1.15,zTo=null,follow=true,flyTo=null,ptr=new Map(),pinch=0,moving=0,rep=null,last={},stars=null,lastT=0,proj,path,dirSign=1,sayT=0,glow=null;const vec=(a,b)=>[Math.cos(b*D2R)*Math.cos(a*D2R),Math.cos(b*D2R)*Math.sin(a*D2R),Math.sin(b*D2R)],LV=[],SV=S.map((s,i)=>vec(s[2],s[3])),AUR=[0,1,2].map(k=>[...Array(30)].map((_,i)=>({type:"LineString",coordinates:[0,4,8,12].map(d=>{const x=(i*12+d)*D2R;return [wrap180(i*12+d),68+k*3+2*Math.sin(x*4+k)+1.1*Math.sin(x*7+k*2)]})})));let aur=null;for(let i=0;i<LT.length;i+=2)LV.push(vec(LT[i]/10,LT[i+1]/10));
-const now=()=>{if(!rep)return Date.now();const v=T0-6e5+(performance.now()-rep.t)*rep.sp;if(v>T0+BACK*1000){rep=null;q.again.textContent="Watch the journey again";zTo=1.15;return Date.now()}return v};
+// ---- a delay, set from the hidden panel. Santa slows down so he reaches Tallinn late, then catches up again ----
+// kept as a list of [real time, Santa's time] points, the same on every phone, so they all show the same place
+const TL=AT.tallinn,DKEY="santadelay1",STAY=15e4,CATCH=18e4;let DL=null,dSent=true,dRead=0;
+try{DL=JSON.parse(localStorage.getItem(DKEY)||"null");dSent=localStorage.getItem(DKEY+"s")!=="0"}catch(e){}
+const dOK=v=>!!(v&&v.at&&Array.isArray(v.k)&&v.k.length>1&&v.k.every((p,i)=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])&&(!i||p[0]>v.k[i-1][0]&&p[1]>=v.k[i-1][1])));if(!dOK(DL))DL=null;
+function bend(t,a,b){if(!DL)return t;const k=DL.k;if(t<=k[0][a]||t>=k[k.length-1][a])return t;for(let i=1;i<k.length;i++)if(t<=k[i][a]){const w=k[i][a]-k[i-1][a];return w>0?k[i-1][b]+(k[i][b]-k[i-1][b])*(t-k[i-1][a])/w:k[i][b]}return t}
+const warp=t=>bend(t,0,1),real=t=>bend(t,1,0),snow=()=>warp(Date.now());
+const span=d=>{const m=Math.max(1,Math.round(d/6e4)),h=Math.floor(m/60),r=m%60;return [h?`${h} hour${h>1?"s":""}`:"",r?`${r} min`:""].filter(Boolean).join(" ")};
+function late(){if(!DL)return "";const t=Date.now(),e=warp(t),d=real(ms(TL))-ms(TL);if(t<DL.k[0][0])return "";if(e<ms(TL)+DW[TL]*1000)return d>=45e3?`Santa is delayed by ${span(d)}`:"";return t<DL.k[DL.k.length-1][0]&&d>=45e3?"Santa is catching up. Go, Rudolph!":""}
+function dSave(){try{localStorage.setItem(DKEY,JSON.stringify(DL));localStorage.setItem(DKEY+"s",dSent?"1":"0")}catch(e){}}
+function dPaint(){last={};if(open)kick();try{santaPaint()}catch(e){}if(q.dp&&!q.dp.hidden)dShow()}
+const DFAMS=["fwk8mm839m9qln2m4qrhhvlx","gpbpk1iecle5stteijymop1x"],dUrl=f=>`${FB}/families/${f}/games/santa.json`;let dBusy=false;
+function dSend(){if(!DL||dSent||dBusy)return;dBusy=true;const at=DL.at,b=JSON.stringify(DL);Promise.all(DFAMS.map(f=>fetch(dUrl(f),{method:"PUT",body:b}).then(r=>{if(!r.ok)throw 0}))).then(()=>{if(DL.at===at)dSent=true}).catch(()=>{}).finally(()=>{dBusy=false;dSave();if(q.dp&&!q.dp.hidden)dShow()})}
+function dGet(){if(navigator.onLine===false||Date.now()-dRead<9e3||Date.now()>T0+BACK*1000)return;dRead=Date.now();if(!dSent)return dSend();fetch(dUrl(FAM),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(dOK(v)&&(!DL||v.at>DL.at)){DL=v;dSent=true;dSave();dPaint()}}).catch(()=>{})}
+function dSet(d){const t=Date.now(),b=warp(t),M=ms(TL);if(b>=M)return dShow();const a=Math.max(M+d,t+12e4),k=[[t,b],[a,M],[a+STAY,M+STAY],[a+STAY+CATCH,a+STAY+CATCH]];DL={k:(DL?DL.k.filter(p=>p[0]<t-1):[]).concat(k),at:Math.max(t,DL?DL.at+1:0)};dSent=false;dSave();dSend();dPaint()}
+function dShow(){const M=ms(TL),e=snow(),been=e>=M,d=real(M)-M;q.dp.hidden=false;q.dnow.textContent=been?"Santa has already been to Tallinn, so there’s nothing to delay.":`Santa gets to Tallinn at ${ftT(real(M))}${d>=45e3?`. Delayed by ${span(d)}.`:", on time."}`;
+  q.dset.hidden=been;q.dst.textContent=been||!DL?"":dSent?"Shared with every phone ✓":dBusy?"Sharing with the other phones…":"Only on this phone for now. It will be shared when you’re online.";q.dch.querySelectorAll("button").forEach(x=>x.classList.toggle("on",Math.abs(+x.dataset.m*6e4-(d<45e3?0:d))<3e4))}
+const ftT=t=>new Intl.DateTimeFormat("en-AU",{hour:"numeric",minute:"2-digit",timeZone:"Europe/Tallinn"}).format(t).replace(/[\u202f ]/g,"\u00a0").toLowerCase();
+function dTime(){const v=q.dti.value.split(":").map(Number);if(v.length<2||v.some(isNaN))return;let a=Date.UTC(2026,11,24,v[0]-2,v[1]);if(v[0]<12)a+=864e5;const M=ms(TL);if(a<M-3e4||a>M+6*36e5){q.dst.textContent=`Pick a time from ${ftT(M)} to ${ftT(M+6*36e5)}.`;return}if(a<Date.now()+12e4){q.dst.textContent="Pick a time that hasn’t passed yet.";return}dSet(Math.max(0,a-M))}
+const now=()=>{if(!rep)return snow();const v=T0-6e5+(performance.now()-rep.t)*rep.sp;if(v>T0+BACK*1000){rep=null;q.again.textContent="Watch the journey again";zTo=1.15;return snow()}return v};
 function build(){dlg=document.createElement("dialog");dlg.id="santa";dlg.tabIndex=-1;dlg.autofocus=true;dlg.setAttribute("aria-label","Santa tracker");
   dlg.innerHTML=`<div class="sg"><canvas></canvas><div class="fl">${[...Array(16)].map((_,i)=>{const z=2+i*7%3;return `<i style="left:${(i*37+5)%100}%;width:${z}px;height:${z}px;opacity:${.25+i%4*.12};animation-duration:${11+i*5%9}s;animation-delay:-${i*3.7%19}s"></i>`}).join("")}</div><div class="pin" data-q="p2"><span></span></div><div class="pin me" data-q="p1"><span></span></div>
   <button type="button" class="sl" data-q="sl" aria-label="Santa"><span class="bob"><span class="dir" data-q="dir">${BIG}${[[34,-9],[48,6],[40,18],[62,-2],[54,24]].map((v,i)=>`<i class="sp" style="--x:${v[0]}px;--y:${v[1]}px;animation-delay:${-i*.37}s"></i>`).join("")}</span></span><span class="gf">${GIVE}</span><span class="say" data-q="say" hidden></span></button>
-  <div class="sbar"><button type="button" class="rb" data-q="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2><img src="${LOGO}" alt="">Santa tracker</h2><button type="button" class="rb" data-q="lk"></button></div>
+  <div class="sbar"><button type="button" class="rb" data-q="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 data-q="h2"><img src="${LOGO}" alt="">Santa tracker</h2><button type="button" class="rb" data-q="lk"></button></div>
   <button type="button" class="sfol" data-q="fol" hidden>Follow Santa</button>
   <div class="sz"><button type="button" class="rb" data-q="us" aria-label="Show where we are"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.300 7-11.500a7 7 0 1 0-14 0C5 14.700 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.400"/></svg></button><div class="zz"><button type="button" class="rb" data-q="zi" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" class="rb" data-q="zo" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button></div></div></div>
   <div class="ss"><div class="in"><div class="hd" data-q="hd"><span class="fg" data-q="fg"></span><div><span class="lab" data-q="lab"></span><div class="ttl2" data-q="ttl"></div></div></div><p class="sub2" data-q="sub"></p>
-  <div class="eta"><div><b data-q="e1n"></b><strong data-q="e1t"></strong><small data-q="e1l"></small><small data-q="e1s"></small><span class="bar"><u data-q="bar"></u></span></div><div><b data-q="e2n"></b><strong data-q="e2t"></strong><small data-q="e2l"></small><small data-q="e2s"></small></div></div>
+  <div class="dly" data-q="dly" role="status" hidden></div><div class="eta"><div><b data-q="e1n"></b><strong data-q="e1t"></strong><small data-q="e1l"></small><small data-q="e1s"></small><span class="bar"><u data-q="bar"></u></span></div><div><b data-q="e2n"></b><strong data-q="e2t"></strong><small data-q="e2l"></small><small data-q="e2s"></small></div></div>
   <div class="note" data-q="mn" hidden></div><div class="sm"><span class="lab">Message from the sleigh</span><p data-q="mg"></p></div>
   <div class="st"><div><span class="lab">Presents delivered</span><b data-q="pr"></b></div><div><span class="lab" data-q="dl">Distance from us</span><b data-q="di"></b></div><div><span class="lab">Next stop</span><b data-q="nx"></b></div><div><span class="lab">Places visited</span><b data-q="vi"></b></div></div>
   <div data-q="sw" class="sw" hidden><span class="lab">Santa sightings</span><div class="sr" data-q="sr"></div></div>
@@ -1361,20 +1388,23 @@ function build(){dlg=document.createElement("dialog");dlg.id="santa";dlg.tabInde
   <button type="button" class="again vag" data-q="vagain" hidden>▶ Watch the Santa video again</button></div></div><button type="button" class="pop" data-q="pop" hidden><img alt="" data-q="pimg"><span><b data-q="pcap"></b><small data-q="pago"></small></span></button>
   <div class="ov" data-q="big" hidden><figure><img alt="Santa in the night sky" data-q="bimg"><figcaption data-q="bcap"></figcaption></figure><button type="button" class="again" data-q="bx">Close</button></div>
   <div class="nlp" data-q="nl" hidden><div class="nh"><h3>Santa’s nice list</h3><button type="button" class="rb" data-q="nx2" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><form data-q="nf"><input data-q="nin" type="search" enterkeyhint="search" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Search for a name" aria-label="Search for a name"></form><div class="nfound" data-q="nfd" role="status" hidden></div><div class="rod"></div><div class="ns" data-q="ns"><div class="nsp" data-q="nsp"></div><p class="nmsg" data-q="nmsg" role="status"></p></div><div class="rod"></div></div>
+  <div class="ov kv" data-q="dp" hidden><div class="kc dc"><h3>Delay Santa</h3><p data-q="dnow"></p><div data-q="dset"><div class="dch" data-q="dch">${[[0,"On time"],[15,"15 min"],[30,"30 min"],[45,"45 min"],[60,"1 hour"],[90,"1½ hours"],[120,"2 hours"],[180,"3 hours"]].map(m=>`<button type="button" data-m="${m[0]}">${m[1]}</button>`).join("")}</div><label>Or pick when he gets to Tallinn<span><input type="time" data-q="dti" value="23:00"><button type="button" data-q="dgo">Set</button></span></label></div><p class="dst" data-q="dst" role="status"></p><button type="button" class="again" data-q="dx">Done</button></div></div>
   <div class="ov kv" data-q="kc" hidden><div class="kc"><div class="kp" data-q="kp"></div><h3 data-q="kn"></h3><span class="kb">★ On the nice list</span><div class="kl" data-q="kl"></div><p data-q="kq"></p><button type="button" class="again" data-q="kx">Back to the list</button><input type="file" accept="image/*" data-q="kf" hidden tabindex="-1"></div></div><div class="vd" data-q="vd" hidden><video data-q="v" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><p class="vh">Turn your phone sideways for a bigger picture. Sound on!</p><button type="button" class="vp" data-q="vp" hidden>▶ Play with sound</button><button type="button" class="vs" data-q="vs">Skip video</button></div>`;
   document.body.appendChild(dlg);dlg.querySelectorAll("[data-q]").forEach(e=>q[e.dataset.q]=e);
   cv=dlg.querySelector("canvas");cx=cv.getContext("2d");const g=dlg.querySelector(".sg");
   q.p1.firstElementChild.textContent=eve?"We’re here":"Home";q.p2.firstElementChild.textContent=eve?"Home":"The family";if(!eve)q.dl.textContent="Distance away";
   const look=()=>{dlg.classList.toggle("day",!NIGHT);q.lk.setAttribute("aria-label",NIGHT?"Switch to day":"Switch to night");q.lk.innerHTML=NIGHT?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg>'};look();
   q.lk.onclick=()=>{NIGHT=!NIGHT;try{localStorage.setItem("santalook",NIGHT?"night":"day")}catch(e){}look();document.querySelectorAll(".santacard").forEach(x=>{x.outerHTML=card()});kick()};
+  // hidden panel: tap the words "Santa tracker" 5 times
+  let hN=0,hT=0;q.h2.onclick=()=>{const t=Date.now();hN=t-hT<900?hN+1:1;hT=t;if(hN>=5){hN=0;dShow()}};q.dch.onclick=e=>{const b=e.target.closest("button");if(b)dSet(+b.dataset.m*6e4)};q.dgo.onclick=dTime;q.dx.onclick=()=>{q.dp.hidden=true};q.dp.onclick=e=>{if(e.target===q.dp)q.dp.hidden=true};
   q.nb.onclick=niceOpen;q.nf.onsubmit=e=>{e.preventDefault();q.nin.blur()};q.nin.oninput=()=>{clearTimeout(nT);nT=setTimeout(find,180)};q.ns.addEventListener("scroll",()=>roll(false),{passive:true});q.nx2.onclick=()=>{clearTimeout(nT);q.nl.hidden=true};q.kx.onclick=()=>{q.kc.hidden=true};q.kp.onclick=kTap;q.kf.onchange=kFile;q.bx.onclick=()=>{q.big.hidden=true};q.big.onclick=e=>{if(e.target===q.big)q.big.hidden=true};
-  q.x.onclick=()=>dlg.close();vWire();dlg.addEventListener("close",()=>{q.pop.hidden=q.nl.hidden=q.big.hidden=q.kc.hidden=true;clearTimeout(nT);vStop();open=false;rep=null;clearTimeout(tm);cancelAnimationFrame(raf);try{santaPaint()}catch(e){}});
+  q.x.onclick=()=>dlg.close();vWire();dlg.addEventListener("close",()=>{q.pop.hidden=q.nl.hidden=q.big.hidden=q.kc.hidden=q.dp.hidden=true;clearTimeout(nT);vStop();open=false;rep=null;clearTimeout(tm);cancelAnimationFrame(raf);try{santaPaint()}catch(e){}});
   q.fol.onclick=()=>{follow=true;flyTo=null;zTo=null;if(zoom<1.3)zTo=1.45;kick()};
   q.us.onclick=()=>{follow=false;flyTo=xy(ME);if(zoom<2)zTo=2.6;kick()};
   q.zi.onclick=()=>{zTo=Math.min(7,(zTo||zoom)*1.5);kick()};q.zo.onclick=()=>{zTo=Math.max(.9,(zTo||zoom)/1.5);kick()};
   q.again.onclick=()=>{if(rep){rep=null;q.again.textContent="Watch the journey again"}else{rep={t:performance.now(),sp:(BACK*1000+6e5)/8e4};q.again.textContent="Stop";follow=true;zTo=1.15}kick()};
   let moved=0;
-  g.addEventListener("pointerdown",e=>{if(e.target.closest(".rb,.sfol"))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pinch=0;if(!e.target.closest(".sl"))try{g.setPointerCapture(e.pointerId)}catch(x){}});
+  g.addEventListener("pointerdown",e=>{if(e.target.closest(".rb,.sfol,h2"))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pinch=0;if(!e.target.closest(".sl"))try{g.setPointerCapture(e.pointerId)}catch(x){}});
   g.addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
     if(ptr.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;const r=rad()*zoom;follow=false;flyTo=null;const c=1/Math.max(.35,Math.cos(cam[1]*D2R));cam=[wrap180(cam[0]-dx/r/D2R*Math.min(c,2)),Math.max(-85,Math.min(85,cam[1]+dy/r/D2R))]}
     p[0]=e.clientX;p[1]=e.clientY;
@@ -1397,7 +1427,7 @@ function size(){const g=cv.parentNode;W=g.clientWidth;H=g.clientHeight;DPR=Math.
   proj=d3.geoOrthographic().precision(.6);path=d3.geoPath(proj,cx)}
 function kick(){clearTimeout(tm);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function camFor(p){const st=p.ph==="before"||p.ph==="after",la=Math.max(-80,Math.min(st&&zoom<1.5?58:85,p.pos[1]));return [p.ph==="before"||p.ph==="after"?S[ME][2]:p.pos[0],la]}
-function loop(){if(!open)return;const t=performance.now(),dt=Math.min(80,t-lastT||16);lastT=t;if(!vOn&&!rep&&Date.now()>=T0-VLEN&&Date.now()<T0+6e4)vStart();const p=at(now());let busy=ptr.size>0||!!rep;
+function loop(){if(!open)return;const t=performance.now(),dt=Math.min(80,t-lastT||16);lastT=t;if(!vOn&&!rep&&Date.now()>=T0-VLEN&&Date.now()<T0+6e4)vStart();const p=at(now());dGet();let busy=ptr.size>0||!!rep||!!DL&&warp(Date.now()+1000)-snow()>3000;
   const target=follow?camFor(p):flyTo;
   if(target){const d=d3.geoDistance(cam,target)/D2R;if(d>.15){const f=1-Math.exp(-dt/(rep?120:260));cam=d>179?[wrap180(cam[0]+20),cam[1]]:d3.geoInterpolate(cam,target)(f);cam[1]=Math.max(-85,Math.min(85,cam[1]));busy=true}else{cam=target.slice();if(!follow)flyTo=null}}
   if(zTo){const f=1-Math.exp(-dt/220);zoom+=(zTo-zoom)*f;if(Math.abs(zTo-zoom)<.01){zoom=zTo;zTo=null}busy=true}
@@ -1449,8 +1479,8 @@ function draw(p,fast){const r=rad()*zoom,X=W/2,Y=H/2+ (H>300?6:0),c=cx;if(!(r>0)
   q.fol.hidden=follow}
 function set(k,v){if(last[k]!==v){last[k]=v;q[k].textContent=v}}
 function hms(d){const s=Math.max(0,Math.ceil(d/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return `${h}:${String(m).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
-function eta(k,i,t,lbl){const a=ms(i);set(k+"n",S[i][0]+(lbl?` (${lbl})`:""));set(k+"t",tf(a));
-  const been=t>=a;set(k+"l",been?(t<a+DW[i]*1000?(i===ME?"He’s here now!":"He’s there now!"):"Santa has been"):i===ME?"Santa gets here at about":"Santa gets there, "+(eve?"our":"your")+" time");set(k+"s",been?"✓":left(a-t))}
+function eta(k,i,t,lbl){const m0=ms(i),a=rep?m0:real(m0),v=t;if(!rep)t=Date.now();set(k+"n",S[i][0]+(lbl?` (${lbl})`:""));set(k+"t",tf(a));
+  const been=v>=m0;set(k+"l",been?(v<m0+DW[i]*1000?(i===ME?"He’s here now!":"He’s there now!"):"Santa has been"):i===ME?"Santa gets here at about":"Santa gets there, "+(eve?"our":"your")+" time");set(k+"s",been?"✓":left(a-t))}
 function text(p){const t=now(),was=last.ttl;q.bar.style.width=(100*Math.max(0,Math.min(1,(t-T0)/(ms(ME)-T0)))).toFixed(1)+"%";q.fg.classList.toggle("lg",p.ph==="before");q.fg.style.backgroundImage=p.ph==="before"?`url(${LOGO})`:"";q.vagain.hidden=!vDone()||vBad;set("fg",p.ph==="before"?"":p.ph==="after"?"🎄":p.ph==="home"?"🏠":flag(S[p.to][1]));
   if(p.ph==="before"){set("lab","Santa takes off in");set("ttl",hms(T0-t));set("sub",PREP[Math.floor(t/7000)%PREP.length]+".")}
   else if(p.ph==="after"){set("lab","Back at the North Pole");set("ttl","All presents delivered");set("sub","Santa and the reindeer are having a rest. Merry Christmas!")}
@@ -1458,22 +1488,22 @@ function text(p){const t=now(),was=last.ttl;q.bar.style.width=(100*Math.max(0,Ma
   else{const i=p.to;set("lab",p.ph==="at"?"Delivering presents in":"Flying to");set("ttl",S[i][0]);
     const c=cname(i),l=lineFor(i)||FLY[Math.floor(t/20000)%FLY.length]+".";set("sub",(c&&c!==S[i][0]?c+". ":"")+l)}
   eta("e1",ME,t,eve?"":"home");eta("e2",OTHER,t,OTHERL);
-  const ea=ms(ME)-t;if(eve&&ea>0&&ea<36e5&&!rep)set("e1l","Nearly here. Time for bed!");
+  const ea=rep?ms(ME)-t:real(ms(ME))-Date.now(),dl=rep?"":late();q.dly.hidden=!dl;set("dly",dl);if(eve&&ea>0&&ea<36e5&&!rep)set("e1l","Nearly here. Time for bed!");
   set("pr",num(p.pr));set("di",num(d3.geoDistance(p.pos,xy(ME))*6371)+" km");
   const nx=p.ph==="at"?p.i+1:p.to;set("nx",p.ph==="before"?S[0][0]:nx>=0&&nx<N?S[nx][0]:p.ph==="after"?"None":"North Pole");set("vi",`${p.n} of ${N}`);
   if(was!==undefined&&was!==last.ttl&&p.ph!=="before"&&!rep&&!matchMedia("(prefers-reduced-motion:reduce)").matches)q.hd.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"});
-  set("mg",note(t));sights(t);{const mo=!rep&&t>ms(ME)+45e5*3.4;q.mn.hidden=!mo;if(mo)set("mn",`Santa visited ${S[ME][0]} at ${tf(ms(ME))}. Presents delivered! Merry Christmas!`)}
+  set("mg",note(t));sights(t);{const mo=!rep&&t>ms(ME)+45e5*3.4;q.mn.hidden=!mo;if(mo)set("mn",`Santa visited ${S[ME][0]} at ${tf(real(ms(ME)))}. Presents delivered! Merry Christmas!`)}
   q.again.hidden=!rep&&p.ph!=="after"}
-function show(){if(!dlg)build();if(!LO)LO=lod(.32,3e-5);last={};follow=true;flyTo=null;rep=null;ptr.clear();const p=at(Date.now());zoom=1.15;zTo=p.ph==="before"||p.ph==="after"?null:1.45;cam=camFor(p);
+function show(){if(!dlg)build();if(!LO)LO=lod(.32,3e-5);last={};follow=true;flyTo=null;rep=null;ptr.clear();dRead=0;dGet();const p=at(snow());zoom=1.15;zTo=p.ph==="before"||p.ph==="after"?null:1.45;cam=camFor(p);
   if(!dlg.open)dlg.showModal();open=true;size();lastT=openT=performance.now();if(Date.now()>=T0-VLEN)vStart();else vPrime();loop();dlg.focus()}
 // ---- the red card and the button on the map ----
-function brief(){const t=Date.now(),p=at(t),a=ms(ME),nm=S[ME][0];
+function brief(){const t=Date.now(),p=at(warp(t)),a=real(ms(ME)),nm=S[ME][0],dl=late();dGet();
   const h=p.ph==="before"?`Santa takes off ${left(T0-t)}`:p.ph==="after"?"Santa has delivered every present":p.ph==="home"?"Santa is flying home":p.ph==="at"?`Santa is in ${S[p.i][0]}`:`Santa is flying to ${S[p.to][0]}`;
-  return [h,t<a?`He gets to ${nm} at about ${tf(a)}`:`He visited ${nm} at ${tf(a)}. Presents delivered!`]}
+  return [h,t<a?`${dl?dl+". ":""}He gets to ${nm} at about ${tf(a)}`:`He visited ${nm} at ${tf(a)}. Presents delivered!`]}
 const card=()=>{const b=brief();return `<button type="button" class="santacard${NIGHT?"":" day"}" data-santa><span><b>${b[0]}</b><small>${b[1]}</small></span>${SLEIGH}<i>Track Santa</i></button>`};
 const pill=()=>{const b=document.createElement("button");b.type="button";b.className="santapill";b.id="santaPill";b.dataset.santa="";b.innerHTML=`<img src="${LOGO}" alt="">Track Santa`;return b};
 if(!vDone()&&location.protocol!=="file:")setTimeout(()=>{fetch(VSRC).then(r=>r.ok&&r.blob()).catch(()=>{})},2500);
-window.TripSanta={art:BIG,open:show,card,brief,pill,at,S,ME,_cam:()=>({cam,zoom,follow})};
+window.TripSanta={art:BIG,open:show,card,brief,pill,at,S,ME,waiting:()=>!!eve&&snow()<ms(ME)+DW[ME]*1000,_warp:warp,_real:real,_cam:()=>({cam,zoom,follow})};
 })();
 </script>
 <script id="appcode" type="text/x-app">
@@ -1490,7 +1520,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=101;
+const APPV=102;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -3411,7 +3441,7 @@ function loadData(){const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};
   const afterReady=fn=>{if(window.__appReady)fn();else addEventListener("appready",()=>fn(),{once:true})};
   function check(){
     if(running)return;const now=new Date(),ds=dstr(now),md=ds.slice(5),kind=HOLI[md];
-    if(!kind||seen()===ds)return;markSeen(ds);afterReady(()=>kind==="xmas"&&!reduce?showXmas(ds):build(kind,ds));
+    if(!kind||seen()===ds)return;if(kind==="xmas")try{if(santaMod().waiting())return}catch(e){}markSeen(ds);afterReady(()=>kind==="xmas"&&!reduce?showXmas(ds):build(kind,ds));
   }
   // live countdown if the app is open as the year ends
   setInterval(()=>{if(running||document.visibilityState!=="visible")return;const now=new Date();
