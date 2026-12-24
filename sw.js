@@ -1,5 +1,5 @@
 // Trip Map offline support
-const V="trip-v85", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v87", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=9000;let puts=0;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -12,9 +12,16 @@ async function prune(boxes){const c=await caches.open(TILES),ks=await c.keys();l
     if(!boxes.some(b=>e>=b[0]&&w<=b[2]&&nn>=b[1]&&s<=b[3])){await c.delete(r);n++}}
   return n}
 self.addEventListener("message",e=>{const d=e.data||{};if(d.type==="prune"&&Array.isArray(d.boxes)&&d.boxes.length)e.waitUntil(prune(d.boxes).catch(()=>0))});
+// the take-off video: kept for offline. Phones ask for it in pieces, so hand back just the piece they want
+async function video(r){const c=await caches.open("trip-x"),k=r.url.split("?")[0],hit=await c.match(k),g=r.headers.get("range");
+  if(!hit){const res=await fetch(r);if(!g&&res.status===200)c.put(k,res.clone()).catch(()=>0);return res}
+  if(!g)return hit;const b=await hit.blob(),n=b.size,m=/bytes=(\d*)-(\d*)/.exec(g)||[];let s=m[1]?+m[1]:m[2]?Math.max(0,n-m[2]):0,t=m[1]&&m[2]?Math.min(+m[2],n-1):n-1;
+  if(s>=n)return new Response("",{status:416,headers:{"Content-Range":"bytes */"+n}});
+  return new Response(b.slice(s,t+1),{status:206,headers:{"Content-Type":"video/mp4","Accept-Ranges":"bytes","Content-Range":`bytes ${s}-${t}/${n}`,"Content-Length":String(t-s+1)}})}
 self.addEventListener("fetch",e=>{
   const r=e.request,u=new URL(r.url);if(r.method!=="GET")return;
   if(u.origin===location.origin){
+    if(u.pathname.endsWith(".mp4")){e.respondWith(video(r));return}
     // app files: use the saved copy straight away and don't download it again. A new version arrives with a new sw.js.
     e.respondWith(caches.open(V).then(async c=>{const hit=r.mode==="navigate"?(await c.match("index.html")||await c.match("./")):await c.match(r,{ignoreSearch:true});if(hit)return hit;
       try{const res=await fetch(r);if(res.ok&&r.mode!=="navigate")c.put(r,res.clone());return res}catch(err){return (await c.match("index.html"))||Response.error()}}));return}
