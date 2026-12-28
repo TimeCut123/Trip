@@ -925,8 +925,6 @@ body.introLeave main{animation:introApp 1.1s cubic-bezier(.2,.7,.2,1)}
 #intro .ix-snd[hidden],#setShow[hidden]{display:none}
 @media (orientation:landscape) and (max-height:560px){#intro.ix-show .ix-title{font-size:15vh}#intro .ix-names{margin-top:4px;font-size:8vh}#intro.ix-show .ix-rule{margin:5px 0}#intro.ix-show .ix-note,#intro.ix-show .ix-tap{display:none}#intro .ix-open{top:72%}#intro .ix-open b{font-size:9vh}#intro .ix-open span{margin-top:4px}}
 
-.idrow{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem}
-.mkstop{min-height:36px;padding:.2rem .8rem;border-radius:99px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.85rem}
 .kindsw{display:inline-flex;gap:.4rem}.kindsw button{min-height:42px;padding:.3rem 1.1rem;border-radius:12px;border:1px solid var(--accent);background:none;color:inherit;font:inherit}
 .kindsw button[aria-pressed=true]{background:var(--accent);color:var(--land)}
 
@@ -1525,7 +1523,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=103;
+const APPV=104;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -1992,7 +1990,7 @@ function renderStops(c,d){
     if(prev&&s.num&&!editing){const w=walkTxt(km([prev[2],prev[3]],[s[2],s[3]]));if(w)h+=`<li class="walk"><span></span><span>${w}</span></li>`}
     if(s.num)prev=s;
     const fromMe=myPos&&s.num?km(myPos,[s[2],s[3]]):null;
-    h+=`<li class="stop${s.num&&s.num===hlStop?" hl":""}${s[5]?" idea":""}" id="stop-${s.num||"x"+i}"><span class="n${s.num?"":" none"}">${s.num||"–"}</span><div>${s[0]?`<div class="t">${esc(s[0])}</div>`:""}${s.num&&!editing?`<button class="nm" type="button" data-n="${s.num}">${esc(s[1])}</button>`:`<div class="nm">${esc(s[1])}</div>`}${s[5]?`<span class="idrow"><span class="tag">Idea</span><button type="button" class="mkstop" data-mk="${i}" aria-label="Make ${esc(s[1])} a stop">Make it a stop</button></span>`:""}${s[4]?`<div class="note">${esc(s[4])}</div>`:""}${INFO[s[1]]&&!editing?`<button type="button" class="aboutlink" data-name="${esc(s[1])}">About this place ›</button>`:""}${!editing&&tripIdxFor(c,d,s)>=0?`<button type="button" class="aboutlink triplink" data-trip="${tripIdxFor(c,d,s)}">About this trip ›</button>`:""}${fromMe!=null&&fromMe<50?`<div class="fromme">${fromMe<1?Math.round(fromMe*1000/10)*10+" m":fromMe.toFixed(1)+" km"} from you</div>`:""}</div>`+
+    h+=`<li class="stop${s.num&&s.num===hlStop?" hl":""}${s[5]?" idea":""}" id="stop-${s.num||"x"+i}"><span class="n${s.num?"":" none"}">${s.num||"–"}</span><div>${s[0]?`<div class="t">${esc(s[0])}</div>`:""}${s.num&&!editing?`<button class="nm" type="button" data-n="${s.num}">${esc(s[1])}</button>`:`<div class="nm">${esc(s[1])}</div>`}${s[5]?`<span class="tag">Idea</span>`:""}${s[4]?`<div class="note">${esc(s[4])}</div>`:""}${INFO[s[1]]&&!editing?`<button type="button" class="aboutlink" data-name="${esc(s[1])}">About this place ›</button>`:""}${!editing&&tripIdxFor(c,d,s)>=0?`<button type="button" class="aboutlink triplink" data-trip="${tripIdxFor(c,d,s)}">About this trip ›</button>`:""}${fromMe!=null&&fromMe<50?`<div class="fromme">${fromMe<1?Math.round(fromMe*1000/10)*10+" m":fromMe.toFixed(1)+" km"} from you</div>`:""}</div>`+
       (editing?`<span class="ed"><button type="button" class="ic" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button type="button" class="ic" data-down="${i}" aria-label="Move down"${i===d.s.length-1?" disabled":""}>↓</button><button type="button" class="ic" data-edit="${i}" aria-label="Edit">✎</button><button type="button" class="ic del" data-del="${i}" aria-label="Delete">✕</button></span>`
        :s.num?`<a href="${mapsUrl(s[1],c,s)}" target="_blank" rel="noopener">Directions</a>`:"<span></span>")+`</li>`;
   });
@@ -2001,7 +1999,6 @@ function renderStops(c,d){
   return h;
 }
 function wireEdit(c,d){
-  content.querySelectorAll("[data-mk]").forEach(b=>b.onclick=e=>{e.stopPropagation();const s=d.s[+b.dataset.mk];if(!s)return;const was=s[5];s[5]=0;const pn=document.getElementById("panel"),y=pn.scrollTop;changed(c,d);pn.scrollTop=y;undoToast(`“${s[1]}” is now a stop`,()=>{s[5]=was;changed(c,d)})});
   const eb=document.getElementById("editBtn");if(eb)eb.onclick=()=>{editing=!editing;renderCity();if(editing){const t=document.querySelector("#content .daytitle");t&&t.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"})}};
   if(!editing)return;
   content.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del,gone=d.s[i];d.s.splice(i,1);changed(c,d);
