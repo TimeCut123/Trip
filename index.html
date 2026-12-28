@@ -925,6 +925,11 @@ body.introLeave main{animation:introApp 1.1s cubic-bezier(.2,.7,.2,1)}
 #intro .ix-snd[hidden],#setShow[hidden]{display:none}
 @media (orientation:landscape) and (max-height:560px){#intro.ix-show .ix-title{font-size:15vh}#intro .ix-names{margin-top:4px;font-size:8vh}#intro.ix-show .ix-rule{margin:5px 0}#intro.ix-show .ix-note,#intro.ix-show .ix-tap{display:none}#intro .ix-open{top:72%}#intro .ix-open b{font-size:9vh}#intro .ix-open span{margin-top:4px}}
 
+.idrow{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem}
+.mkstop{min-height:36px;padding:.2rem .8rem;border-radius:99px;border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:.85rem}
+.kindsw{display:inline-flex;gap:.4rem}.kindsw button{min-height:42px;padding:.3rem 1.1rem;border-radius:12px;border:1px solid var(--accent);background:none;color:inherit;font:inherit}
+.kindsw button[aria-pressed=true]{background:var(--accent);color:var(--land)}
+
 /* ---------- opening animation ---------- */
 #splash{position:fixed;inset:0;z-index:9998;background:#2a2521;overflow:hidden;cursor:pointer;animation:splashSafe .4s 6s forwards;--d0:32.5px;--d1:600px;--s1:12}
 @keyframes splashSafe{to{opacity:0;visibility:hidden}}
@@ -1520,7 +1525,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=102;
+const APPV=103;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -1987,7 +1992,7 @@ function renderStops(c,d){
     if(prev&&s.num&&!editing){const w=walkTxt(km([prev[2],prev[3]],[s[2],s[3]]));if(w)h+=`<li class="walk"><span></span><span>${w}</span></li>`}
     if(s.num)prev=s;
     const fromMe=myPos&&s.num?km(myPos,[s[2],s[3]]):null;
-    h+=`<li class="stop${s.num&&s.num===hlStop?" hl":""}${s[5]?" idea":""}" id="stop-${s.num||"x"+i}"><span class="n${s.num?"":" none"}">${s.num||"–"}</span><div>${s[0]?`<div class="t">${esc(s[0])}</div>`:""}${s.num&&!editing?`<button class="nm" type="button" data-n="${s.num}">${esc(s[1])}</button>`:`<div class="nm">${esc(s[1])}</div>`}${s[5]?`<span class="tag">Idea</span>`:""}${s[4]?`<div class="note">${esc(s[4])}</div>`:""}${INFO[s[1]]&&!editing?`<button type="button" class="aboutlink" data-name="${esc(s[1])}">About this place ›</button>`:""}${!editing&&tripIdxFor(c,d,s)>=0?`<button type="button" class="aboutlink triplink" data-trip="${tripIdxFor(c,d,s)}">About this trip ›</button>`:""}${fromMe!=null&&fromMe<50?`<div class="fromme">${fromMe<1?Math.round(fromMe*1000/10)*10+" m":fromMe.toFixed(1)+" km"} from you</div>`:""}</div>`+
+    h+=`<li class="stop${s.num&&s.num===hlStop?" hl":""}${s[5]?" idea":""}" id="stop-${s.num||"x"+i}"><span class="n${s.num?"":" none"}">${s.num||"–"}</span><div>${s[0]?`<div class="t">${esc(s[0])}</div>`:""}${s.num&&!editing?`<button class="nm" type="button" data-n="${s.num}">${esc(s[1])}</button>`:`<div class="nm">${esc(s[1])}</div>`}${s[5]?`<span class="idrow"><span class="tag">Idea</span><button type="button" class="mkstop" data-mk="${i}" aria-label="Make ${esc(s[1])} a stop">Make it a stop</button></span>`:""}${s[4]?`<div class="note">${esc(s[4])}</div>`:""}${INFO[s[1]]&&!editing?`<button type="button" class="aboutlink" data-name="${esc(s[1])}">About this place ›</button>`:""}${!editing&&tripIdxFor(c,d,s)>=0?`<button type="button" class="aboutlink triplink" data-trip="${tripIdxFor(c,d,s)}">About this trip ›</button>`:""}${fromMe!=null&&fromMe<50?`<div class="fromme">${fromMe<1?Math.round(fromMe*1000/10)*10+" m":fromMe.toFixed(1)+" km"} from you</div>`:""}</div>`+
       (editing?`<span class="ed"><button type="button" class="ic" data-up="${i}" aria-label="Move up"${i===0?" disabled":""}>↑</button><button type="button" class="ic" data-down="${i}" aria-label="Move down"${i===d.s.length-1?" disabled":""}>↓</button><button type="button" class="ic" data-edit="${i}" aria-label="Edit">✎</button><button type="button" class="ic del" data-del="${i}" aria-label="Delete">✕</button></span>`
        :s.num?`<a href="${mapsUrl(s[1],c,s)}" target="_blank" rel="noopener">Directions</a>`:"<span></span>")+`</li>`;
   });
@@ -1996,6 +2001,7 @@ function renderStops(c,d){
   return h;
 }
 function wireEdit(c,d){
+  content.querySelectorAll("[data-mk]").forEach(b=>b.onclick=e=>{e.stopPropagation();const s=d.s[+b.dataset.mk];if(!s)return;const was=s[5];s[5]=0;const pn=document.getElementById("panel"),y=pn.scrollTop;changed(c,d);pn.scrollTop=y;undoToast(`“${s[1]}” is now a stop`,()=>{s[5]=was;changed(c,d)})});
   const eb=document.getElementById("editBtn");if(eb)eb.onclick=()=>{editing=!editing;renderCity();if(editing){const t=document.querySelector("#content .daytitle");t&&t.scrollIntoView({block:"start",behavior:reduce()?"auto":"smooth"})}};
   if(!editing)return;
   content.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del,gone=d.s[i];d.s.splice(i,1);changed(c,d);
@@ -2102,7 +2108,7 @@ const kmAway=(p,city)=>p.km<.95?Math.max(50,Math.round(p.km*1000/50)*50)+" m fro
 // ---- the stop editor ----
 function openEditor(c,d,i,keep){
   const s=i>=0?d.s[i]:["","",null,null,""];
-  const st=keep||{t:s[0]||"",n:s[1]||"",o:s[4]||"",ll:s[2]!=null?[s[2],s[3]]:null,day:c.id+"|"+d.d};
+  const st=keep||{t:s[0]||"",n:s[1]||"",o:s[4]||"",ll:s[2]!=null?[s[2],s[3]]:null,day:c.id+"|"+d.d,idea:!!s[5]};
   const dlg=document.getElementById("editor");
   const tv=splitT(st.t);
   dlg.innerHTML=`<form method="dialog" class="edform"><h3>${i>=0?"Edit stop":"Add a stop"}</h3>
@@ -2110,6 +2116,7 @@ function openEditor(c,d,i,keep){
    <label>Day<select name="day">${CITIES.map(cc=>`<optgroup label="${esc(cc.name)}">${cc.days.map(x=>`<option value="${cc.id}|${x.d}"${cc.id+"|"+x.d===st.day?" selected":""}>${dayOpt(x.d)}${x.d===todayStr()?" (today)":""}</option>`).join("")}</optgroup>`).join("")}</select></label>
    <div class="trow"><span class="lab">Time</span><button type="button" class="tbtn" id="tBtn">${tv?fmtHM(tv):st.t?esc(st.t):"Set a time"}</button></div>
    <div class="wheels" id="wheels" hidden><div class="wbar"></div></div>
+   <div class="trow"><span class="lab">Type</span><span class="kindsw" role="group" aria-label="Type">${[[0,"Stop"],[1,"Idea"]].map(k=>`<button type="button" data-kind="${k[0]}" aria-pressed="${!!k[0]===!!st.idea}">${k[1]}</button>`).join("")}</span></div>
    <label>Note<input name="o" value="${esc(st.o)}" placeholder="Optional"></label>
    <div class="locrow"><span class="lab">Pin on map</span><b id="locTxt">${st.ll?"Pin set ✓":"No pin yet"}</b></div>
    <div class="srch"><div class="srow"><input name="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" value="${esc(st.q||"")}" placeholder="Search a place, or paste a Google Maps link"><button type="button" id="findIt">Search</button></div></div>
@@ -2124,7 +2131,8 @@ function openEditor(c,d,i,keep){
       const upd=()=>{tb.textContent=fmtHM(cur);st.t=fmtHM(cur)};
       wh.append(wheel(H,H.indexOf(v.h),k=>{cur.h=H[k];upd()}),wheel(M.map(x=>String(x).padStart(2,"0")),M.indexOf(v.m),k=>{cur.m=M[k];upd()}),wheel(A,A.indexOf(v.ap),k=>{cur.ap=A[k];upd()}));
       const clr=document.createElement("button");clr.type="button";clr.className="wclear";clr.textContent="No time";clr.onclick=()=>{cur=null;st.t="";tb.textContent="Set a time";wh.hidden=true;wh.querySelectorAll(".wheel").forEach(x=>x.remove());clr.remove()};wh.after(clr)}};
-  const keepState=()=>({t:st.t,n:f.n.value,o:f.o.value,ll:st.ll,day:f.day.value,q:f.q.value});
+  dlg.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{st.idea=b.dataset.kind==="1";dlg.querySelectorAll("[data-kind]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  const keepState=()=>({idea:st.idea,t:st.t,n:f.n.value,o:f.o.value,ll:st.ll,day:f.day.value,q:f.q.value});
   dlg.querySelector("#cancelEd").onclick=()=>dlg.close();
   dlg.querySelector("#pickIt").onclick=()=>{const k=keepState(),from=k.ll||(d.s.find(x=>x[2]!=null)?[d.s.find(x=>x[2]!=null)[2],d.s.find(x=>x[2]!=null)[3]]:c.ll);dlg.close();
     pickOnMap(from,ll=>{if(ll)k.ll=ll;openEditor(c,d,i,k);if(ll)setTimeout(()=>{const t=document.getElementById("locTxt");t&&(t.textContent="Pin set ✓")},50)})};
@@ -2165,7 +2173,7 @@ function openEditor(c,d,i,keep){
   f.q.addEventListener("input",e=>{if(/^insert(FromPaste|ReplacementText)/.test(e.inputType||"")&&linkIn(f.q.value))setTimeout(()=>fromLink(f.q.value.trim()),150)});
   f.onsubmit=e=>{e.preventDefault();const name=f.n.value.trim();if(!name){f.n.focus();return}
     const ns=[st.t.trim(),name,st.ll?st.ll[0]:null,st.ll?st.ll[1]:null,f.o.value.trim()];
-    if(i>=0){ns[5]=s[5]&&s[1]===name?s[5]:0;if(s[6]&&s[1]===name&&st.ll&&s[2]===st.ll[0])ns[6]=s[6]}
+    if(i>=0){ns[5]=st.idea?1:0;if(s[6]&&s[1]===name&&st.ll&&s[2]===st.ll[0])ns[6]=s[6]}else if(st.idea)ns[5]=1;
     const [tid,tds]=f.day.value.split("|"),tc=byId[tid],tdy=tc&&tc.days.find(x=>x.d===tds);
     if(!tdy||tdy===d){if(i>=0)d.s[i]=ns;else d.s.push(ns);sortByTime(d);dlg.close();changed(c,d);return}
     // moving to another day
