@@ -928,6 +928,23 @@ body.introLeave main{animation:introApp 1.1s cubic-bezier(.2,.7,.2,1)}
 .kindsw{display:inline-flex;gap:.4rem}.kindsw button{min-height:42px;padding:.3rem 1.1rem;border-radius:12px;border:1px solid var(--accent);background:none;color:inherit;font:inherit}
 .kindsw button[aria-pressed=true]{background:var(--accent);color:var(--land)}
 
+.islcard{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;margin:.8rem 0;padding:.9rem 1.1rem;border:1px solid var(--accent);border-radius:18px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--ink);font:inherit;text-align:left}
+.islcard small,.islcard b,.islcard span span{display:block}.islcard small{color:var(--accent);font-size:.82rem}.islcard b{font-size:1.2rem;font-weight:600}.islcard span span{color:var(--muted);font-size:.92rem}.islcard .chev{font-style:normal;font-size:1.6rem;color:var(--accent)}
+.isl{line-height:1.5}.isl p{margin:.4rem 0 .8rem}.isl a.savebtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-decoration:none;box-sizing:border-box}
+.isltop{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.9rem}.isltop .islmap{grid-column:1/-1}.isl .isltop a{margin:0}.isl a.islmap{width:100%;min-height:56px;font-size:1.1rem;background:var(--accent);color:var(--land)}
+.islsun{padding:.8rem 1rem;border-radius:14px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.islsec{border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}.islsec[open]{padding-bottom:1rem}.islsec summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:52px;font-size:1.1rem;font-weight:600;cursor:pointer;list-style:none}.islsec summary::-webkit-details-marker{display:none}.islsec summary::after{content:"+";color:var(--accent);font-size:1.5rem;font-weight:400}.islsec[open] summary::after{content:"–"}
+.isl ul{margin:.2rem 0 .8rem;padding-left:1.2rem}.isl ul li{margin:.35rem 0}.isl ol{list-style:none;counter-reset:s;margin:0;padding:0}.isl ol li{counter-increment:s;position:relative;padding:.3rem 0 1rem 2.6rem}.isl ol li::before{content:counter(s);position:absolute;left:0;top:.25rem;width:1.8rem;height:1.8rem;border-radius:50%;background:#2a6fb5;color:#fff;display:grid;place-items:center;font-size:.9rem;font-weight:600}.isl ol b,.isl ol small{display:block}.isl ol small{color:var(--muted);font-size:.88rem}.isl ol p{margin:.25rem 0 .2rem}
+.isl .isldir{display:inline-flex;align-items:center;min-height:40px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.isl h4{margin:.7rem 0 .2rem;font-size:1rem}.isl table{width:100%;border-collapse:collapse}.isl th,.isl td{padding:.5rem 0;border-bottom:1px solid color-mix(in srgb,var(--accent) 22%,transparent);text-align:left;vertical-align:top;font-weight:400}.isl td{text-align:right;padding-left:1rem;font-variant-numeric:tabular-nums}.islnote{font-size:.9rem;color:var(--muted)}
+.islsun b{display:block;font-size:1.1rem}.islsec summary em{margin-left:auto;font-style:normal;font-size:.9rem;font-weight:400;color:var(--accent)}
+.isltk{display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--accent);background:none;color:transparent;font:inherit;font-style:normal;font-size:1rem;padding:0;flex:none}
+.isl ol li>.isltk{float:right;width:44px;height:44px;margin:0 0 .3rem .6rem}.isl [aria-pressed=true].isltk,.isl [aria-pressed=true] .isltk{background:#1f7a4a;border-color:#1f7a4a;color:#fff}
+.isl .islhunt li{padding:0}.isl .islhunt li::before{display:none}.islrow{display:flex;align-items:center;gap:.8rem;width:100%;min-height:50px;padding:.3rem 0;border:0;background:none;color:inherit;font:inherit;text-align:left}.isl .islhunt .done span{color:var(--muted)}
+.islop{display:inline-block;font-size:.86rem;font-weight:600}.islop.yes{color:#1f7a4a}.islop.soon{color:#a35c00}.islop.shut{color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .islop.yes{color:#6fd39c}:root:not([data-theme=light]) .islop.soon{color:#ffbe6b}}:root[data-theme=dark] .islop.yes{color:#6fd39c}:root[data-theme=dark] .islop.soon{color:#ffbe6b}
+.isllinks{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+
 /* ---------- opening animation ---------- */
 #splash{position:fixed;inset:0;z-index:9998;background:#2a2521;overflow:hidden;cursor:pointer;animation:splashSafe .4s 6s forwards;--d0:32.5px;--d1:600px;--s1:12}
 @keyframes splashSafe{to{opacity:0;visibility:hidden}}
@@ -1523,7 +1540,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=104;
+const APPV=105;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -1904,10 +1921,59 @@ function nowCard(){
 }
 function todayStrOf(t){return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
 setInterval(()=>{const n=document.querySelector(".now");if(n){const h=nowCard();if(h){const t=document.createElement("div");t.innerHTML=h;n.replaceWith(t.firstElementChild)}}},30000);
+// ---------- the island guide: Suomenlinna, shown on 29 December 2026 only ----------
+const ISL_DAY="2026-12-29",ISL_MAP="https://reveel.now/c/c7gi/map";
+const ISL_SIGHTS=[
+ ["Jetty Barracks and Visitor Centre","Suomenlinna Visitor Centre","Start: by the ferry","The pink building by the ferry quay. Get the free map and the Lighthouse Keeper’s Route map here. There’s also a free exhibition and wi-fi."],
+ ["Suomenlinna Church","Suomenlinna Church","200 m from the ferry","Built in 1854 as a Russian Orthodox church with five onion domes. The tower is also a lighthouse. It flashes four times, which is H for Helsinki in Morse code."],
+ ["Suomenlinna Museum","Suomenlinna Museum","500 m, about 10 min from the ferry","The main museum, telling the story of the fortress. Café Augustin is in the same building."],
+ ["Great Courtyard","Ehrensvärd Museum","5 min from the museum","The fortress’s main square, finished in the 1760s. The tomb in the middle is Augustin Ehrensvärd’s, who designed the fortress. It has a Greek soldier’s helmet on top."],
+ ["Dry dock","Viaporin telakka","Near the Great Courtyard","One of the oldest dry docks in the world, begun in the 1750s to build Sweden’s fleet. Old wooden ships are still repaired here. Look from the viewing deck."],
+ ["Piper’s Park and submarine Vesikko","Submarine Vesikko","10 min from the museum","A small park, with the submarine close by on the shore. You can’t go inside the submarine in winter, but you can see it from outside."],
+ ["Kustaanmiekka","Kustaanmiekka","The last island","The best part to explore: old walls, big cannons and tunnels. Use your phone torch. You go into the tunnels at your own risk."],
+ ["King’s Gate","King's Gate Suomenlinna","1.5 km, about 30 min from the ferry","The symbol of the fortress, built in 1753–54 where the King of Sweden’s ship had anchored. Huge ferries pass very close by."]];
+const ISL_HUNT=["A blue sign pointing the way","A cannon","A tunnel (take a torch, and go with a grown-up)","The soldier’s helmet on top of the tomb","An old wooden ship","The submarine on the shore","The church light flashing 4 times","A window from the Lighthouse Keeper’s Route","A huge ferry going past","The King’s Gate"];
+let ISL={s:{},h:{}};try{ISL=Object.assign(ISL,JSON.parse(localStorage.getItem("isl1")||"{}"))}catch(e){}
+const islN=k=>Object.values(ISL[k]).filter(Boolean).length,islMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const islDur=m=>{const h=Math.floor(m/60),r=m%60;return [h?h+" hr":"",r?r+" min":""].filter(Boolean).join(" ")};
+const islT=m=>{const h=Math.floor(m/60),r=m%60;return (h%12||12)+(r?":"+String(r).padStart(2,"0"):"")+(h<12?" am":" pm")};
+function islOpen(a,b){const n=islMin();return n<a?["soon","Opens "+islT(a)]:n>=b?["shut","Closed now"]:b-n<=45?["soon",`Closes in ${b-n} min`]:["yes","Open now"]}
+function islTip(){const n=islMin(),L=920-n,seen=islN("s")===ISL_SIGHTS.length;   // sunset 3:20 pm
+  if(seen&&n<1020)return ["You’ve seen it all!","Warm up at the museum or Café Augustin. Both are open until 5 pm."];
+  if(L>90)return [`${islDur(L)} of daylight left`,"Do the outside walk first, and save the museum for when it gets dark."];
+  if(L>0)return [`${islDur(L)} of daylight left`,"It’s about 30 minutes from the King’s Gate back to the ferry, so start heading back before dark."];
+  if(n<960)return ["The sun has set","Look for the light in the church tower. The Visitor Centre closes at 4 pm, and the museum at 5 pm."];
+  if(n<1020)return ["The sun has set","Look for the light in the church tower. The museum is open until 5 pm."];
+  return ["Most places are closed now","Check the ferry times and head back to the quay."]}
+function islPaint(){const r=document.querySelector(".isl");if(!r)return;const t=islTip();r.querySelector("[data-tip]").innerHTML=`<b>${t[0]}</b>${t[1]}`;
+  r.querySelectorAll("[data-op]").forEach(e=>{const [a,b]=e.dataset.op.split("-").map(Number),o=islOpen(a,b);e.className="islop "+o[0];e.textContent=o[1]});
+  for(const k of["s","h"]){const N=k==="s"?ISL_SIGHTS.length:ISL_HUNT.length,n=islN(k);r.querySelector(`[data-cnt=${k}]`).textContent=n===N?"All done! 🎉":`${n} of ${N}`;r.querySelectorAll(`[data-tk^=${k}]`).forEach(b=>{const on=!!ISL[k][b.dataset.tk.slice(1)];b.setAttribute("aria-pressed",on);b.closest("li").classList.toggle("done",on)})}
+  r.querySelector("[data-win]").hidden=islN("h")<ISL_HUNT.length;
+  document.querySelectorAll("[data-islsub]").forEach(e=>e.textContent=islSub())}
+const islSub=()=>islN("s")?`${islN("s")} of ${ISL_SIGHTS.length} sights seen`:"Map, sights, opening times and ferry";
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tk]");if(!b)return;const k=b.dataset.tk[0],i=b.dataset.tk.slice(1);ISL[k][i]=!ISL[k][i];try{localStorage.setItem("isl1",JSON.stringify(ISL))}catch(x){}islPaint()});
+setInterval(()=>{if(document.querySelector(".isl"))islPaint()},20000);
+function islandToday(){return WHO!=="poppy"&&todayStr()===ISL_DAY}
+function islandCard(){return islandToday()?`<button type="button" class="islcard" data-island><span><small>Today’s island</small><b>Suomenlinna guide</b><span data-islsub>${islSub()}</span></span><i class="chev">›</i></button>`:""}
+function islandSheet(){
+  const go=n=>{const u=mapsUrl(n,{short:"Helsinki"});return u+(u.includes("google.com")?"&travelmode=walking":"")};
+  const a=(u,t,c)=>`<a class="${c||"savebtn"}" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+  const sec=(t,h,o,k)=>`<details class="islsec"${o?" open":""}><summary><span>${t}</span>${k?`<em data-cnt="${k}"></em>`:""}</summary>${h}</details>`,ul=x=>`<ul>${x.map(i=>`<li>${i}</li>`).join("")}</ul>`;
+  const tb=x=>`<table>${x.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
+  return `<div class="isl"><div class="isltop">${a(ISL_MAP,"🗺️ Open the island map","savebtn islmap")}${a("https://omatnaytot.hsl.fi/view?cont=v9bWufsqitbPzyq9oR-Owg==","⛴️ Ferry times")}${a("https://reveel.guide/n3zt?returnTo=%2Fkg4w","🎧 Audio tour")}</div>
+  <p class="islsun" data-tip></p>
+  ${sec("The walk",`<p>Follow the <b>blue signs</b> from the ferry to the King’s Gate. It’s 1.5 km each way, about 30 to 45 minutes.</p><ol>${ISL_SIGHTS.map((s,i)=>`<li><button type="button" class="isltk" data-tk="s${i}" aria-label="Seen: ${esc(s[0])}">✓</button><b>${esc(s[0])}</b><small>${esc(s[2])}</small><p>${esc(s[3])}</p>${a(esc(go(s[1])),"Directions","isldir")}</li>`).join("")}</ol>`,1,"s")}
+  ${sec("Clara’s island hunt",`<p>Can you find them all? Tick each one when you spot it.</p><ol class="islhunt">${ISL_HUNT.map((h,i)=>`<li><button type="button" class="islrow" data-tk="h${i}"><i class="isltk">✓</i><span>${esc(h)}</span></button></li>`).join("")}</ol><p class="islsun" data-win hidden><b>You found everything! 🏰</b>Clara is now the Keeper of the Fortress.</p>`,1,"h")}
+  ${sec("Lighthouse Keeper’s Route",`<p>Svante Svartö is the lighthouse keeper who turns on the light in the church tower at nightfall. Follow the map to the numbered windows with flashing lights, and find Svante and his friends at work.</p>${ul(["Free, and takes about 55 minutes","Get the map at the Visitor Centre, the pink building by the ferry, before 4 pm"])}`)}
+  ${sec("Opening times",`<h4>Museums</h4>${tb([["Visitor Centre","10 am – 4 pm<br><span class=\"islop\" data-op=\"600-960\"></span>"],["Suomenlinna Museum","10:30 am – 5 pm<br>€10 adults, €5 ages 7–17<br><span class=\"islop\" data-op=\"630-1020\"></span>"],["Military Museum","Closed on Tuesdays"],["Ehrensvärd Museum, Customs Museum, submarine","Closed for winter"]])}<h4>Food and drinks</h4>${tb([["Café Augustin","10:30 am – 5 pm<br><span class=\"islop\" data-op=\"630-1020\"></span>"],["Bastion Bistro","12 – 6 pm<br><span class=\"islop\" data-op=\"720-1080\"></span>"],["Suomenlinna Brewery","10:30 am – 2:30 pm<br><span class=\"islop\" data-op=\"630-870\"></span>"],["Cafe Silo","11 am – 4 pm<br><span class=\"islop\" data-op=\"660-960\"></span>"],["Cafe Vanille","11:30 am – 4 pm<br><span class=\"islop\" data-op=\"690-960\"></span>"]])}<p class="islnote">Food times are from yesterday, so “Open now” is a best guess. Check before you walk far.</p>${a("https://suomenlinna.fi/en/opening-hours-and-events/","Check today’s times")}`)}
+  ${sec("Ferry back",`${ul(["Leaves from the main quay, by the pink building","Takes about 15 minutes to Market Square","At least one an hour in winter","Use an HSL AB ticket. Buy it in the HSL app or from the machine by the quay","There’s a waiting room next to the Visitor Centre"])}`)}
+  ${sec("Good to know",ul(["Use a toilet before Kustaanmiekka. The ones there are closed in winter","Paths can be slippery. Stay on them, and keep off the walls, because snow and plants can hide the edge","Stay back from the shore. Big ships can make the water rise suddenly","There’s no cash machine and nowhere to leave bags","No fires, and don’t climb on or damage the walls and cannons","About 800 people live here, so stay out of private yards"]))}
+  ${sec("History",ul(["<b>1748:</b> Sweden starts building the fortress to protect against Russia","<b>1808:</b> Russia takes it over","<b>1918:</b> It becomes part of independent Finland","<b>1991:</b> It becomes a UNESCO World Heritage Site"]))}
+  <div class="isllinks">${a("https://reveel.now/c/c7gi","Official guide")}</div></div>`}
 function renderOverview(){
   const td=todayStr(),tc=cityForDate(td);
   const now=nowCard();
-  content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${now}${santaCard()}
+  content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${now}${islandCard()}${santaCard()}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
   <div class="next">${WHO==="poppy"?"Fly Sydney to Paris on 23 Nov. Fly Vienna to Sydney via Dubai on 21 Dec, home 22 Dec.":"Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan."}</div>
   <div class="next movedset">Saving maps for offline, checking pins, shared edits, whose trip and the app version have all moved to <b>Settings</b> (⚙ top right).<button type="button" class="savebtn" id="toSet">Open Settings</button></div>`;
@@ -1923,7 +1989,7 @@ function renderCity(){
   let html=`<div class="head"><h2>${esc(c.name)}</h2><p>${range(c)}, ${esc(c.country)}</p></div>`;
   const meta=[c.stay?`Staying at ${esc(c.stay)}`:"",...(c.tips||[]).map(esc)].filter(Boolean);
   if(meta.length)html+=`<div class="meta">${meta.map(m=>`<span>${m}</span>`).join("")}</div>`;
-  const tcc=cityForDate(td);if(tcc&&tcc.id===c.id)html+=nowCard()+santaCard();
+  const tcc=cityForDate(td);if(tcc&&tcc.id===c.id)html+=nowCard()+(c.id==="helsinki"?islandCard():"")+santaCard();
   const wx=WX[c.id],co=COUNTRY[c.country];
   fetchWx(c.id);const fc=forecast(c.id,selDay);
   html+=`<div class="facts">${wxCard(c,selDay)}${co?`<div class="fact" data-sheet="money" role="button" tabindex="0"><span class="lab">Money<i class="chev">›</i></span><b>${esc(co[0])}</b><span>Converter, tips and plugs</span></div><div class="fact" data-sheet="say" role="button" tabindex="0"><span class="lab">Say<i class="chev">›</i></span><b>${esc(co[1])}</b><span>Hello / Thank you, and more</span></div>`:""}</div>`;
@@ -2597,6 +2663,7 @@ NUMS.Austria=NUMS.Germany;TIPS.Austria="Round up or add about 5–10%. Tell the 
 const CURNAME={EUR:"euros",CZK:"Czech koruna",PLN:"Polish złoty",AED:"dirhams"};
 let sheetState=null;
 function sheetOpen(kind){const d=document.getElementById("sheet");return d&&d.open&&sheetState&&sheetState.kind===kind}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-island]"))openSheet("island",byId.helsinki,ISL_DAY)});
 function openSheet(kind,c,ds){sheetState={kind,id:c.id,ds:ds||selDay};const d=document.getElementById("sheet");renderSheet();if(!d.open)d.showModal();document.getElementById("sheetBody").scrollTop=0}
 function openAbout(c,ds,name){if(!INFO[name])return false;sheetState={kind:"about",id:c.id,ds,stop:name};const d=document.getElementById("sheet");renderSheet();if(!d.open)d.showModal();document.getElementById("sheetBody").scrollTop=0;return true}
 function closeSheet(){const d=document.getElementById("sheet");if(d.open)d.close();if(window.speechSynthesis)speechSynthesis.cancel()}
@@ -2606,6 +2673,7 @@ function renderSheet(){
     body.innerHTML=`<p class="about">${esc(INFO[sheetState.stop]||"")}</p>${st2&&st2[0]?`<p class="aboutwhen">${esc(st2[0])}${st2[4]?" · "+esc(st2[4]):""}</p>`:""}<div class="aboutbtns">${st2&&st2.num?`<button type="button" class="savebtn" id="abMap">Show on map</button>`:""}<a class="savebtn" target="_blank" rel="noopener" href="${mapsUrl(sheetState.stop,c2,st2)}">Directions</a></div>`;
     const m=document.getElementById("abMap");if(m)m.onclick=()=>{closeSheet();focusStop(st2.num,true)}}
   if(k==="trip"){const j=JOURNEYS[sheetState.j];t.textContent=`${placeOf(j[0]).n} → ${placeOf(j[1]).n}`;body.innerHTML=tripSheet(sheetState.j);wireTrip(sheetState.j)}
+  if(k==="island"){t.textContent="Suomenlinna";body.innerHTML=islandSheet();islPaint()}
   if(k==="weather"){t.textContent=`${c.short||c.name} weather`;body.innerHTML=weatherSheet(c,sheetState.ds);wireWeatherSheet(c)}
   if(k==="money"){t.textContent=`Money in ${c.short||c.name}`;body.innerHTML=moneySheet(c);wireConv(c)}
   if(k==="say"){t.textContent=`Speak ${PHRASES[c.country]?PHRASES[c.country].name:"the language"}`;body.innerHTML=saySheet(c);wireSay(c)}
