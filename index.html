@@ -1190,6 +1190,8 @@ header h1,.head h2,.daytitle,.tl .city span:first-child,.sheethead h3,.setgrp h4
 .stys button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--gold)}
 .stys i{display:flex;align-items:center;justify-content:space-between;height:64px;margin-bottom:.5rem;padding:0 .9rem;border-radius:15px;font-style:normal;font-size:1.7rem;overflow:hidden}
 .stys i::after{content:"";width:44%;height:4px;border-radius:4px;background:var(--r);box-shadow:0 0 0 0 var(--r)}
+.nlseg.n4{grid-template-columns:repeat(4,auto);margin:.8rem 0;gap:0}.nl .nlseg.n4 button{padding:0 .3rem;font-size:.88rem;white-space:nowrap}
+.nlmo{margin:.7rem 0;padding:0 1rem;border-radius:16px;background:var(--chip)}.nlmo summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}.nlmo summary::-webkit-details-marker{display:none}.nlmo summary::after{content:"+";font-size:1.4rem;font-weight:400;color:var(--gold)}.nlmo[open] summary::after{content:"−"}.nlmo ul{margin:0;padding:0 0 .9rem 1.1rem}.nlmo li{margin-bottom:.55rem}.nlmo dl{margin:0;padding-bottom:.8rem}.nlmo dt{font-weight:600}.nlmo dd{margin:0 0 .65rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1755,7 +1757,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=115;
+const APPV=116;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -2371,30 +2373,45 @@ const NL_IP_MAX="Tap the controls button at the top, tap <b>Night Mode</b>, then
 const NL_SH={
  ip14:{
   lights:{set:[["Mode","Photo"],["Lens","1x"],["Night mode","Max"],["Time","10 to 30 sec"],["Flash","Off"],["Live Photo","Off"],["Timer","3 sec"]],
-   do:["Wedge the phone in a glove or beanie on a wall, a fence post or packed snow, so it can’t move. It only offers 30 seconds when it’s perfectly still",NL_IP_MAX,"Touch and hold a bright star until it says AE/AF Lock","Press the shutter and don’t touch the phone until it finishes"],
-   by:[["Faint","Max, up to 30 sec"],["Normal","About 10 sec"],["Bright and moving fast","Auto, or 3 to 5 sec"]]},
+   do:["Wedge the phone in a glove or beanie on a wall, a fence post or packed snow, so it can’t move. It only offers 30 seconds when it’s perfectly still",NL_IP_MAX,"Touch and hold a bright star until it says AE/AF Lock. If the lights look too bright or washed out, slide your finger down to darken","Press the shutter and don’t touch the phone until it finishes"],
+   by:[["Faint","Max, up to 30 sec"],["Normal","About 10 sec"],["Bright","3 to 5 sec"],["Very bright and dancing","Auto, 1 to 3 sec"]]},
   people:{set:[["Mode","Photo"],["Lens","1x"],["Night mode","Auto, about 3 sec"],["Flash","Off"],["Distance","About 3 m"],["Timer","3 sec"]],
    do:["Stand with the lights behind you, and keep still like a statue until the photo is done","Ask someone to point a phone screen, turned down low, at the person. It lights the face without spoiling the sky","Take 3 or 4, because someone always moves"],
    tip:"<b>Want the blurry background look?</b> This phone can use Night mode in <b>Portrait</b> mode. But it blurs the lights too, so take a Photo mode one first."},
   hand:{set:[["Mode","Photo"],["Lens","1x"],["Night mode","Auto, about 3 sec"],["Flash","Off"],["Timer","3 sec"]],
    do:["Hold it with two hands and tuck your elbows into your sides","Lean your back or shoulder on a wall or a tree, and breathe out slowly","Line up the two crosses on the screen and keep them together"]}},
  px9:{
-  lights:{set:[["Lens","1x"],["Controls","Pro"],["Shutter","5 sec"],["ISO","1600"],["Focus","Far (infinity)"],["White balance","4000K"],["Flash","Off"],["Timer","3 sec"]],
-   do:["Wedge the phone in a glove or beanie on a wall, a fence post or packed snow, so it can’t move","Open the camera settings and choose <b>Pro</b>, then set the numbers above","Check the photo, then change the shutter to suit the lights"],
+  lights:{set:[["Lens","1x"],["Mode","Photo, Pro controls"],["Shutter","5 sec"],["ISO","1600"],["Focus","Far (infinity)"],["White balance","3500 to 4000K"],["Flash","Off"],["Timer","3 sec"]],
+   do:["Wedge the phone in a glove or beanie on a wall, a fence post or packed snow, so it can’t move","In Photo mode, tap the <b>controls</b> button at the bottom right, then set the shutter, ISO, focus and white balance above","Check the photo, then change the shutter to suit the lights"],
    by:[["Faint","15 sec, ISO 1600"],["Normal","5 sec, ISO 1600"],["Bright and moving fast","2.5 sec, ISO 2000"]],
-   tip:"<b>The easy way:</b> tap <b>Night Sight</b> and slide it to <b>Astro</b>. It can take up to 4 minutes, so it’s great for faint, still lights and stars, but it blurs lights that move."},
+   tip:"<b>The easy way:</b> tap <b>Night Sight</b> and slide it to <b>Astro</b>. It can take up to 4 minutes, so it’s great for faint, still lights and stars, but it blurs lights that move. It waits 5 seconds before it starts, so you have time to put the phone down."},
   people:{set:[["Mode","Night Sight"],["Lens","1x"],["Astro","Off"],["Flash","Off"],["Distance","About 3 m"],["Timer","3 sec"]],
    do:["Stand with the lights behind you, and keep still like a statue until the photo is done","Tap the person’s face to focus","Ask someone to point a phone screen, turned down low, at the person. It lights the face without spoiling the sky","Take 3 or 4, because someone always moves"],
    tip:"<b>Want the blurry background look?</b> In <b>Portrait</b> mode, Night Sight turns on by itself in the dark. But it blurs the lights too, so take a Night Sight one first."},
   hand:{set:[["Mode","Night Sight"],["Slider","Max, not Astro"],["Lens","1x"],["Flash","Off"],["Timer","3 sec"]],
    do:["Hold it with two hands and tuck your elbows into your sides","Lean your back or shoulder on a wall or a tree, and breathe out slowly","Keep still until the circle finishes"]}}};
 NL_SH.ip17={lights:NL_SH.ip14.lights,hand:NL_SH.ip14.hand,people:{...NL_SH.ip14.people,tip:"<b>Don’t use Portrait mode at night.</b> The 17 Pro Max can’t use Night mode in Portrait, so the photo comes out dark. Photo mode is much better."}};
+const NL_TLI={set:[["Mode","Time-lapse"],["Lens","1x"],["Flash","Off"],["Leave it for","20 min or more"]],
+   do:["Wedge the phone so it can’t move, and plug in a power bank if you have one","Swipe the modes all the way left to <b>Time-lapse</b>. Night mode works here too, and starts by itself in the dark","Press record and leave it alone"],
+   tip:"<b>Why not normal video?</b> It’s usually too dark for the lights. Only try it when they’re really bright."};
+NL_SH.ip14.lapse=NL_TLI;NL_SH.ip17.lapse=NL_TLI;
+NL_SH.px9.lapse={set:[["Mode","Night Sight, Astro"],["Lens","1x"],["Flash","Off"],["Takes","About 4 min"]],
+   do:["Go to <b>Settings, More settings, Advanced</b> and check <b>Enable timelapse for astrophotography</b> is on","Wedge the phone so it can’t move","Take one Astro photo. You get the photo and a short time-lapse video"],
+   tip:"<b>Want a longer one?</b> Go to <b>Video, Time Lapse</b>, then <b>Settings, More light, Night Sight</b>. For normal video of really bright lights, turn on <b>Video Boost</b>. It sends the video to Google to improve, so it needs Wi-Fi and can take hours."};
+const NL_MORE={
+ ip14:{setup:["<b>Settings, Camera, Preserve Settings:</b> turn on <b>Night Mode</b> and <b>Live Photo</b>, so your choices stay put","<b>Settings, Camera:</b> turn on <b>Grid</b>","<b>ProRAW:</b> only turn it on (in <b>Formats</b>) if you’ll edit the photos after. The files are huge"],
+  skip:[["0.5x and 3x lenses","They work with Night mode but let in less light than 1x"],["Flash and Live Photo","Turning either on switches Night mode off"],["48 MP","Only helps in good light"],["Cinematic and Action mode","Made for brighter places"],["Filters and Photographic Styles","Leave on Standard. You can change the look later"]]},
+ ip17:{setup:["<b>Settings, Camera, Preserve Settings:</b> turn on <b>Night Mode</b> and <b>Live Photo</b>, so your choices stay put","<b>Settings, Camera:</b> turn on <b>Grid</b>","<b>ProRAW:</b> only turn it on (in <b>Formats</b>) if you’ll edit the photos after. The files are huge"],
+  skip:[["0.5x, 4x and 8x zoom","1x lets in the most light. Save 4x and 8x for daytime"],["Flash and Live Photo","Turning either on switches Night mode off"],["Portrait mode","No Night mode in Portrait on this phone"],["24 and 48 MP","Night mode photos come out at 12 MP anyway"],["Cinematic and Action mode","Made for brighter places"],["Filters and Photographic Styles","Leave on Standard. You can change the look later"]]},
+ px9:{setup:["<b>Settings, Pro tab, Resolution:</b> keep <b>12 MP</b>. It’s cleaner in the dark than 50 MP","<b>Settings, Pro tab, RAW + JPEG:</b> only if you’ll edit the photos after","<b>Settings, Pro tab, Lens selection:</b> leave on Auto, or choose <b>W</b> to lock the main lens","Afterwards, set the Pro controls back to <b>Auto</b>, or your daytime photos will come out white"],
+  skip:[["0.5x and 5x lenses","1x lets in the most light. Astro doesn’t work at 0.5x"],["Flash","Night Sight won’t turn on by itself with the flash on"],["Motion (Long Exposure, Action Pan)","Made for things like traffic and waterfalls"],["50 MP","Grainier in the dark"],["Add Me and Macro","Not made for the dark"]]}};
 const NL_CAM={ip14:["","On the Lock Screen, swipe left."],ip17:["","Press the Camera Control button on the side."],px9:["","Press the power button twice."]};
 const nlCamBtn=p=>`<p class="nltip"><b>Quickest way to the camera:</b> ${NL_CAM[p][1]}</p>`;
 function nlPhoto(){const p=nlPhone(),auto=p&&p===nlAuto&&!nlPick,x=p&&NL_SH[p][nlShot];
   return `<h4>Photo settings</h4><div class="nlph"><small>${!p?"Which phone is this?":auto?"This looks like your phone":"You chose"}</small>${p?`<b>${NL_PH[p]}</b>`:""}<div class="nlpk">${Object.entries(NL_PH).map(([k,v])=>`<button type="button" data-nlph="${k}" aria-pressed="${k===p}">${v.replace("Google ","").replace(" Pro Max","")}</button>`).join("")}</div></div>
-  ${x?`<div class="nlseg n3" role="group" aria-label="Kind of photo">${[["lights","Propped up"],["hand","Holding it"],["people","People"]].map(k=>`<button type="button" data-nlshot="${k[0]}" aria-pressed="${k[0]===nlShot}">${k[1]}</button>`).join("")}</div>
+  ${x?`<div class="nlseg n4" role="group" aria-label="Kind of photo">${[["lights","Propped up"],["hand","Holding it"],["people","People"],["lapse","Time-lapse"]].map(k=>`<button type="button" data-nlshot="${k[0]}" aria-pressed="${k[0]===nlShot}">${k[1]}</button>`).join("")}</div>
   <div class="nlset">${x.set.map(s=>`<div><span>${s[0]}</span><b>${s[1]}</b></div>`).join("")}</div>${nlCamBtn(p)}${x.by?`<p class="nlby"><b>Match the time to the lights</b></p><div class="nlset one">${x.by.map(s=>`<div><span>${s[0]}</span><b>${s[1]}</b></div>`).join("")}</div>`:""}<ol>${x.do.map(d=>`<li>${d}</li>`).join("")}</ol>${x.tip?`<p class="nltip">${x.tip}</p>`:""}
+  ${p?`<details class="nlmo"><summary>Set up once, before you go</summary><ul>${NL_MORE[p].setup.map(d=>`<li>${d}</li>`).join("")}</ul></details><details class="nlmo"><summary>What to leave alone, and why</summary><dl>${NL_MORE[p].skip.map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join("")}</dl></details>`:""}
   <p class="nltip"><b>In the glass igloo:</b> turn off every light and hold the phone right against the glass, so you don’t get reflections.</p><p class="nltip"><b>In the cold:</b> keep the phone in an inside pocket until you need it, because the battery drops fast. Wipe the lens first.</p><p class="nlnote">Practise once in a dark room before you go. These are starting points, so look at each photo and adjust.</p>`:""}`}
 function nlPhPaint(){const e=document.querySelector("[data-nlphoto]");if(e)e.innerHTML=nlPhoto()}
 document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;if(q("[data-nlgoph]")){const y=document.getElementById("sheetBody"),d=document.querySelector("[data-nlphoto]");y.scrollTo({top:y.scrollTop+d.getBoundingClientRect().top-y.getBoundingClientRect().top-10,behavior:"smooth"})}else if(b=q("[data-nlph]")){nlPick=b.dataset.nlph;try{localStorage.setItem("nlphone",nlPick)}catch(x){}nlPhPaint()}else if(b=q("[data-nlshot]")){nlShot=b.dataset.nlshot;nlPhPaint()}});
