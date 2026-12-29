@@ -1767,7 +1767,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=117;
+const APPV=119;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -2541,7 +2541,7 @@ skyPaint();setInterval(skyPaint,6e4);document.addEventListener("visibilitychange
 function renderOverview(){
   const td=todayStr(),tc=cityForDate(td);
   const now=nowCard();
-  content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${now}${nlThere()?nlCard():""}${islandCard()}${lpTrainCard()}${Date.now()>=Date.parse("2027-01-01T12:00+02:00")?lpCard():""}${santaCard()}
+  content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${now}${nlThere()?nlCard():""}${santaCard()}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
   <div class="next">${WHO==="poppy"?"Fly Sydney to Paris on 23 Nov. Fly Vienna to Sydney via Dubai on 21 Dec, home 22 Dec.":"Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan."}</div>
   <div class="next movedset">Saving maps for offline, checking pins, shared edits, whose trip and the app version have all moved to <b>Settings</b> (⚙ top right).<button type="button" class="savebtn" id="toSet">Open Settings</button></div>`;
@@ -2558,7 +2558,7 @@ function renderCity(){
   let html=`<div class="head"><h2>${esc(c.name)}</h2><p>${range(c)}, ${esc(c.country)}</p></div>`;
   const meta=[c.stay?`Staying at ${esc(c.stay)}`:"",...(c.tips||[]).map(esc)].filter(Boolean);
   if(meta.length)html+=`<div class="meta">${meta.map(m=>`<span>${m}</span>`).join("")}</div>`;
-  const tcc=cityForDate(td);if(tcc&&tcc.id===c.id)html+=nowCard()+(c.id==="helsinki"?islandCard():"")+santaCard();if(c.id==="helsinki")html+=lpTrainCard();if(c.id==="rovaniemi")html+=lpTrainCard()+lpCard()+nlCard();
+  const tcc=cityForDate(td);if(tcc&&tcc.id===c.id)html+=nowCard()+santaCard();if(c.id==="rovaniemi")html+=nlCard();
   const wx=WX[c.id],co=COUNTRY[c.country];
   fetchWx(c.id);const fc=forecast(c.id,selDay);
   html+=`<div class="facts">${wxCard(c,selDay)}${co?`<div class="fact" data-sheet="money" role="button" tabindex="0"><span class="lab">Money<i class="chev">›</i></span><b>${esc(co[0])}</b><span>Converter, tips and plugs</span></div><div class="fact" data-sheet="say" role="button" tabindex="0"><span class="lab">Say<i class="chev">›</i></span><b>${esc(co[1])}</b><span>Hello / Thank you, and more</span></div>`:""}</div>`;
