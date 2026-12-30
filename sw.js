@@ -1,5 +1,5 @@
 // Trip Map offline support
-const V="trip-v139", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v140", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=9000;let puts=0;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.open("trip-x").then(c=>c.keys().then(k=>Promise.all(k.filter(r=>r.url.endsWith("santa-video.mp4")).map(r=>c.delete(r))))).catch(()=>0).then(()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim())))});
