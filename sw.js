@@ -1,5 +1,5 @@
 // Trip Map offline support
-const V="trip-v138", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v139", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=9000;let puts=0;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.open("trip-x").then(c=>c.keys().then(k=>Promise.all(k.filter(r=>r.url.endsWith("santa-video.mp4")).map(r=>c.delete(r))))).catch(()=>0).then(()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim())))});
@@ -36,3 +36,12 @@ self.addEventListener("fetch",e=>{
   if(u.host==="api.open-meteo.com"||u.host==="archive-api.open-meteo.com"||u.host==="open.er-api.com"){
     e.respondWith(fetch(r).then(res=>{const cl=res.clone();caches.open("trip-x").then(c=>c.put(r,cl));return res}).catch(()=>caches.match(r)));return}
 });
+// northern lights alerts. The push itself is empty: the words are fetched from the family's shared data, with plain words ready if that fails
+async function pushCfg(){try{const r=await (await caches.open("trip-x")).match("push-cfg");return r?await r.json():null}catch(e){return null}}
+self.addEventListener("push",e=>{e.waitUntil((async()=>{let m=null;const c=await pushCfg();
+  if(c&&c.u)try{const a=new AbortController(),t=setTimeout(()=>a.abort(),5000),r=await fetch(c.u+"/m.json",{cache:"no-store",signal:a.signal});clearTimeout(t);if(r.ok)m=await r.json()}catch(x){}
+  if(m&&!(Date.now()-m.at<12e5))m=null;const test=m&&m.k==="test",cl=m&&m.cl>=0&&m.cl<=100?Math.round(m.cl):null;
+  const title=test?"Test alert":m&&m.n>1?"Northern lights! Still time to look":"Northern lights!",body=test?"It works. This is how an alert looks and sounds.":"Go outside and look north."+(cl==null?"":cl<25?" The sky is mostly clear.":cl<60?" There\u2019s some cloud, so look for gaps.":" It\u2019s quite cloudy, so look for gaps.");
+  await self.registration.showNotification(title,{body,icon:"icon-192.png",tag:"nl",renotify:true,requireInteraction:true,silent:false,vibrate:[400,150,400,150,800],data:{nl:1}})})())});
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil((async()=>{const c=await pushCfg();if(c&&c.u)fetch(c.u+".json",{method:"PATCH",body:JSON.stringify({ack:Date.now()})}).catch(()=>0);
+  const L=await self.clients.matchAll({type:"window",includeUncontrolled:true}),w=L.find(x=>x.url.startsWith(self.registration.scope));if(w){try{await w.focus()}catch(x){}w.postMessage({type:"nl"});return}await self.clients.openWindow("./?nl=1")})())});
