@@ -1,8 +1,17 @@
 // Trip Map offline support
-const V="trip-v143", CORE=["index.html","libs.js","map-data.json","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v144", CORE=["index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=9000;let puts=0;
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.open("trip-x").then(c=>c.keys().then(k=>Promise.all(k.filter(r=>r.url.endsWith("santa-video.mp4")).map(r=>c.delete(r))))).catch(()=>0).then(()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim())))});
+// Big files that hardly ever change stay on the phone between updates. The code after each name is its fingerprint: it's only downloaded again when that changes
+const KEEP="trip-keep", BIG={"map-data.json":"5f5d2a4817b0a50d","libs.js":"e143e97439e84292","games.js":"ed0901af8652386e","fonts.css":"7cab7181fefbd2ea"}, MUST=["map-data.json","libs.js"];
+const TYPE={json:"application/json",js:"text/javascript",css:"text/css"};
+const mark=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join("");
+async function keepBig(){const c=await caches.open(KEEP),old=(await caches.keys()).filter(k=>/^trip-v\d+$/.test(k)&&k!==V);
+  await Promise.all(Object.keys(BIG).map(async f=>{const save=b=>c.put(f,new Response(b,{headers:{"Content-Type":TYPE[f.split(".").pop()]}}));
+    for(const n of [KEEP,...old]){const r=await (await caches.open(n)).match(f);if(r){const b=await r.arrayBuffer();if(await mark(b)===BIG[f]){if(n!==KEEP)await save(b);return}}}
+    try{const r=await fetch(new Request(f,{cache:"reload"}));if(!r.ok)throw 0;await save(await r.arrayBuffer())}
+    catch(x){if(MUST.includes(f)&&!(await c.match(f)))throw x}}))}
+self.addEventListener("install",e=>{e.waitUntil(Promise.all([caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))),keepBig()]).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.open("trip-x").then(c=>c.keys().then(k=>Promise.all(k.filter(r=>r.url.endsWith("santa-video.mp4")).map(r=>c.delete(r))))).catch(()=>0).then(()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES&&k!==KEEP&&k!=="trip-x").map(k=>caches.delete(k)))).then(()=>self.clients.claim())))});
 async function trim(){const c=await caches.open(TILES),k=await c.keys();if(k.length>MAXT)for(const r of k.slice(0,k.length-MAXT))await c.delete(r)}
 // tile address -> [zoom, x, y]
 function tileOf(url){let m=url.match(/\/tile\/(\d+)\/(\d+)\/(\d+)/);if(m)return [+m[1],+m[3],+m[2]];m=url.match(/\/(\d+)\/(\d+)\/(\d+)\.png/);return m?[+m[1],+m[2],+m[3]]:null}
@@ -23,6 +32,8 @@ self.addEventListener("fetch",e=>{
   if(u.origin===location.origin){
     if(u.search.includes("fresh="))return;   // version checks always go to the website
     if(u.pathname.endsWith(".mp4")){e.respondWith(video(r));return}
+    const big=u.pathname.split("/").pop();
+    if(BIG[big]){e.respondWith(caches.open(KEEP).then(async c=>{const hit=await c.match(big);if(hit)return hit;const res=await fetch(r);if(res.ok)c.put(big,res.clone());return res}));return}
     // app files: use the saved copy straight away and don't download it again. A new version arrives with a new sw.js.
     e.respondWith(caches.open(V).then(async c=>{const hit=r.mode==="navigate"?(await c.match("index.html")||await c.match("./")):await c.match(r,{ignoreSearch:true});if(hit)return hit;
       try{const res=await fetch(r);if(res.ok&&r.mode!=="navigate")c.put(r,res.clone());return res}catch(err){return (await c.match("index.html"))||Response.error()}}));return}
