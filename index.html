@@ -1294,7 +1294,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=145;
+const APPV=146;
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -2057,28 +2057,43 @@ function nlPhoto(){const p=nlPhone(),auto=p&&p===nlAuto&&!nlPick,x=p&&NL_SH[p][n
   ${p?`<details class="nlmo"><summary>Set up once, before you go</summary><ul>${NL_MORE[p].setup.map(d=>`<li>${d}</li>`).join("")}</ul></details><details class="nlmo"><summary>Every other setting</summary>${p==="px9"?"":`<p class="nlal2">This iPhone picks the shutter speed, ISO and white balance itself, so you can’t set those.</p>`}${NL_MORE[p].all.map(g=>`<h5>${g[0]}</h5><dl>${g[1].map(d=>`<dt><span>${d[0]}</span><b>${d[1]}</b></dt><dd>${d[2]}</dd>`).join("")}</dl>`).join("")}</details>`:""}
   <p class="nltip"><b>In the glass igloo:</b> turn off every light and hold the phone right against the glass, so you don’t get reflections.</p><p class="nltip"><b>In the cold:</b> keep the phone in an inside pocket until you need it, because the battery drops fast. Wipe the lens first.</p><p class="nlnote">Practise once in a dark room before you go. These are starting points, so look at each photo and adjust.</p>`:""}`}
 function nlPhPaint(){const e=document.querySelector("[data-nlphoto]");if(e)e.innerHTML=nlPhoto()}
-document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;if(q("[data-nlgoph]")){openSheet("photo",byId.rovaniemi,NL_N[0][0])}else if(q("[data-nlgosky]")){openSheet("sky",byId.rovaniemi,NL_N[0][0]);nlFetch(true)}else if(b=q("[data-nlcv]")){nlCv=b.dataset.nlcv;const h=document.querySelector("[data-nlcam2]");if(h)h.innerHTML=nlCams()}else if(q("[data-nlback]")){openSheet("nl",byId.rovaniemi,NL_N[0][0]);nlFetch(true)}else if(b=q("[data-nlph]")){nlPick=b.dataset.nlph;try{localStorage.setItem("nlphone",nlPick)}catch(x){}nlPhPaint()}else if(b=q("[data-nlshot]")){nlShot=b.dataset.nlshot;nlPhPaint()}});
+document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;if(q("[data-nlgoph]")){openSheet("photo",byId.rovaniemi,NL_N[0][0])}else if(q("[data-nlgosky]")){openSheet("sky",byId.rovaniemi,NL_N[0][0]);nlFetch(true);nlMuo(true)}else if(b=q("[data-nlcv]")){nlCv=b.dataset.nlcv;nlCamDraw()}else if(q("[data-nlback]")){openSheet("nl",byId.rovaniemi,NL_N[0][0]);nlFetch(true)}else if(b=q("[data-nlph]")){nlPick=b.dataset.nlph;try{localStorage.setItem("nlphone",nlPick)}catch(x){}nlPhPaint()}else if(b=q("[data-nlshot]")){nlShot=b.dataset.nlshot;nlPhPaint()}});
 
 function photoSheet(){return `<div class="nl"><button type="button" class="nlback" data-nlback>‹ Northern lights</button><div data-nlphoto>${nlPhoto()}</div></div>`}
 
 // ---- live sky: everything the forecast sites show, made here from the same open data ----
-// Four cameras, checked 31 Dec. Apukka (its owner turned off playing on other sites), Aurora Alert's web player (won't show inside other apps)
-// and Muonio (its newest picture was from April) were taken out.
-// The SnowHotel camera is only inside the Aurora Alert app and the Rovaniemi one only on Northern Lights Alert's page, so those open there.
-// Sodankylä belongs to the university's observatory. Its pictures are public and shown unchanged. If one camera there stops, the next is tried
-const NL_SOD=["SOD.jpg","skyi_SOD_latest.jpg","UCL.jpg"].map(f=>"https://www.sgo.fi/Data/RealTime/Kuvat/"+f);
+// Four cameras. Each one always has a button to its own page, so there's never an empty box.
+// Rovaniemi belongs to Northern Lights Alert. Aurora Alert's web player won't show inside other apps, and Apukka's owner turned off playing on other sites, so those three open outside the app
 const nlStore=()=>/iPhone|iPad/.test(navigator.userAgent)?"https://apps.apple.com/app/id6443596649":"https://play.google.com/store/apps/details?id=fi.kooditehdas.auroraalert.realtime";
-const NL_CV=[["hotel","SnowHotel"],["sod","Sodankylä"],["rov","Rovaniemi"],["AvKdtZIb-6c","Lapland"]];let nlCv=null;
-const nlSod=()=>`<span>Loading the picture…</span><img alt="The whole sky over Sodankylä" referrerpolicy="no-referrer" data-n="0" src="${NL_SOD[0]}?t=${Math.floor(Date.now()/6e4)}" onload="this.previousElementSibling.textContent=''" onerror="nlSodNext(this)">`;
-window.nlSodNext=i=>{const n=+i.dataset.n+1;if(n<NL_SOD.length){i.dataset.n=n;i.src=NL_SOD[n]+"?t="+Math.floor(Date.now()/6e4)}else{i.previousElementSibling.textContent="This camera isn’t answering right now.";i.remove()}};
-const nlCams=()=>{const c=nlCv,on=navigator.onLine,go=(t,h,b)=>`<span><b>${t}</b><a class="nlgo" href="${h}" target="_blank" rel="noopener">${b}</a></span>`;
-  const box=!on?"<span>Connect to the internet to watch</span>":c==="hotel"?go("The camera at your igloo",nlStore(),"Open Aurora Alert"):c==="rov"?go("Rovaniemi","https://nlalert.fi/aurora/camera/place/rovaniemi","Open the camera"):c==="sod"?nlSod():`<iframe src="https://www.youtube-nocookie.com/embed/${c}?autoplay=1&mute=1&playsinline=1&rel=0" title="Live sky camera" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  const note={hotel:"The best one for your igloo nights. It opens your phone’s app store, then tap <b>Open</b>. Look at <b>Human Vision</b> for what your eyes would see, and <b>Night Vision</b> for faint lights. The pictures are only inside that app.",
-    sod:"<b>See green here? Look north.</b> The same lights could be about halfway up your sky, if it’s clear. The circle is the whole sky over Sodankylä, 107 km away. Check the date and time on the picture. The time is 2 hours behind Finland. Pictures: Sodankylä Geophysical Observatory.",
-    rov:"The whole sky over Rovaniemi, with a new photo every 2 minutes. Green shapes are the lights. It belongs to Northern Lights Alert, so it opens on their web page."}[c]||"Live video from around Lapland, by Aurora Alert. It moves between places, so it may not match your sky. Video uses mobile data.";
-  return `<div class="nlvid${c==="sod"?" nlsq":""}">${box}</div><div class="nlseg n4">${NL_CV.map(x=>`<button type="button" data-nlcv="${x[0]}" aria-pressed="${x[0]===c}">${x[1]}</button>`).join("")}</div><p class="nlnote">${note}</p>`};
-// a fresh picture every minute while it's on the screen. The old one stays until the new one has loaded
-setInterval(()=>{const h=document.querySelector("[data-nlcam2] .nlsq img");if(!h||document.hidden||navigator.onLine===false)return;const u=NL_SOD[+h.dataset.n]+"?t="+Math.floor(Date.now()/6e4),p=new Image();p.referrerPolicy="no-referrer";p.onload=()=>{if(h.isConnected)h.src=u};p.src=u},6e4);
+const NL_CV=[["rov","Rovaniemi"],["all","All cams"],["apu","Apukka"],["lap","Lapland"]],NL_LAP="AvKdtZIb-6c",NL_YT="https://www.youtube-nocookie.com";let nlCv=null;
+const NL_CP={rov:["https://nlalert.fi/aurora/camera/place/rovaniemi","Open the camera","The whole sky over Rovaniemi, with a new photo every 2 minutes. Green shapes are the lights. It belongs to Northern Lights Alert, so it opens on their web page."],
+  all:["https://auroraalert.fi/","Open the cameras","Aurora Alert’s own cameras around Lapland, one after another. It opens on their web page. Check which place it’s showing."],
+  apu:["https://www.youtube.com/watch?v=kaMZK9s1Gbw","Watch on YouTube","<b>May be offline.</b> 29 km from the igloo. Live video by Apukka Resort and Aurora Alert."],
+  lap:["https://www.youtube.com/watch?v="+NL_LAP,"Watch on YouTube","Live video from around Lapland, by Aurora Alert. It moves between places, so it may not match your sky. The picture is dark in the daytime or if the camera is off. Video uses mobile data."]};
+const nlGo=(b,h,x)=>`<span><b>${b}</b><a class="nlgo" href="${h}" target="_blank" rel="noopener">${x}</a></span>`;
+const nlCams=()=>{const c=nlCv,p=NL_CP[c],on=navigator.onLine;
+  return `<div class="nlvid">${nlGo(on?NL_CV.find(x=>x[0]===c)[1]:"Connect to the internet to watch",p[0],p[1])}${on&&c==="lap"?`<iframe src="${NL_YT}/embed/${NL_LAP}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="Live sky camera" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:""}</div><div class="nlseg n4">${NL_CV.map(x=>`<button type="button" data-nlcv="${x[0]}" aria-pressed="${x[0]===c}">${x[1]}</button>`).join("")}</div><p class="nlnote">${p[2]}${on&&c==="lap"?` Not playing? <a href="${p[0]}" target="_blank" rel="noopener">Watch on YouTube</a>.`:""}</p>`};
+// the video sits on top of its message and button. If YouTube reports an error or can't be reached, the video is taken away and they show instead
+function nlCamDraw(){const h=document.querySelector("[data-nlcam2]");if(!h)return;h.innerHTML=nlCams();const f=h.querySelector("iframe");if(!f)return;let ok=false,n=0;
+  const stop=()=>{clearInterval(iv);removeEventListener("message",on)},fail=()=>{stop();if(!f.isConnected)return;f.previousElementSibling.querySelector("b").textContent="This camera isn’t loading right now";f.remove()};
+  const say=o=>{try{f.contentWindow.postMessage(JSON.stringify({id:"nl",channel:"widget",...o}),NL_YT)}catch(e){}};
+  const on=e=>{if(e.source!==f.contentWindow||e.origin!==NL_YT)return;let d=null;try{d=JSON.parse(e.data)}catch(x){}if(!d)return;if(!ok){ok=true;say({event:"command",func:"addEventListener",args:["onError"]})}if(d.event==="onError")fail()};
+  const iv=setInterval(()=>{if(!f.isConnected)return stop();n++;if(!ok&&n<=12)say({event:"listening"});
+    if(n===12&&!ok){const a=new AbortController(),k=setTimeout(()=>a.abort(),15000);fetch(`${NL_YT}/embed/${NL_LAP}`,{mode:"no-cors",cache:"no-store",signal:a.signal}).catch(()=>{if(!ok)fail()}).finally(()=>clearTimeout(k))}},1000);
+  addEventListener("message",on)}
+// Muonio, the Finnish Meteorological Institute's whole-sky camera. Its picture can stop for months, so it's only shown when the website says it's less than 1 hour old
+const NL_MUO=["https://space.fmi.fi/MIRACLE/RWC/latest_MUO.jpg","https://rwc-finland.fmi.fi/index.php/space-weather-in-finland"];let nlMu=null,nlMuN=0,nlMuB=false;
+const nlMuOk=t=>Date.now()-t<36e5&&t-Date.now()<6e5;
+const nlSkyCam=()=>nlMu&&nlMuOk(nlMu.t)?`<div class="nlvid nlsq"><img alt="Camera at Muonio, showing the whole sky" src="${nlMu.u}"></div><p class="nlnote"><b>See green here? Look north.</b> You could see the same lights low in your sky, if it’s clear. This camera is in Muonio, 190 km away. Taken ${nlAgo(nlMu.t)}. The time on the picture is 2 hours behind Finland. Picture: Finnish Meteorological Institute.</p>`
+  :`<div class="nlvid">${nlGo(nlMuB?"Checking for a picture…":"No recent picture",NL_MUO[1],"Open its page")}</div><p class="nlnote">This camera is in Muonio, 190 km away. Its picture only shows here if it’s less than 1 hour old. It’s off in the daytime.</p>`;
+function nlMuoDraw(){const h=document.querySelector("[data-nlsky2]");if(!h)return;const x=nlSkyCam();if(h.__h!==x){h.__h=x;h.innerHTML=x}}
+async function nlMuo(first){if(!document.querySelector("[data-nlsky2]"))return;const n=++nlMuN;nlMuB=!!first;nlMuoDraw();let g=null;const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);
+  try{if(navigator.onLine===false)throw 0;const r=await fetch(NL_MUO[0]+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal}),t=Date.parse(r.headers.get("last-modified")||"");
+    if(r.ok&&nlMuOk(t)){const u=URL.createObjectURL(await r.blob()),i=new Image();i.src=u;try{await i.decode();g={u,t}}catch(e){URL.revokeObjectURL(u)}}}catch(e){}
+  clearTimeout(k);if(n!==nlMuN){if(g)URL.revokeObjectURL(g.u);return}
+  nlMuB=false;const old=nlMu;if(g)nlMu=g;else if(nlMu&&!nlMuOk(nlMu.t))nlMu=null;nlMuoDraw();if(old&&old!==nlMu)URL.revokeObjectURL(old.u)}
+setInterval(()=>{if(!document.hidden)nlMuo()},18e4);
+addEventListener("online",()=>{const h=document.querySelector("[data-nlcam2]");if(h&&!h.querySelector("iframe"))nlCamDraw();nlMuo()});
 function nlMoon(t){const a=((t/864e5-10962.7597)/29.530589%1+1)%1;return [(1-Math.cos(2*Math.PI*a))/2,a<.5]}
 const NL_GO=["#c2413b","#b87514","#1f8a57"],nlRow=(n,v,g,t)=>`<div class="nlchk"><i style="background:${g==null?"var(--border)":NL_GO[g]}"></i><span><b>${n}</b><small>${t}</small></span><strong>${v}</strong></div>`;
 // three plain questions. The moon is only mentioned when it's bright enough to matter
@@ -2106,11 +2121,12 @@ function nlWindH(){const w=NL.wind;if(!w||Date.now()-w[0]>36e5)return `<p>No fre
 function nlKp3(){const n=Date.now(),a=(NL.kpf||[]).filter(x=>x[0]>n-108e5&&x[0]<n+3*864e5);if(!a.length)return `<p>No forecast yet.</p>`;const D={};a.forEach(x=>{const d=new Date(x[0]+72e5).toISOString().slice(0,10);(D[d]=D[d]||[]).push(x)});
   return Object.entries(D).slice(0,4).map(([d,r])=>{const m=Math.max(...r.map(x=>x[1]));return `<div class="nlkd"><b>${d===todayStr()?"Today":fmtD(d)}<small>Highest ${m.toFixed(1)}</small></b><div>${r.map(x=>`<i><u style="height:${Math.max(3,Math.round(x[1]/9*48))}px;background:${x[1]>=5?"#c2413b":x[1]>=3?"#1f8a57":x[1]>=2?"#d0962c":"#8296a8"}"></u><small>${new Date(x[0]+72e5).getUTCHours()}</small></i>`).join("")}</div></div>`}).join("")+`<p class="nlnote">Hours are Finnish time, 24-hour clock. Under 2 is quiet, 2 to 3 is possible here, 3 or more is good, 5 or more is a storm.</p>`}
 function nlSkyPaint(){const f=(k,h)=>{const e=document.querySelector(`[data-sk=${k}]`);if(e&&e.__h!==h){e.__h=h;e.innerHTML=h}};if(!document.querySelector("[data-sk]"))return;f("verd",nlVerd());f("chk",nlChecks()+nlNext());f("wind",nlWindH());f("kp",nlKp3())}
-function skySheet(){nlCv="sod";return `<div class="nl"><button type="button" class="nlback" data-nlback>‹ Northern lights</button>
+function skySheet(){nlCv="rov";return `<div class="nl"><button type="button" class="nlback" data-nlback>‹ Northern lights</button>
   <div data-sk="verd"></div><div data-sk="chk"></div>
   <h4>Live cameras</h4><div data-nlcam2>${nlCams()}</div>
+  <h4>Are they coming from the north?</h4><div data-nlsky2>${nlSkyCam()}</div>
   <div class="nlfold"><details class="nlmo"><summary>When and where to look</summary><div><ul><li><b>Best time:</b> 10 pm to 2 am, but they can come any time it’s dark</li><li><b>Where:</b> north, from low in the sky to about halfway up</li><li><b>In town:</b> Arctic Garden by Arktikum, or Ounasvaara hill</li><li><b>Getting comfy:</b> lie on something warm, so your neck doesn’t hurt</li></ul></div></details><details class="nlmo"><summary>Extra numbers</summary><div><h5>Wind from the Sun</h5><div data-sk="wind"></div><h5>Kp: how strong the lights are, 0 to 9</h5><div data-sk="kp"></div></div></details></div>
-  <p class="nlnote">Data: Finnish Meteorological Institute (CC BY 4.0), NOAA, MET Norway, ECMWF, DWD and Open-Meteo. Cameras: Sodankylä Geophysical Observatory, and Aurora Alert on YouTube.</p></div>`}
+  <p class="nlnote">Data: Finnish Meteorological Institute (CC BY 4.0), NOAA, MET Norway, ECMWF, DWD and Open-Meteo. Video: Aurora Alert on YouTube.</p></div>`}
 
 // stop the video when the page is closed, so it doesn't keep using mobile data
 document.addEventListener("close",e=>{if(e.target.id==="sheet")document.querySelectorAll("[data-nlcam2] iframe").forEach(f=>f.remove())},true);
