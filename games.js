@@ -760,7 +760,7 @@ const DROP={id:"blocks",name:"Present Drop",icon:"🎀",cat:"puzzle",col:["#7a4b
   controls:[["◀","left",1],["⟳","rotate"],["▶","right",1],["▼","down",1],["⤓","drop"]],
   init(){const s=this;s.C=10;s.R=20;s.cs=Math.floor(Math.min((W-90)/s.C,(H-16)/s.R));s.ox=Math.floor((W-s.cs*s.C-80)/2);s.oy=Math.floor((H-s.cs*s.R)/2);
     s.b=Array.from({length:s.R},()=>Array(s.C).fill(0));s.bag=[];s.next=s.draw1();s.spawn();s.t=0;s.lines=0;s.level=1;s.lock=0;s.flash=null},
-  col:{I:"#3bb3c3",O:"#e6b83a",T:"#9b6bd1",S:"#4caf50",Z:"#e0534a",J:"#3b78d1",L:"#ea8a3a"},
+  tint:{I:"#3bb3c3",O:"#e6b83a",T:"#9b6bd1",S:"#4caf50",Z:"#e0534a",J:"#3b78d1",L:"#ea8a3a"},
   draw1(){if(!this.bag.length)this.bag=shuffle(Object.keys(SH));return this.bag.pop()},
   spawn(){const s=this,k=s.next;s.next=s.draw1();s.p={k,cells:SH[k].map(c=>[...c]),x:3,y:0};if(s.hit(s.p.cells,s.p.x,s.p.y))E.over("The presents reached the top")},
   hit(cells,x,y){const s=this;return cells.some(([cx,cy])=>{const X=cx+x,Y=cy+y;return X<0||X>=s.C||Y>=s.R||(Y>=0&&s.b[Y][X])})},
@@ -775,7 +775,7 @@ const DROP={id:"blocks",name:"Present Drop",icon:"🎀",cat:"puzzle",col:["#7a4b
   swipe(d){this.key(d==="down"?"drop":d==="up"?"rotate":d)},tap(){this.rot()},
   update(dt){const s=this;if(s.flash){s.flash.t-=dt;if(s.flash.t<=0)s.flash=null}s.t+=dt;const iv=Math.max(.08,.8-(s.level-1)*.07);
     if(s.t>=iv){s.t=0;if(!s.moveP(0,1)){s.lock+=iv;if(s.lock>=.4||iv<.3){s.lock=0;s.place()}}}},
-  cell(c,x,y,k,a){const s=this,cs=s.cs;c.globalAlpha=a||1;c.fillStyle=s.col[k];rr(c,x,y,cs-2,cs-2,Math.max(2,cs*.18));c.fill();
+  cell(c,x,y,k,a){const s=this,cs=s.cs;c.globalAlpha=a||1;c.fillStyle=s.tint[k];rr(c,x,y,cs-2,cs-2,Math.max(2,cs*.18));c.fill();
     if(!a){c.fillStyle="rgba(255,255,255,.6)";c.fillRect(x+cs/2-2.5,y,4,cs-2);c.fillRect(x,y+cs/2-2.5,cs-2,4);c.fillStyle="rgba(0,0,0,.12)";c.fillRect(x,y+cs-5,cs-2,3)}c.globalAlpha=1},
   ghostMs:250,ghost(){const s=this;return {r:s.b.map(row=>row.reduce((a,v,i)=>a|(v?1<<i:0),0)),l:s.lines}},
   drawGhost(c,g,n,k){const s=this,q=3,rx=s.ox+s.C*s.cs+8;ghostCard(c,k,n,s.C*q,s.R*q+12,(c,x,y)=>{c.fillStyle="rgba(255,255,255,.12)";c.fillRect(x,y,s.C*q,s.R*q);c.fillStyle="#c48de6";(g.r||[]).forEach((m,yy)=>{for(let xx=0;xx<s.C;xx++)if(m&1<<xx)c.fillRect(x+xx*q,y+yy*q,q-.5,q-.5)});ghTxt(c,`${g.l||0} lines`,x,y+s.R*q+7,10)},{x:rx,y:s.oy+172,dir:"down"},g.dead)},
@@ -784,7 +784,7 @@ const DROP={id:"blocks",name:"Present Drop",icon:"🎀",cat:"puzzle",col:["#7a4b
     if(s.p&&E.state!=="over"){let gy=s.p.y;while(!s.hit(s.p.cells,s.p.x,gy+1))gy++;s.p.cells.forEach(([cx,cy])=>{if(cy+gy>=0)s.cell(c,s.ox+(cx+s.p.x)*cs,s.oy+(cy+gy)*cs,s.p.k,.22)});
       s.p.cells.forEach(([cx,cy])=>{if(cy+s.p.y>=0)s.cell(c,s.ox+(cx+s.p.x)*cs,s.oy+(cy+s.p.y)*cs,s.p.k)})}
     const rx=s.ox+s.C*cs+14;txt(c,"Next",rx+32,s.oy+10,12,P.muted,600);const nc=SH[s.next],sc=Math.min(16,cs*.8);
-    nc.forEach(([x,y])=>{c.fillStyle=s.col[s.next];rr(c,rx+10+x*sc,s.oy+26+y*sc,sc-2,sc-2,3);c.fill()});
+    nc.forEach(([x,y])=>{c.fillStyle=s.tint[s.next];rr(c,rx+10+x*sc,s.oy+26+y*sc,sc-2,sc-2,3);c.fill()});
     txt(c,"Level",rx+32,s.oy+90,12,P.muted,600);txt(c,String(s.level),rx+32,s.oy+110,20,P.ink,800);txt(c,"Lines",rx+32,s.oy+142,12,P.muted,600);txt(c,String(s.lines),rx+32,s.oy+162,20,P.ink,800);
     if(s.flash)txtO(c,["","Nice!","Double!","Triple!","Super clear!"][s.flash.n],s.ox+s.C*cs/2,s.oy+s.R*cs*.4,24,P.gold,"rgba(0,0,0,.4)",900)}};
 
@@ -1915,16 +1915,16 @@ const FOUR={id:"four",name:"Four in a Row",icon:"🔴",cat:"duo",mpTurn:true,sea
   controls:[["🤖 1 player","p1"],["👫 2 players","p2"]],bigCtrls:true,
   isOn(k){return k===(LS.get("gm_fourmode","p1"))},
   key(k){if(k==="p1"||k==="p2"){if(k===LS.get("gm_fourmode","p1"))return;LS.set("gm_fourmode",k);this.mode=k;E.score=0;E.setScore(0);this.lvl=0;this.newGame()}
-    if(k==="left")this.col=Math.max(0,(this.col||3)-1);if(k==="right")this.col=Math.min(6,(this.col==null?3:this.col)+1);if(k==="action"||k==="down")this.drop(this.col==null?3:this.col)},
+    if(k==="left")this.pick=Math.max(0,(this.pick||3)-1);if(k==="right")this.pick=Math.min(6,(this.pick==null?3:this.pick)+1);if(k==="action"||k==="down")this.drop(this.pick==null?3:this.pick)},
   init(){const s=this;s.mode=E.mp?"online":LS.get("gm_fourmode","p1");s.seat=E.mp?E.mp.seat:-1;s.lvl=0;s.newGame()},
-  newGame(){const s=this;s.b=Array.from({length:6},()=>Array(7).fill(0));s.turn=1;s.anim=null;s.win=null;s.busy=false;s.col=3;
+  newGame(){const s=this;s.b=Array.from({length:6},()=>Array(7).fill(0));s.turn=1;s.anim=null;s.win=null;s.busy=false;s.pick=3;
     s.cs=Math.floor(Math.min((W-16)/7,(H-70)/6.4));s.ox=Math.floor((W-s.cs*7)/2);s.oy=Math.floor(54+(H-60-s.cs*6)/2);s.moves="";s.msg=s.mode==="p2"?"Red goes first":s.mode==="online"?s.turnMsg():"Your turn (red)"},
   who(p){const m=E.mp;return m?m.name(m.seats[p-1]):""},
   turnMsg(){const s=this;if(s.seat<0)return `Watching: ${s.who(s.turn)}’s turn`;return s.turn===s.seat+1?`Your turn (${s.seat?"green":"red"})`:`${s.who(s.turn)}’s turn…`},
   onRoom(room){const s=this;if(s.mode!=="online"||s.busy||s.win)return;const m=String(room.m||"");if(m.length>s.moves.length)s.place(+m[s.moves.length]);
     if(room.p){const opp=E.mp.seats[1-Math.max(0,s.seat)];const v=room.p[opp];if(s.seat>=0&&(!v||Date.now()-(+v.t||0)>30000)&&!s.left){s.left=true;s.msg=`${s.who(2-Math.max(0,s.seat))} left the game`}}},
-  tap(x,y){const s=this;const c=Math.floor((x-s.ox)/s.cs);if(c<0||c>6)return;s.col=c;s.drop(c)},
-  press(x){const c=Math.floor((x-this.ox)/this.cs);if(c>=0&&c<7)this.col=c},
+  tap(x,y){const s=this;const c=Math.floor((x-s.ox)/s.cs);if(c<0||c>6)return;s.pick=c;s.drop(c)},
+  press(x){const c=Math.floor((x-this.ox)/this.cs);if(c>=0&&c<7)this.pick=c},
   drop(c){const s=this;if(s.busy||s.win||E.state!=="play")return;if(s.mode==="p1"&&s.turn!==1)return;if(s.mode==="online"){if(s.seat<0||s.turn!==s.seat+1)return;let ok=false;for(let i=5;i>=0;i--)if(!s.b[i][c])ok=true;if(!ok)return;E.mpSend({m:s.moves+c})}s.place(c)},
   place(c){const s=this;let r=-1;for(let i=5;i>=0;i--)if(!s.b[i][c]){r=i;break}if(r<0){sfx("bad");return}
     s.busy=true;s.moves+=c;s.anim={c,r,y:-1,p:s.turn,v:0};sfx("pop")},
@@ -1953,7 +1953,7 @@ const FOUR={id:"four",name:"Four in a Row",icon:"🔴",cat:"duo",mpTurn:true,sea
     const red=["#e2574c","#9e1f1a"],grn=["#3fae6f","#1d5a3b"],disc=(x,y,p,a)=>{const col=p===1?red:grn,r=cs*.4;c.save();c.globalAlpha=a||1;const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.2,col[0]);g.addColorStop(1,col[1]);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
       c.fillStyle="#d9b24a";c.fillRect(x-r*.18,y-r*1.08,r*.36,r*.2);c.restore()};
     // whose turn + the bauble waiting above the board
-    txt(c,s.msg,W/2,20,15,P.ink,800);if(!s.win&&!s.anim&&(s.mode==="p2"||(s.mode==="online"?s.turn===s.seat+1:s.turn===1)))disc(s.ox+(s.col+.5)*cs,s.oy-cs*.55,s.turn,.9);
+    txt(c,s.msg,W/2,20,15,P.ink,800);if(!s.win&&!s.anim&&(s.mode==="p2"||(s.mode==="online"?s.turn===s.seat+1:s.turn===1)))disc(s.ox+(s.pick+.5)*cs,s.oy-cs*.55,s.turn,.9);
     if(s.anim)disc(s.ox+(s.anim.c+.5)*cs,s.oy+(s.anim.y+.5)*cs,s.anim.p);
     c.fillStyle=P.dark?"#1f4f7a":"#3b6fb8";rr(c,s.ox-6,s.oy-6,cs*7+12,cs*6+12,14);c.fill();
     for(let r=0;r<6;r++)for(let k=0;k<7;k++){const x=s.ox+(k+.5)*cs,y=s.oy+(r+.5)*cs;c.fillStyle=P.dark?"#0f1d2c":"#eaf3fa";c.beginPath();c.arc(x,y,cs*.41,0,7);c.fill();if(s.b[r][k])disc(x,y,s.b[r][k])}

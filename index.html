@@ -1223,7 +1223,7 @@ header h1,.head h2,.daytitle,.tl .city span:first-child,.sheethead h3,.setgrp h4
 #mapmsg{white-space:normal;width:max-content;max-width:calc(100vw - 2rem);line-height:1.35}
 .nlvid>span{align-content:center}.nlvid span small{display:block;max-width:19rem;margin:-.25rem auto .8rem;font-size:.9rem;line-height:1.4;opacity:.85}
 .locate.warn::after{content:"!";position:absolute;top:-2px;right:-2px;width:17px;height:17px;border-radius:50%;background:#c4203f;color:#fff;font:700 12px/17px system-ui,sans-serif;text-align:center}
-#toast{width:max-content;max-width:min(calc(100% - 2rem),26rem);line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#toast{width:max-content;max-width:min(calc(100% - 2rem),26rem);line-height:1.4;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #fault:empty,#sheetFault:empty{display:none}#fault,#sheetFault{padding:0 1.1rem}
 </style>
 </head>
@@ -1306,7 +1306,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=148;
+const APPV=149;
 // ---------- when something can't load: why, and what to do about it ----------
 // WHY keeps the last failure of each part. k is the reason:
 // off = no internet, weak = connected but nothing gets through, slow, busy = asked too often, down = the website has a fault, gone, deny,
@@ -1738,18 +1738,20 @@ function nextLeg(c){const i=CITIES.indexOf(c),n=CITIES[i+1];if(!n)return null;co
 const MODE={train:"Train",night:"Night train",bus:"Bus",ferry:"Ferry",flight:"Flight"};
 function parseT(ds,t){const W={morning:9,afternoon:14,evening:18,night:21,"after dark":20},w=String(t||"").toLowerCase().trim();if(W[w]!=null){const d=parseD(ds);d.setHours(W[w],0,0,0);return d}const m=String(t||"").match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return null;let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||(String(t).match(/\b(am|pm)\b/i)||[])[1]||"").toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;if(h>23)return null;const d=parseD(ds);d.setHours(h,mi,0,0);return d}
 function untilTxt(ms){const m=Math.round(ms/6e4);if(m<1)return "now";if(m<60)return `in ${m} min`;const h=Math.floor(m/60),r=m%60;if(h<24)return `in ${h} hr${h>1?"s":""}${r?` ${r} min`:""}`;const d=Math.round(h/24);return `in ${d} day${d>1?"s":""}`}
-function nextDep(){const now=new Date();for(const [t,label] of DEPS){const hasT=t.includes("T"),d=hasT?new Date(t):parseD(t);if(!hasT)d.setHours(23,59);if(d>now)return {d,label,hasT}}return null}
+function nextDep(){const now=new Date();for(const [t,label] of DEPS){const hasT=t.includes("T"),w=hasT?new Date(t):parseD(t),c=CITIES.find(x=>x.days.some(y=>y.d===t.slice(0,10)));if(!hasT)w.setHours(23,59);const d=zoned(w,c&&TZ[c.id]);if(d>now)return {d,w,label,hasT}}return null}
+// the real moment when the clock in that place shows this time. No change if the phone is already in the same time zone
+function zoned(d,tz){if(!d||!tz)return d;try{const s=new Date(Math.floor(d/1e3)*1e3);return new Date(s.getTime()+(s-new Date(s.toLocaleString("en-US",{timeZone:tz}))))}catch(e){return d}}
 function nowCard(){
   const now=new Date(),td=todayStr(),tc=cityForDate(td);let parts=[],upT=null;
   if(tc){const day=tc.days.find(d=>d.d===td);let nxt=null;
-    let lastPast=-1;day.s.forEach((s,i)=>{const t=parseT(td,s[0]);if(t&&t<new Date(now-30*6e4))lastPast=i});
-    const laterTimed=day.s.slice(lastPast+1).some(x=>{const t=parseT(td,x[0]);return t&&t>=now});
-    for(let i=lastPast+1;i<day.s.length;i++){const s=day.s[i],t=parseT(td,s[0]);if(t&&t<new Date(now-30*6e4))continue;if(!t&&now.getHours()>=17&&laterTimed)continue;nxt={s,t};break}
+    let lastPast=-1,begun=-1;const P=x=>zoned(parseT(td,x),day.title==="Home"?TZ.sydney:TZ[tc.id]);day.s.forEach((s,i)=>{const t=P(s[0]);if(t&&t<new Date(now-30*6e4))lastPast=i;if(t&&t<=now)begun=i});
+    const laterTimed=day.s.slice(lastPast+1).some(x=>{const t=P(x[0]);return t&&t>=now});
+    for(let i=lastPast+1;i<day.s.length;i++){const s=day.s[i],t=P(s[0]);if(t&&t<new Date(now-30*6e4))continue;if(!t&&i<begun)continue;if(!t&&now.getHours()>=17&&laterTimed)continue;nxt={s,t};break}
     if(nxt&&!nxt.t&&now.getHours()>=21)nxt=null;
     upT=nxt&&nxt.t;if(nxt||(!day.s.length&&now.getHours()<21))parts.push(`<div class="nowrow"><span class="lab">Up next</span><b>${nxt?esc(nxt.s[1]):"Free time in "+esc(tc.name)}</b>${nxt&&nxt.t?`<span class="when">${esc(nxt.s[0])}, ${untilTxt(nxt.t-now)}</span>`:""}</div>`)}
   const dp=nextDep();const dupe=dp&&tc&&(()=>{if(upT&&Math.abs(dp.d-upT)<6e5)return true;const day=tc.days.find(d=>d.d===td);return !dp.hasT&&dp.d.toDateString()===now.toDateString()&&day&&day.s.some(s=>/train|bus|ferry|flight|\bIC\b|ICE|EuroCity|railjet|Express|Silja|Finnair|Emirates/i.test(s[1])&&parts.join("").includes(esc(s[1])))})();
   if(dp&&!dupe){const sameDay=dp.d.toDateString()===now.toDateString();
-    parts.push(`<div class="nowrow"><span class="lab">Next journey</span><b>${esc(dp.label)}</b><span class="when">${dp.hasT?`${dp.d.getHours()%12||12}:${String(dp.d.getMinutes()).padStart(2,"0")} ${dp.d.getHours()<12?"am":"pm"}, ${untilTxt(dp.d-now)}`:sameDay?"Today, time to confirm":`${shortD(todayStrOf(dp.d))}, ${untilTxt(dp.d.setHours(9)-now)}`}</span></div>`)}
+    parts.push(`<div class="nowrow"><span class="lab">Next journey</span><b>${esc(dp.label)}</b><span class="when">${dp.hasT?`${dp.w.getHours()%12||12}:${String(dp.w.getMinutes()).padStart(2,"0")} ${dp.w.getHours()<12?"am":"pm"}, ${untilTxt(dp.d-now)}`:sameDay?"Today, time to confirm":`${shortD(todayStrOf(dp.d))}, ${untilTxt(dp.d.setHours(9)-now)}`}</span></div>`)}
   if(tc){fetchWx(tc.id);const f=forecast(tc.id,td);if(f)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>${f[0]}° / ${f[1]}°, ${WXC(f[2])}</b><span class="when" style="color:inherit;opacity:.7">Feels like ${f[3]}°${f[4]!=null?`, ${f[4]}% chance of rain`:""}${f[5]>=.5?`, ${f[5]} cm snow`:""}</span>${(o=>o?`<span class="whyl">${o}</span>`:"")(whyOld("wx:"+tc.id,(FC[tc.id]||{}).t))}</div>`);
     else{const w=whyNow("wx:"+tc.id);if(w)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>Didn’t load</b><span class="whyl">Reason: ${whyShort(w)}.</span></div>`)}}
   return parts.length?`<div class="now">${parts.join("")}</div>`:"";
@@ -2484,7 +2486,7 @@ function undoToast(msg,undo){let el=document.getElementById("undoT");if(!el){el=
   el.querySelector("button").onclick=()=>{el.classList.remove("show");undo()};el._t=setTimeout(()=>el.classList.remove("show"),6000)}
 // editor sheet
 // ---- time wheels: hour · minutes (5-min steps) · am/pm ----
-function splitT(t){const m=/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t||"");if(!m)return null;let h=+m[1],mi=Math.round((+(m[2]||0))/5)*5,ap=m[3].toLowerCase();if(mi===60){mi=55}return {h:h<1||h>12?12:h,m:mi,ap}}
+function splitT(t){const m=/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t||"");if(!m)return null;const h=+m[1],mi=Math.min(59,+(m[2]||0)),ap=m[3].toLowerCase();return {h:h<1||h>12?12:h,m:mi,ap}}
 const fmtHM=v=>`${v.h}:${String(v.m).padStart(2,"0")} ${v.ap}`;
 function wheel(items,idx,onPick){const w=document.createElement("div");w.className="wheel";w.innerHTML=items.map(x=>`<div class="wi">${x}</div>`).join("");
   let t=0;const pick=()=>{const k=Math.max(0,Math.min(items.length-1,Math.round(w.scrollTop/40)));w.querySelectorAll(".wi").forEach((e,i)=>e.classList.toggle("on",i===k));onPick(k)};
@@ -2581,7 +2583,7 @@ function openEditor(c,d,i,keep){
   dlg.innerHTML=`<form method="dialog" class="edform"><h3>${i>=0?"Edit stop":"Add a stop"}</h3>
    <label>Place or activity<input name="n" value="${esc(st.n)}" placeholder="e.g. Christmas market" required></label>
    <label>Day<select name="day">${CITIES.map(cc=>`<optgroup label="${esc(cc.name)}">${cc.days.map(x=>`<option value="${cc.id}|${x.d}"${cc.id+"|"+x.d===st.day?" selected":""}>${dayOpt(x.d)}${x.d===todayStr()?" (today)":""}</option>`).join("")}</optgroup>`).join("")}</select></label>
-   <div class="trow"><span class="lab">Time</span><button type="button" class="tbtn" id="tBtn">${tv?fmtHM(tv):st.t?esc(st.t):"Set a time"}</button></div>
+   <div class="trow"><span class="lab">Time</span><button type="button" class="tbtn" id="tBtn">${st.t?esc(st.t):"Set a time"}</button></div>
    <div class="wheels" id="wheels" hidden><div class="wbar"></div></div>
    <div class="trow"><span class="lab">Type</span><span class="kindsw" role="group" aria-label="Type">${[[0,"Stop"],[1,"Idea"]].map(k=>`<button type="button" data-kind="${k[0]}" aria-pressed="${!!k[0]===!!st.idea}">${k[1]}</button>`).join("")}</span></div>
    <label>Note<input name="o" value="${esc(st.o)}" placeholder="Optional"></label>
@@ -2594,7 +2596,7 @@ function openEditor(c,d,i,keep){
   let cur=tv||null;
   tb.onclick=()=>{if(!wh.hidden){wh.hidden=true;return}wh.hidden=false;
     if(!wh.querySelector(".wheel")){const v=cur||{h:(parseT(d.d,"12:00 pm")?12:12),m:0,ap:"pm"};cur=cur||v;
-      const H=[1,2,3,4,5,6,7,8,9,10,11,12],M=[...Array(12)].map((_,k)=>k*5),A=["am","pm"];
+      const H=[1,2,3,4,5,6,7,8,9,10,11,12],M=[...new Set([...Array(12)].map((_,k)=>k*5).concat(v.m))].sort((a,b)=>a-b),A=["am","pm"];   // every 5 minutes, plus this stop's own time
       const upd=()=>{tb.textContent=fmtHM(cur);st.t=fmtHM(cur)};
       wh.append(wheel(H,H.indexOf(v.h),k=>{cur.h=H[k];upd()}),wheel(M.map(x=>String(x).padStart(2,"0")),M.indexOf(v.m),k=>{cur.m=M[k];upd()}),wheel(A,A.indexOf(v.ap),k=>{cur.ap=A[k];upd()}));
       const clr=document.createElement("button");clr.type="button";clr.className="wclear";clr.textContent="No time";clr.onclick=()=>{cur=null;st.t="";tb.textContent="Set a time";wh.hidden=true;wh.querySelectorAll(".wheel").forEach(x=>x.remove());clr.remove()};wh.after(clr)}};
@@ -2662,7 +2664,7 @@ function selectDay(ds){selDay=ds;editing=false;hlStop=null;renderCity();drawStop
 function selectCity(id){
   if(typeof panelPos!=="undefined"&&panelPos==="min"&&window.innerWidth<900)setPanel("mid");
   selected=id;editing=false;const c=byId[id],td=todayStr();
-  const tdd=c.days.find(d=>d.d===td);selDay=((tdd&&tdd.s.some(s=>s.num))?tdd:(c.days.find(d=>d.s.some(s=>s.num))||tdd||c.days[0])).d;hlStop=null;
+  const tdd=c.days.find(d=>d.d===td);selDay=(tdd||c.days.find(d=>d.s.some(s=>s.num))||c.days[0]).d;hlStop=null;
   renderStrip();renderCity();drawStops();sizePins();zoomDay();document.getElementById("panel").scrollTop=0;
   if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
@@ -2670,8 +2672,15 @@ function showAll(){selected=null;selDay=null;hlStop=null;renderStrip();renderOve
 
 document.getElementById("allBtn").onclick=showAll;
 document.getElementById("recenter").onclick=()=>selected?zoomDay():zoomAll();
-(function(){const td=parseD(todayStr()),a=parseD(CITIES[0].days[0].d),b=parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d),n=Math.round((td-a)/864e5)+1,tot=Math.round((b-a)/864e5)+1,tc=cityForDate(todayStr());
- document.getElementById("sub").textContent=n===tot?"Welcome home":n<1?`Starts in ${1-n} day${n===0?"":"s"}`:n>tot?"Trip complete":`Day ${n} of ${tot}${tc?", "+tc.name:""}`})();
+function paintSub(){const td=parseD(todayStr()),a=parseD(CITIES[0].days[0].d),b=parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d),n=Math.round((td-a)/864e5)+1,tot=Math.round((b-a)/864e5)+1,tc=cityForDate(todayStr());
+ document.getElementById("sub").textContent=n===tot?"Welcome home":n<1?`Starts in ${1-n} day${n===0?"":"s"}`:n>tot?"Trip complete":`Day ${n} of ${tot}${tc?", "+tc.name:""}`}
+paintSub();
+// if the app stays open past midnight, move on to the new day
+let lastDay=todayStr();
+function newDay(){const td=todayStr(),was=lastDay;if(td===was||document.hidden)return;const ed=document.getElementById("editor");if(editing||ed&&ed.open)return;lastDay=td;paintSub();try{autoSave()}catch(e){}
+  if(selected&&selDay===was){const c=cityForDate(td);if(c){selectCity(c.id);return}}
+  renderStrip();const pn=document.getElementById("panel"),st=pn.scrollTop;if(selected)renderCity();else renderOverview();pn.scrollTop=st}
+setInterval(newDay,20e3);document.addEventListener("visibilitychange",newDay);
 function setMode(m){document.body.classList.toggle("sat",m==="sat");if(proj){drawSat();renderOverlay();queueTiles(true)}document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));try{localStorage.setItem("mapMode",m)}catch(e){}}
 setMode(SET.map==="sat"?"sat":"map");
 document.getElementById("todayBtn").onclick=()=>{const c=cityForDate(todayStr());c?selectCity(c.id):showAll()};
@@ -2765,10 +2774,10 @@ const JOURNEYS=[
  ["riga","tallinn","bus","2026-12-24T07:00+02:00","2026-12-24T11:30+02:00","Lux Express",1],
  ["tallinn","helsinki","ferry","2026-12-27T16:30+02:00","2026-12-27T18:30+02:00","Tallink MyStar"],
  ["helsinki","rovaniemi","night","2027-01-01T19:29+02:00","2027-01-02T07:20+02:00","Santa Claus Express 265",0,[
-   ["night","Santa Claus Express 265","2027-01-01T19:29+02:00","2027-01-02T07:20+02:00","Rovaniemi",null,"",{from:"Helsinki Central Station",toName:"Rovaniemi",toward:"Rovaniemi",via:["Pasila · 7:34 pm","Tikkurila (Vantaa) · 8:28 pm","Riihimäki · 9:14 pm","Hämeenlinna · 9:38 pm","Tampere · 10:31 pm (stops 38 min)","Parkano · 11:59 pm","Seinäjoki · 12:56 am","Kokkola · 2:26 am","Ylivieska · 3:23 am","Oulu · 4:44 am","Kemi · 5:58 am"]}]]],
+   ["night","Santa Claus Express 265","2027-01-01T19:29+02:00","2027-01-02T07:20+02:00","Rovaniemi",null,"",{at:[[24.9335,60.1988,"2027-01-01T19:34+02:00"],[25.044,60.2925,"2027-01-01T20:28+02:00"],[24.7795,60.738,"2027-01-01T21:14+02:00"],[24.472,61.002,"2027-01-01T21:38+02:00"],[23.7731,61.4986,"2027-01-01T22:31+02:00",38],[23.085,62.034,"2027-01-01T23:59+02:00"],[22.844,62.7905,"2027-01-02T00:56+02:00"],[23.133,63.833,"2027-01-02T02:26+02:00"],[24.539,64.0735,"2027-01-02T03:23+02:00"],[25.484,65.0115,"2027-01-02T04:44+02:00"],[24.5735,65.7365,"2027-01-02T05:58+02:00"]],from:"Helsinki Central Station",toName:"Rovaniemi",toward:"Rovaniemi",via:["Pasila · 7:34 pm","Tikkurila (Vantaa) · 8:28 pm","Riihimäki · 9:14 pm","Hämeenlinna · 9:38 pm","Tampere · 10:31 pm (stops 38 min)","Parkano · 11:59 pm","Seinäjoki · 12:56 am","Kokkola · 2:26 am","Ylivieska · 3:23 am","Oulu · 4:44 am","Kemi · 5:58 am"]}]]],
  ["rovaniemi","helsinki","flight","2027-01-05T09:10+02:00","2027-01-05T10:25+02:00","Finnair AY532"],
  ["helsinki","dubai","flight","2027-01-05T15:50+02:00","2027-01-06T00:20+04:00","Emirates EK168"],
- ["dubai","sydney","flight","2027-01-09T10:15+04:00","2027-01-10T07:15+11:00","Emirates EK412",1]];
+ ["dubai","sydney","flight","2027-01-09T10:15+04:00","2027-01-10T07:00+11:00","Emirates EK412"]];
 Object.assign(TZ,{salzburg:"Europe/Vienna",vienna:"Europe/Vienna"});
 if(WHO==="poppy"){const fj=(a,b)=>JOURNEYS.find(j=>j[0]===a&&j[1]===b);
   JOURNEYS.splice(0,JOURNEYS.length,
@@ -2841,7 +2850,13 @@ function wireTrip(i){const b=document.getElementById("tjMap");if(b)b.onclick=()=
 function legList(j,R){if(j._L)return j._L;let a=0;
   return j._L=j[7].map((l,i,A)=>{const o={mode:l[0],name:l[1],dep:Date.parse(l[2]),arr:Date.parse(l[3]),to:l[4],pl:l[6]||"",a0:a};
     o.a1=i===A.length-1?R.km:alongRoute(R,l[5]).a;a=o.a1;return o})}
+// how late the train is, worked out from its timetable: [place, time, minutes it waits there]
+function lateBy(l,R,qa,now){const S=[{a:0,arr:l.dep,dep:l.dep},...l.x.at.map(p=>({a:alongRoute(R,p).a,arr:Date.parse(p[2]),dep:Date.parse(p[2])+(p[3]||0)*6e4})),{a:R.km,arr:l.arr,dep:l.arr}];
+  const k=S.find(s=>Math.abs(s.a-qa)<2.5);if(k)return now>k.dep?now-k.dep:Math.min(0,now-k.arr+10*6e4);
+  const i=Math.max(1,S.findIndex(s=>s.a>qa)),A=S[i-1],B=S[i];return now-(A.dep+(qa-A.a)/Math.max(.1,B.a-A.a)*(B.arr-A.dep))}
 function legText(j,R,now,gps,qa,moving,tz){
+  const lt0=j[7]&&j[7].length===1&&(j[7][0][7]||{}).at&&gps&&now>=Date.parse(j[3])?lateBy({dep:Date.parse(j[3]),arr:Date.parse(j[4]),x:j[7][0][7]},R,qa,now):null;
+  if(lt0>150*6e4)gps=false;   // that far behind means this phone isn't on the train, or its location is old
   const L=legList(j,R),last=L.length-1,T=ms=>fmtT(ms,tz),dest=placeOf(j[1]).n;
   // by the clock...
   let i=L.findIndex(l=>now<l.arr);if(i<0)i=last;
@@ -2855,6 +2870,7 @@ function legText(j,R,now,gps,qa,moving,tz){
   // when this train gets in: worked out from your position and its booked speed
   let legEta=l.arr;if(gps&&!wait&&now>=l.dep-2*60e3&&qa>l.a0-1){const v=(l.a1-l.a0)/(l.arr-l.dep);if(v>0)legEta=Math.max(l.arr,Math.max(now,l.dep)+Math.max(0,l.a1-qa)/v)}
   // trains go faster on some stretches than others, so only say "late" when it's clearly late
+  if(lt0!=null&&gps)legEta=l.arr+(lt0>=10*6e4?lt0:0);
   const lateM=Math.round((legEta-l.arr)/60e3),lateTxt=gps&&!wait&&now>=l.dep?(lateM<5?"on time":`about ${lateM} min late`):"";
   const ch=L.length-1;let title,sub,ic={train:"🚆",night:"🚆",bus:"🚌",ferry:"⛴️",flight:"✈️"}[l.mode]||"🚆";
   if(now<L[0].dep&&!(gps&&qa>2)){const m=Math.round((L[0].dep-now)/60e3);title=`${MODE[j[2]]||"Journey"} to ${dest}`;
