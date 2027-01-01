@@ -1235,7 +1235,7 @@ header h1,.head h2,.daytitle,.tl .city span:first-child,.sheethead h3,.setgrp h4
 (function(){
   const el=document.getElementById("splash"),de=document.documentElement,pad=n=>String(n).padStart(2,"0");
   const today=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
-  const holi=()=>{const d=today(),md=d.slice(5);let seen="";try{seen=localStorage.getItem("introSeen1")||""}catch(e){}return (md==="12-25"||md==="01-01")&&seen!==d};
+  const holi=()=>{const d=today(),md=d.slice(5);let seen="";try{seen=localStorage.getItem("introSeen2")||""}catch(e){}return (md==="12-25"||md==="01-01")&&seen!==d};
   let recent=false;try{recent=Date.now()-(+sessionStorage.getItem("splashAt")||0)<8000}catch(e){}
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ready=()=>new Promise(r=>{if(window.__appReady)r();else addEventListener("appready",r,{once:true})});
@@ -1306,7 +1306,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=147;
+const APPV=148;
 // ---------- when something can't load: why, and what to do about it ----------
 // WHY keeps the last failure of each part. k is the reason:
 // off = no internet, weak = connected but nothing gets through, slow, busy = asked too often, down = the website has a fault, gone, deny,
@@ -3121,7 +3121,7 @@ function setSeg(k,opts){return `<div class="setseg">${opts.map(([v,l])=>`<button
 const setRow=(label,k,opts,hint)=>`<div class="setrow"><span>${label}</span>${setSeg(k,opts)}${hint?`<p class="sethint">${hint}</p>`:""}</div>`;
 AGAIN.fonts=()=>new Promise(r=>{moreFonts();setTimeout(()=>{if(sheetOpen("settings"))renderSheet();r()},2500)});
 function settingsSheet(){if(!window.__noFonts)moreFonts();else moreFonts();const v=sayPref();return `
-  <div class="setgrp"><h4>Fun</h4><button type="button" class="savebtn" id="setGames">🎮 Play games</button><div id="gmWhy"></div><p class="sethint">26 games made for this trip. Play online with the family, see the family leaderboard, and get a new Jingle Words every day. Most work offline.</p><button type="button" class="savebtn" id="setShow" ${todayStr()>="2026-12-25"?"":"hidden"} onclick="closeSheet();playIntro(\'xmas\',{ds:\'2026-12-25\'})">🎁 Play the Christmas show</button></div>
+  <div class="setgrp"><h4>Fun</h4><button type="button" class="savebtn" id="setGames">🎮 Play games</button><div id="gmWhy"></div><p class="sethint">26 games made for this trip. Play online with the family, see the family leaderboard, and get a new Jingle Words every day. Most work offline.</p><button type="button" class="savebtn" id="setShow" ${todayStr()>="2026-12-25"?"":"hidden"} onclick="closeSheet();playIntro(\'xmas\',{ds:\'2026-12-25\'})">🎁 Play the Christmas show</button><button type="button" class="savebtn" id="setShowNY" ${todayStr()>="2027-01-01"?"":"hidden"} onclick="closeSheet();playIntro(\'ny\',{ds:\'2027-01-01\'})">🎆 Play the New Year show</button></div>
   <div class="setgrp"><h4>Whose trip</h4><div class="setseg"><button type="button" data-who="family" class="${WHO==="family"?"on":""}">Family</button><button type="button" data-who="poppy" class="${WHO==="poppy"?"on":""}">Grandma &amp; Poppy</button></div></div>
   <div class="setgrp"><h4>Style</h4><div class="stys">${STYLES.map(s=>`<button type="button" data-sty="${s[0]}" aria-pressed="${(SET.style||"classic")===s[0]}"><i aria-hidden="true" style="background:${s[2]};color:${s[3]};--r:${s[4]};font-family:${s[5]},system-ui;font-weight:${s[6]}">Aa</i>${s[1]}</button>`).join("")}</div><p class="sethint">Only changes this phone. Each style has a light and a dark version.</p>${window.__noFonts?whyBox("Some lettering didn’t load.",`The styles still work, but they’ll look plainer. ${navigator.onLine===false?"Your phone has no internet.":"The app’s website didn’t send it."}`,"fonts"):""}</div>
     <div class="setgrp"><h4>Look</h4>
@@ -3563,7 +3563,7 @@ function loadData(){const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};
 // ---------- holiday intro: plays the first time the app is opened on Christmas Day and New Year's Day ----------
 // Uses each phone's own date, so family at home see it on their own Christmas morning.
 (function(){
-  const KEY="introSeen1",HOLI={"12-25":"xmas","01-01":"ny"},START=CITIES[0].days[0].d,TOTAL=Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(START))/864e5)+1;
+  const KEY="introSeen2",HOLI={"12-25":"xmas","01-01":"ny"},START=CITIES[0].days[0].d,TOTAL=Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(START))/864e5)+1;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pad=n=>String(n).padStart(2,"0");
   const dstr=t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
@@ -3973,14 +3973,18 @@ function loadData(){const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};
 
   // wait until the map has finished loading, so the phone isn't busy and the animation runs smoothly
   const afterReady=fn=>{if(window.__appReady)fn();else addEventListener("appready",()=>fn(),{once:true})};
+  // it only counts as seen after 5 seconds on the screen, or once someone closes it. So if the app refreshes or goes to the background first, it plays next time
+  function watch(ds){let n=0;const iv=setInterval(()=>{if(running&&(document.hidden||++n<5))return;clearInterval(iv);markSeen(ds)},1000)}
+  let soon=false;
   function check(){
-    if(running)return;const now=new Date(),ds=dstr(now),md=ds.slice(5),kind=HOLI[md];
-    if(!kind||seen()===ds)return;if(kind==="xmas")try{if(santaMod().waiting())return}catch(e){}markSeen(ds);afterReady(()=>kind==="xmas"&&!reduce?showXmas(ds):build(kind,ds));
+    if(running||soon||document.hidden)return;const now=new Date(),ds=dstr(now),md=ds.slice(5),kind=HOLI[md];
+    if(!kind||seen()===ds)return;if(kind==="xmas")try{if(santaMod().waiting())return}catch(e){}
+    soon=true;afterReady(()=>{soon=false;if(running||document.hidden)return;if(kind==="xmas"&&!reduce)showXmas(ds);else build(kind,ds);watch(ds)});
   }
   // live countdown if the app is open as the year ends
   setInterval(()=>{if(running||document.visibilityState!=="visible")return;const now=new Date();
     if(now.getMonth()===11&&now.getDate()===31&&now.getHours()===23&&now.getMinutes()===59&&now.getSeconds()>=50){
-      const mid=new Date(now.getFullYear()+1,0,1,0,0,0),nds=dstr(mid);if(seen()===nds)return;markSeen(nds);build("ny",nds,{until:mid.getTime()})}},1000);
+      const mid=new Date(now.getFullYear()+1,0,1,0,0,0),nds=dstr(mid);if(seen()===nds)return;build("ny",nds,{until:mid.getTime()});watch(nds)}},1000);
 
   // fetch the intro fonts now (while online) so they're saved for Christmas and New Year even without internet
   setTimeout(()=>{try{document.fonts.load('italic 500 40px "Cormorant Garamond"');0}catch(e){}},4000);
@@ -3995,7 +3999,9 @@ function loadData(){const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};
 // updates: when a new version is uploaded, swap to it straight away (one quick reload) instead of waiting for the next open
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;swap()}});
+  // never cut off the Christmas or New Year show: wait until it has finished
+  const swap=()=>{if(document.getElementById("intro"))setTimeout(swap,1000);else location.reload()};
   onLoaded(()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{}));
 }
 
