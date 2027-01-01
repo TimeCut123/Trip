@@ -75,7 +75,9 @@ function setName(v){v=String(v||"").replace(/[^\p{L}\p{N} .'-]/gu,"").trim().sli
 function migrate(){if(LS.get("gm_v79",0))return;LS.set("gm_v79",1);const n=myName();if(!n)return;const sx=meK();
   const mv=k=>{try{const v=localStorage.getItem(k);if(v!=null){if(localStorage.getItem(k+sx)==null)localStorage.setItem(k+sx,v);localStorage.removeItem(k)}}catch(e){}};
   GAMES.forEach(g=>mv("gm_"+g.id));mv("jw_day");mv("jw_stats");addName(n)}
-function famGet(path){if(!famOK()||navigator.onLine===false)return Promise.resolve(null);return fetch(`${FB}/families/${FAM}/games/${path}.json`).then(r=>r.ok?r.json():null).catch(()=>null)}
+// gWhy = why the last family download failed ("" if it worked)
+let gWhy="";
+function famGet(path){if(!famOK())return Promise.resolve(null);return netGet(`${FB}/families/${FAM}/games/${path}.json`).then(j=>{gWhy="";return j}).catch(async e=>{gWhy=whyTxt(await whyOf(e),"The family’s shared storage")[0];return null})}
 function famPut(path,v){if(!famOK()||!(v&&v.n||myName()))return;fetch(`${FB}/families/${FAM}/games/${path}.json`,{method:"PUT",body:JSON.stringify(v)}).catch(()=>{})}
 let FAMB={},famAt=0;
 function famLoad(){if(Date.now()-famAt<15000)return;famAt=Date.now();famGet("best").then(j=>{if(j&&typeof j==="object"){FAMB=j;syncUp();paintCrowns()}})}
@@ -189,7 +191,7 @@ function board(){stop();cur=null;inBoard=true;dlg.querySelector(".gm-play").hidd
       <h4 class="gm-cat">🎮 Every game</h4><div class="lb-grid">${cards}</div></div>`};
   render();
   Promise.all([famGet("best"),famGet(`jw/${dayKey()}`)]).then(([b,j])=>{if(b&&typeof b==="object"){FAMB=b;famAt=Date.now()}jw=j;
-    note=b===null&&navigator.onLine===false?"You’re offline, so these may not be the newest scores.":"Up to date.";if(b)syncUp();render()})}
+    note=gWhy?`These may not be the newest scores. ${gWhy}`:"Up to date.";if(b)syncUp();render()})}
 function play(id,opts){migrate();inBoard=false;inHub=false;E.hideScore=false;if(!(opts&&opts.mp)){E.mp=null;const st=stage.parentNode.querySelector(".mp-strip");if(st)st.hidden=true}const g=GAMES.find(x=>x.id===id);if(!g)return;stop();ov.hidden=true;E.state="ready";palette();FX=[];shakeT=0;dlg.querySelector(".gm-list").hidden=true;const pl=dlg.querySelector(".gm-play");pl.hidden=false;
   dlg.querySelector(".gm-title").textContent=g.name;hudTitle.textContent=(E.mp&&g.mpScoreName)||g.scoreName||"Score";cur=g;
   domEl.hidden=!g.dom;cv.hidden=!!g.dom;hudEl.hidden=g.hud===false;domEl.innerHTML="";domEl.className="gm-dom"+(g.dom?" gm-"+g.id:"");
@@ -250,7 +252,7 @@ function hub(){stop();mpLeave();cur=null;inBoard=false;inHub=true;dlg.querySelec
   const inp=L.querySelector(".gm-name");if(inp){const save=()=>{if(inp.value.trim()&&setName(inp.value))hub()};inp.addEventListener("change",save);inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur()})}
   L.querySelectorAll(".gm-tile").forEach(b=>b.onclick=()=>{const g=GAMES.find(x=>x.id===b.dataset.g);if(!myName()){const i=L.querySelector(".gm-name");if(i)i.focus();return}mpCreate(g)});
   const box=L.querySelector(".mp-open");if(off){box.innerHTML=`<p class="lb-none">No internet.</p>`;return}
-  let cleaned=false;RS=fbStream("",rooms=>{if(!inHub||!box.isConnected)return;if(rooms===undefined){box.innerHTML=`<p class="lb-none">Couldn’t reach the family games. Check your internet.</p>`;return}
+  let cleaned=false;RS=fbStream("",rooms=>{if(!inHub||!box.isConnected)return;if(rooms===undefined){whyOf(netErr({lost:1})).then(w=>{if(box.isConnected&&!box.querySelector(".gm-tile"))box.innerHTML=`<p class="lb-none">Couldn’t load the family’s games. ${whyLong(w,"The family’s shared storage")}</p>`});return}
     const now=Date.now(),list=Object.entries(rooms||{}).filter(([c,r])=>r&&typeof r==="object"&&GAMES.some(g=>g.id===r.g));
     if(!cleaned){cleaned=true;list.forEach(([c,r])=>{if(now-(+r.made||0)>864e5){fbDo("/"+c,"DELETE");fetch(`${fbBase()}/families/${FAM}/games/live/${c}.json`,{method:"DELETE"}).catch(()=>{})}})}
     const open=list.filter(([c,r])=>now-(+r.made||0)<6*36e5&&mpPlayers(r).some(([id,v])=>fresh(v))).sort((a,b)=>(+b[1].made||0)-(+a[1].made||0));
@@ -261,7 +263,7 @@ function hub(){stop();mpLeave();cur=null;inBoard=false;inHub=true;dlg.querySelec
 function mpCreate(g){const code=String(1000+Math.floor(Math.random()*9000)),now=Date.now();
   fbDo("/"+code,"PUT",{g:g.id,host:myId(),made:now,st:"lobby",r:0,seed:Math.floor(Math.random()*1e9),p:{[myId()]:{n:myName(),t:now,j:now}}}).then(ok=>{if(ok===null){mpErr();return}lobby(code)})}
 function mpJoin(code){const now=Date.now();fbDo(`/${code}/p/${myId()}`,"PATCH",{n:myName(),t:now,j:now}).then(ok=>{if(ok===null){mpErr();return}lobby(code)})}
-function mpErr(){const L=dlg.querySelector(".gm-list"),b=L.querySelector(".mp-open");if(b)b.innerHTML=`<p class="lb-none">⚠️ Couldn’t connect. Check your internet and try again.</p>`}
+function mpErr(){const L=dlg.querySelector(".gm-list"),b=L.querySelector(".mp-open");if(b)whyOf(netErr({lost:1})).then(w=>{b.innerHTML=`<p class="lb-none">⚠️ Couldn’t connect. ${whyLong(w,"The family’s shared storage")}</p>`})}
 // ---- waiting room ----
 function lobby(code){if(RS){RS.close();RS=null}inHub=false;MP={code,room:null,live:false,round:0,hb:0,es:null};const me=myId();GH={};liveStart(code);
   MP.hb=setInterval(()=>{if(MP)fbDo(`/${MP.code}/p/${me}`,"PATCH",{t:Date.now()})},8000);
@@ -286,7 +288,7 @@ function mpGo(){if(!MP||!MP.room)return;const room=MP.room,now=Date.now(),ps=mpP
   const g=GAMES.find(x=>x.id===room.g)||{},n=g.mpMax||2,prev=go0.seats||[],base=ps.slice(0,n),rr=(+go0.r||0)+1;
   // 2 players swap who goes first each game; with more players the first turn moves round the table
   const seats=n===2?(prev.length===2&&ps.includes(prev[0])&&ps.includes(prev[1])?[prev[1],prev[0]]:base):base.map((_,i)=>base[(i+rr)%base.length]);upd.go={r:(+go0.r||0)+1,seed:Math.floor(Math.random()*1e9),at:now+3500,seats};
-  ps.forEach(id=>{upd[`p/${id}/sc`]=0;upd[`p/${id}/out`]=0;upd[`p/${id}/won`]=0});fbDo("/"+MP.code,"PATCH",upd).then(ok=>{if(ok===null)alert("Couldn’t start. Check your internet.")})}
+  ps.forEach(id=>{upd[`p/${id}/sc`]=0;upd[`p/${id}/out`]=0;upd[`p/${id}/won`]=0});fbDo("/"+MP.code,"PATCH",upd).then(ok=>{if(ok===null)whyOf(netErr({lost:1})).then(w=>alert("Couldn’t start. "+whyLong(w,"The family’s shared storage")))})}
 function mpLeave(){if(RS){RS.close();RS=null}inHub=false;if(!MP)return;const m=MP;MP=null;E.mp=null;clearInterval(m.hb);if(m.es)m.es.close();GR=Math.random;const st=stage&&stage.parentNode.querySelector(".mp-strip");if(st)st.hidden=true;const gd=stage&&stage.querySelector(".mp-ghosts");if(gd)gd.hidden=true;
   const others=mpPlayers(m.room).filter(([id,v])=>id!==myId()&&fresh(v));liveStop(!others.length);GH={};if(!others.length)fbDo("/"+m.code,"DELETE");else fbDo(`/${m.code}/p/${myId()}`,"DELETE")}
 // ---- playing ----
@@ -1087,7 +1089,7 @@ const WORD={id:"words",name:"Jingle Words",icon:"🎄",introOnce:true,cat:"brain
     box.innerHTML=`<p class="jw-dh">Family today</p><p class="jw-fh">Loading…</p>`;
     famGet(`jw/${dayKey()}`).then(j=>{if(!box.isConnected)return;const rows=jwUniq(Object.values(j||{})),me=myName().toLowerCase();
       if(s.over&&s.mode==="daily"&&!rows.some(r=>r.n.toLowerCase()===me))rows.push({n:myName()||"Me",g:s.won?s.rows.length:0,r:s.res.map(r=>r.join("")).join("")});
-      if(!rows.length){box.innerHTML=`<p class="jw-dh">Family today</p><p class="jw-fh">${j===null&&navigator.onLine===false?"Connect to the internet to see the family’s results.":"Nobody else has finished today’s word yet."}</p>`;return}
+      if(!rows.length){box.innerHTML=`<p class="jw-dh">Family today</p><p class="jw-fh">${j===null&&gWhy?`Couldn’t load the family’s results. ${gWhy}`:"Nobody else has finished today’s word yet."}</p>`;return}
       rows.sort((a,b)=>(a.g||9)-(b.g||9));const col={c:"var(--c)",p:"var(--p)",a:"var(--a)"};
       box.innerHTML=`<p class="jw-dh">Family today</p>`+rows.map(r=>`<div class="jw-fr"><b>${esc(r.n)}</b><span class="jw-mini">${(r.r.match(/.{1,5}/g)||[]).map(row=>`<i>${row.split("").map(x=>`<u style="background:${col[x]}"></u>`).join("")}</i>`).join("")}</span><em>${r.g?r.g+"/6":"X/6"}</em></div>`).join("")})},
   showHelp(){const s=this;s.end.innerHTML=`<div class="jw-card"><h3>How to play</h3><p class="jw-howp">${s.how}</p><div class="jw-btns"><button type="button" class="jw-close">Got it</button></div></div>`;s.end.hidden=false;
@@ -1425,7 +1427,7 @@ const PIN={id:"pin",name:"Pin the City",icon:"📍",cat:"online",online:true,col
     else ghostCard(c,k,n,70,14,(c,x,y)=>ghTxt(c,g.i>=g.n?"finished":`city ${Math.min(g.i+1,g.n)}/${g.n}`,x,y+7,11),{x:W-90,y:s.top+6},g.dead)},
   draw(c){const s=this;c.fillStyle=P.dark?"#1d2228":"#dfe6ec";c.fillRect(0,0,W,H);c.save();c.beginPath();c.rect(0,s.top,s.mw,s.mh);c.clip();
     const loading=drawMap(c,T_GRAY,s.cx,s.cy,s.zoom,s.mw,s.mh,16,0,s.top);c.restore();
-    if(tileErr>3&&!tileOK)txtO(c,"The map needs internet 🌐",W/2,s.top+s.mh/2,16,"#fff","rgba(0,0,0,.5)",800);
+    if(tileErr>3&&!tileOK)txtO(c,navigator.onLine===false?"No internet, so no map 🌐":"The map website isn’t answering 🌐",W/2,s.top+s.mh/2,16,"#fff","rgba(0,0,0,.5)",800);
     else if(loading&&!tileOK)txt(c,"Loading map…",W/2,s.top+s.mh/2,15,P.muted,600);
     const q=s.qs[s.i];c.fillStyle=P.dark?"#241f1a":"#fffaf2";c.fillRect(0,0,W,s.top);c.fillStyle=P.line;c.fillRect(0,s.top-1,W,1);
     if(q){txt(c,`City ${Math.min(s.i+1,10)} of 10`,W/2,15,11,P.muted,700);txt(c,`${q[1]} Where is ${q[0]}?`,W/2,40,Math.min(22,W/16),P.ink,800)}
@@ -1474,7 +1476,7 @@ const SPY={id:"spy",name:"Sky Spy",icon:"🛰️",cat:"online",online:true,dom:t
   render(dt){const s=this,r=s.rounds[s.i];if(!r)return;if(Math.abs(s.z-s.tz)>.01){s.z+=(s.tz-s.z)*Math.min(1,dt*2.6);s.dirty=1}
     if(!s.dirty&&!s.loading)return;const c=s.cx2;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle="#22303d";c.fillRect(0,0,s.w,s.h);
     s.loading=drawMap(c,T_SAT,MX(r[3]),MY(r[2]),s.z,s.w,s.h,18);s.dirty=0;
-    const ld=s.el.querySelector(".spy-load");ld.hidden=!s.loading||tileOK>0&&s.loading<4;if(tileErr>3&&!tileOK){ld.hidden=false;ld.textContent="The photos need internet 🌐"}
+    const ld=s.el.querySelector(".spy-load");ld.hidden=!s.loading||tileOK>0&&s.loading<4;if(tileErr>3&&!tileOK){ld.hidden=false;ld.textContent=navigator.onLine===false?"No internet, so the photos can’t load 🌐":"The photo website isn’t answering 🌐"}
     if(s.answered&&s.z<12.5){pinMark(c,s.w/2,s.h/2,"#d0312d",28)}},
   draw(){}};
 

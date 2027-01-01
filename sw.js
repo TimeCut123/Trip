@@ -1,8 +1,8 @@
 // Trip Map offline support
-const V="trip-v146", CORE=["index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v147", CORE=["index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=9000;let puts=0;
 // Big files that hardly ever change stay on the phone between updates. The code after each name is its fingerprint: it's only downloaded again when that changes
-const KEEP="trip-keep", BIG={"map-data.json":"5f5d2a4817b0a50d","libs.js":"e143e97439e84292","games.js":"ed0901af8652386e","fonts.css":"7cab7181fefbd2ea"}, MUST=["map-data.json","libs.js"];
+const KEEP="trip-keep", BIG={"map-data.json":"5f5d2a4817b0a50d","libs.js":"e143e97439e84292","games.js":"8b2c18903c1cf888","fonts.css":"7cab7181fefbd2ea"}, MUST=["map-data.json","libs.js"];
 const TYPE={json:"application/json",js:"text/javascript",css:"text/css"};
 const mark=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join("");
 async function keepBig(){const c=await caches.open(KEEP),old=(await caches.keys()).filter(k=>/^trip-v\d+$/.test(k)&&k!==V);
@@ -44,8 +44,7 @@ self.addEventListener("fetch",e=>{
         if(res.ok){c.put(r.url,res.clone());if(++puts%500===0)trim()}return res}catch(err){return new Response("",{status:504})}}));return}
   if(/fonts\.(googleapis|gstatic)\.com/.test(u.host)){
     e.respondWith(caches.open("trip-x").then(async c=>{const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);c.put(r,res.clone());return res}));return}
-  if(u.host==="api.open-meteo.com"||u.host==="archive-api.open-meteo.com"||u.host==="open.er-api.com"){
-    e.respondWith(fetch(r).then(res=>{const cl=res.clone();caches.open("trip-x").then(c=>c.put(r,cl));return res}).catch(()=>caches.match(r)));return}
+  // weather and exchange rates go straight to the website. The app keeps its own copy and says how old it is
 });
 // northern lights alerts. The push itself is empty: the words are fetched from the family's shared data, with plain words ready if that fails
 async function pushCfg(){try{const r=await (await caches.open("trip-x")).match("push-cfg");return r?await r.json():null}catch(e){return null}}

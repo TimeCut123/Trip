@@ -54,7 +54,7 @@ if((q||(app&&localStorage.getItem("who2")))!=="poppy")return;if(!q)history.repla
 var b=location.origin+location.pathname.replace(/[^/]*$/,""),m={name:"Grandma & Poppy\u2019s Europe Trip",short_name:"Our Trip",start_url:b+"?trip=poppy",scope:b,display:"standalone",background_color:"#2a2521",theme_color:"#2a2521",icons:[{src:b+"icon-192.png",sizes:"192x192",type:"image/png"},{src:b+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
 var l=document.querySelector('link[rel="manifest"]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
 var t=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(t)t.content="Our Trip";document.title="Grandma & Poppy\u2019s Europe Trip"}catch(e){}})();</script><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trip Map"><meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181512" media="(prefers-color-scheme: dark)"><script>/* the fonts for the other styles are in their own file, read only when one of them is used */
-function moreFonts(){if(document.getElementById("mfonts"))return;var l=document.createElement("link");l.id="mfonts";l.rel="stylesheet";l.href="fonts.css";l.onerror=function(){l.remove()};document.head.appendChild(l)}
+function moreFonts(){if(document.getElementById("mfonts"))return;var l=document.createElement("link");l.id="mfonts";l.rel="stylesheet";l.href="fonts.css";l.onerror=function(){l.remove();window.__noFonts=1};l.onload=function(){window.__noFonts=0};document.head.appendChild(l)}
 /* settings: light/dark and text size, before anything paints */
 try{var S0=JSON.parse(localStorage.getItem("set1")||"{}"),R0=document.documentElement;var BAR0={"winter": ["#f4f8fc", "#0a1524"], "classic": ["#f6f1e9", "#181512"], "christmas": ["#f0f6f1", "#0a1c12"], "aurora": ["#f4f2fc", "#0a081c"], "candy": ["#fff3f6", "#210a15"], "simple": ["#ffffff", "#000000"]},paintBar=function(s){var b=BAR0[s.style]||BAR0.classic;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m,i){m.content=b[s.theme==="dark"?1:s.theme==="light"?0:i];if(s.theme==="dark"||s.theme==="light")m.removeAttribute("media");else m.media="(prefers-color-scheme: "+(i?"dark":"light")+")"})};if(S0.style==="winter")delete R0.dataset.style;else if(BAR0[S0.style])R0.dataset.style=S0.style;if(S0.theme==="light"||S0.theme==="dark")R0.dataset.theme=S0.theme;paintBar(S0);if(S0.style&&S0.style!=="classic"&&S0.style!=="simple")moreFonts();if(S0.size==="large")R0.dataset.size="large"}catch(e){}</script><link rel="preload" href="map-data.json" as="fetch" crossorigin><title>Europe Trip Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1213,6 +1213,18 @@ header h1,.head h2,.daytitle,.tl .city span:first-child,.sheethead h3,.setgrp h4
 .nlkd{display:grid;grid-template-columns:6.6rem 1fr;gap:.7rem;padding:.7rem 0;border-bottom:1px solid var(--border)}.nlkd b{font-weight:600;line-height:1.25}.nlkd b small{display:block;margin-top:.15rem;color:var(--muted);font-weight:400;font-size:.85rem}.nlkd>div{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.nlkd i{display:flex;flex-direction:column;justify-content:flex-end;height:66px;font-style:normal;text-align:center}.nlkd u{display:block;flex:none;max-height:48px;margin-top:auto;border-radius:4px 4px 0 0}.nlkd i small{height:18px;color:var(--muted);font-size:.72rem;line-height:18px}
 .hg{margin:.9rem 0;padding:1.1rem 1.25rem;border-radius:22px;background:linear-gradient(120deg,#8f1d24 0,#5b1520 48%,#16345f 100%);color:#fff}.hg small{display:flex;align-items:center;gap:.4rem;font-size:.9rem;color:#ffe3d6}.hg small i{width:9px;height:9px;border-radius:50%;background:#ff5a4e;animation:hgl 1.4s ease-in-out infinite}@keyframes hgl{50%{opacity:.25}}.hgt{display:grid;grid-template-columns:1fr 1fr;margin:.5rem 0 .3rem}.hgt>div:last-child{text-align:right}.hgt b{display:block;font-size:1.1rem;font-weight:600}.hgt strong{display:block;font-size:3.4rem;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}.hg p{margin:.2rem 0 0;font-weight:500}.hgt button{width:52px;height:48px;margin:.4rem .4rem 0 0;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font:600 1.5rem/1 inherit;font-size:1.5rem}.hgt>div:last-child button{margin:.4rem 0 0 .4rem}.hg ol{list-style:none;margin:.8rem 0 0;padding:.5rem 0 0;border-top:1px solid rgba(255,255,255,.25)}.hg li{display:grid;grid-template-columns:3.4rem 1fr auto;padding:.25rem 0}.hg time{color:#ffe3d6;font-variant-numeric:tabular-nums}.hg em{font-style:normal;color:#ffe3d6}.hg.goal{animation:hgg .7s ease-in-out 4}@keyframes hgg{50%{box-shadow:0 0 0 7px #ffcf6b}}@media (prefers-reduced-motion:reduce){.hg.goal,.hg small i{animation:none}}
 #hgTop{display:inline-block;margin-top:.4rem;padding:.35rem .75rem .4rem;border-radius:13px;background:linear-gradient(110deg,#8f1d24,#5b1520 55%,#16345f);color:#fff;line-height:1.25;white-space:nowrap}#hgTop[hidden]{display:none}#hgTop b{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums}#hgTop span{display:block;font-size:.8rem;color:#ffe3d6}#hgTop.goal{animation:hgg .7s ease-in-out 4}.hgon header{align-items:flex-start}.hgon #mapmsg{top:calc(env(safe-area-inset-top,0px) + 124px)}
+/* notes that explain why something is missing */
+.whyn{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem .9rem;margin:.8rem 0;padding:.9rem 1rem;border-radius:18px;background:var(--chip);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:left}
+.whyn>p,.nl .whyn>p{margin:0;flex:1 1 13rem;min-width:0;overflow-wrap:anywhere}.whyn small{display:block;margin-top:.25rem;font-size:.82rem;color:var(--muted)}
+.whyn>button,.nl .whyn>button{flex:none;min-height:44px;padding:.55rem 1.05rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}.whyn>button:disabled{opacity:.6}
+#fxWhy{grid-column:1/-1}.whyn.tall{flex-direction:column;align-items:flex-start}.whyn.tall>p{flex:none;width:100%}.whyn.tall span{display:block;margin-top:.4rem}
+.whyl{display:block;margin:.35rem 0 0;font-size:.85rem;line-height:1.4;color:var(--muted)}
+.now .whyl{color:inherit;opacity:.8}
+#mapmsg{white-space:normal;width:max-content;max-width:calc(100vw - 2rem);line-height:1.35}
+.nlvid>span{align-content:center}.nlvid span small{display:block;max-width:19rem;margin:-.25rem auto .8rem;font-size:.9rem;line-height:1.4;opacity:.85}
+.locate.warn::after{content:"!";position:absolute;top:-2px;right:-2px;width:17px;height:17px;border-radius:50%;background:#c4203f;color:#fff;font:700 12px/17px system-ui,sans-serif;text-align:center}
+#toast{width:max-content;max-width:min(calc(100% - 2rem),26rem);line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#fault:empty,#sheetFault:empty{display:none}#fault,#sheetFault{padding:0 1.1rem}
 </style>
 </head>
 <body>
@@ -1274,11 +1286,11 @@ header h1,.head h2,.daytitle,.tl .city span:first-child,.sheethead h3,.setgrp h4
   <div id="mapwrap"><svg id="map" role="img" aria-label="Trip map"></svg><button type="button" id="mapmsg" hidden></button><button type="button" class="locate compassbtn" id="compassBtn" aria-label="Show which way I’m facing" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 5.5l2.6 6.5H9.4z" fill="currentColor" stroke="none"/><path d="M12 18.5l-2.6-6.5h5.2z" stroke-linejoin="round"/></svg></button><button type="button" class="locate" id="locate" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 21l8-4 8 4z" transform="rotate(30 12 12)"/></svg></button><button type="button" class="recenter" id="recenter" aria-label="Recenter map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="credit">Imagery: NASA Blue Marble</div><div class="attrib" id="attrib"></div><div class="hint">Too close for this view. Tap Satellite on a stop for a sharp one</div></div>
   <div id="side"><div class="grabzone" id="grab" role="button" tabindex="0" aria-label="Expand or collapse the details"><div class="grab"></div></div>
     <nav class="scroller" id="strip" aria-label="Cities"></nav>
-    <section id="panel" aria-live="polite"><div class="inner" id="content"></div></section>
+    <section id="panel" aria-live="polite"><div id="fault"></div><div class="inner" id="content"></div></section>
   </div>
 </main>
 <dialog id="editor" class="editor"></dialog>
-<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"><div class="sheethead"><h3 id="sheetTitle"></h3><button type="button" id="sheetClose" aria-label="Close">✕</button></div><div id="sheetBody"></div></dialog>
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"><div class="sheethead"><h3 id="sheetTitle"></h3><button type="button" id="sheetClose" aria-label="Close">✕</button></div><div id="sheetFault"></div><div id="sheetBody"></div></dialog>
 
 <script id="appcode" type="text/x-app">
 const onLoaded=fn=>{if(document.readyState==="complete")setTimeout(fn,0);else window.addEventListener("load",fn)};
@@ -1294,7 +1306,66 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=146;
+const APPV=147;
+// ---------- when something can't load: why, and what to do about it ----------
+// WHY keeps the last failure of each part. k is the reason:
+// off = no internet, weak = connected but nothing gets through, slow, busy = asked too often, down = the website has a fault, gone, deny,
+// odd = an answer the app can't read, empty = nothing to show, none = no answer, and the phone won't say why, wait = still trying, bug = a fault in the app
+const WHY={},AGAIN={},WHO_WX="The weather website",WHO_NOAA="NOAA’s space weather website",WHO_FMI="The Finnish weather service’s website",WHO_FAM="The family’s shared storage",WHO_APP="The app’s website",WHO_MAP="The street map website";
+const netErr=o=>Object.assign(new Error("net"),o);
+let netAt=0,netWas=true,netChk=null;
+// a phone can say it's connected when nothing gets through. So ask two websites that are nearly always up
+function netReal(){if(navigator.onLine===false)return Promise.resolve(false);if(Date.now()-netAt<15e3)return Promise.resolve(netWas);
+  return netChk||(netChk=(async()=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),7000);let ok=false;
+    try{ok=await Promise.any([fetch("sw.js?fresh="+Date.now(),{method:"HEAD",cache:"no-store",signal:c.signal}),fetch("https://www.google.com/generate_204",{mode:"no-cors",cache:"no-store",signal:c.signal})]).then(()=>true)}catch(e){}
+    clearTimeout(k);netAt=Date.now();netWas=ok;netChk=null;return ok})())}
+// like fetch, but it stops after 15 seconds and remembers what went wrong
+async function netGet(u,o={}){if(navigator.onLine===false)throw netErr({off:1});const c=new AbortController(),k=setTimeout(()=>c.abort(),o.ms||15e3),lost=()=>netErr(c.signal.aborted?{slow:1}:{lost:1});
+  try{let r,b;try{r=await fetch(u,{signal:c.signal,...o.opts})}catch(e){throw lost()}if(!r.ok)throw netErr({http:r.status});try{b=await r.text()}catch(e){throw lost()}
+    if(o.text)return b;try{return JSON.parse(b)}catch(e){throw netErr({odd:1})}}finally{clearTimeout(k)}}
+// turn whatever was thrown into a reason
+async function whyOf(e){if(navigator.onLine===false||e&&e.off)return {k:"off"};const h=e&&e.http;
+  if(h)return {k:h===429?"busy":h===404||h===410?"gone":h===401||h===403?"deny":"down",code:h};
+  if(e===0||e&&e.empty)return {k:"empty"};
+  const net=e&&(e.slow||e.lost||e.name==="AbortError"||/Failed to fetch|Load failed|NetworkError|network connection/i.test(e.message||""));if(!net)return {k:"odd"};
+  if(!await netReal())return {k:navigator.onLine===false?"off":"weak"};return {k:e.slow||e.name==="AbortError"?"slow":"none"}}
+const whySet=(key,e)=>whyOf(e).then(w=>{WHY[key]={...w,t:Date.now()};return w});
+// the reason that counts right now. Being offline beats everything, and an old "offline" goes away once the phone is back online
+function whyNow(key){const w=WHY[key];if(navigator.onLine===false)return {k:"off",t:w&&w.t};return w&&w.k!=="off"?w:null}
+function whyTxt(w,who){const W=who||"The website",l=W.replace(/^The /,"the "),c=w.code?` (error ${w.code})`:"";return {
+  off:["Your phone has no internet.","It will load when you’re back online."],
+  weak:["Your phone says it’s connected, but nothing is getting through. The signal may be too weak, or the Wi-Fi may want you to sign in first.","Try mobile data, or move to a better spot."],
+  slow:[`${W} took too long to answer. Your internet works, so it’s not you.`,"Try again in a minute."],
+  wait:[`${W} is slow to answer. The app is still trying.`,""],
+  busy:[`${W} has had too many requests.`,"Wait about 10 minutes, then try again."],
+  down:[`${W} has a fault at its end${c}. It’s not you.`,"Try again later."],
+  gone:[`${W} doesn’t have this any more${c}.`,"Trying again won’t help. The app needs an update."],
+  deny:[`${W} refused to share this${c}.`,"If it keeps happening, the app needs an update."],
+  odd:[`${W} answered, but the app couldn’t read it.`,"If it keeps happening, the app needs an update."],
+  empty:[`${W} has nothing recent to show right now.`,"This often fixes itself."],
+  none:[`Couldn’t reach ${l}. Your internet works, so the fault is probably at its end.`,"Try again in a few minutes."]}[w.k]||["The app couldn’t load this.","Try again in a few minutes."]}
+const whyLong=(w,who)=>whyTxt(w,who).filter(Boolean).join(" ");
+const whyShort=w=>({off:"no internet",weak:"no signal is getting through",slow:"the website is too slow",wait:"still trying, the website is slow",busy:"too many requests, so wait 10 minutes",down:"the website has a fault",gone:"the website removed it",deny:"the website refused",odd:"the app couldn’t read the answer",empty:"nothing recent to show",none:"the website isn’t answering"})[w.k]||"it didn’t load";
+const whyAgo=t=>{const m=Math.round((Date.now()-t)/6e4),d=Math.round(m/1440);return m<2?"just now":m<60?`${m} minutes ago`:m<90?"1 hour ago":m<1440?`${Math.round(m/60)} hours ago`:d===1?"yesterday":`${d} days ago`};
+// the note that goes where the missing thing should be
+function whyBox(title,body,key,arg,t){return `<div class="whyn" role="status"><p><b>${title}</b> ${body}${t?`<small>Last tried at ${nlClock(t)}</small>`:""}</p>${key?`<button type="button" data-again="${key}"${arg?` data-arg="${arg}"`:""}>Try again</button>`:""}</div>`}
+function whyNote(key,title,who,again,arg,more){const w=whyNow(key);return w?whyBox(title,whyLong(w,who)+(more?" "+more:""),w.k==="gone"?"":again,arg,w.k==="off"?0:w.t):""}
+// old information that couldn't be updated: how old it is, and why
+function whyOld(key,t,max){const w=whyNow(key);return w&&t&&Date.now()-t>(max||2)*36e5?`Saved ${whyAgo(t)}. Couldn’t update: ${whyShort(w)}.`:""}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-again]");if(!b||b.disabled)return;const was=b.textContent,wait=n=>new Promise(r=>setTimeout(r,n));b.disabled=true;
+  if(navigator.onLine===false){b.textContent="Still no internet";await wait(2500)}
+  else{b.textContent="Trying…";netAt=0;await wait(300);try{await Promise.race([AGAIN[b.dataset.again](b.dataset.arg),wait(30e3)])}catch(x){}}
+  if(b.isConnected){b.disabled=false;b.textContent=was}});
+// a fault in the app itself: say so, instead of leaving a gap. The line in small print is what Claude needs to find it
+function faultHtml(m){return `<div class="whyn"><p><b>Something in the app went wrong.</b> Part of this page may be missing or may not work. Close the app and open it again. If it keeps happening, send this to Claude:<small>${esc(`Version ${APPV}: ${String(m).slice(0,160)}`)}</small></p><button type="button" data-faultx>OK</button></div>`}
+function fault(m){const d=document.getElementById("sheet"),at=d&&d.open?document.getElementById("sheetFault"):document.getElementById("fault");if(at){at.__r=0;at.innerHTML=faultHtml(m)}}
+const faultTxt=e=>`${e&&e.message||e}${((String(e&&e.stack||"").match(/:(\d+:\d+)\)?\s*(?:\n|$)/)||[])[1]||"").replace(/^/," @").replace(/ @$/,"")}`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-faultx]");if(b)b.closest(".whyn").remove()});
+const isBug=e=>e&&/^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(e.name)&&!/Failed to fetch|Load failed|NetworkError|network connection|ResizeObserver/i.test(e.message||"");
+addEventListener("error",e=>{if(isBug(e.error))fault(faultTxt(e.error))});addEventListener("unhandledrejection",e=>{if(isBug(e.reason))fault(faultTxt(e.reason))});
+// can this phone keep things? (not in a private tab, or when it's completely full)
+let canKeep=true;try{localStorage.setItem("keep0","1");localStorage.removeItem("keep0")}catch(e){canKeep=false}
+const keepNote=()=>canKeep?"":whyBox("This phone isn’t letting the app save things.","Edits, ticks and settings will be lost when you close it. The phone may be full, or this may be a private tab.");
 // start-up time (shown in Settings, App section, to spot a slow start)
 {const f=()=>{try{const n=performance.getEntriesByType("navigation")[0];localStorage.setItem("boot1",JSON.stringify({page:Math.round(n?n.responseEnd:0),ready:Math.round(performance.now())}))}catch(e){}};
   if(window.__appReady)f();else addEventListener("appready",f,{once:true})}
@@ -1451,7 +1522,7 @@ function swapKey(k,ver){for(const [id,a,b,v] of PLAN_SWAPS){if((ver||0)>=v)conti
 CITIES.forEach(c=>c.days.forEach(d=>{const e=EDITS[c.id]&&EDITS[c.id][d.d];if(e){d.s=e;upgradeDay(c,d,EDV[c.id+"~"+d.d])}}));
 function renumber(){const noI=SET.ideas==="off";CITIES.forEach(c=>c.days.forEach(d=>{let n=0;d.s.forEach(s=>{s.num=(s[2]!=null&&!(noI&&isIdea(s)))?++n:null})}))}
 renumber();
-function saveDay(c,d,fromFamily){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem(LSP+"edits2",JSON.stringify(EDITS))}catch(e){}
+function saveDay(c,d,fromFamily){EDITS[c.id]=EDITS[c.id]||{};EDITS[c.id][d.d]=d.s.map(s=>[...s].slice(0,7));try{localStorage.setItem(LSP+"edits2",JSON.stringify(EDITS))}catch(e){canKeep=false;if(!fromFamily)toast("This phone couldn’t save your edit. It may be out of space.")}
   if(!fromFamily){EDV[c.id+"~"+d.d]=PLANV;edvSave();famPush(c.id,d.d,EDITS[c.id][d.d])}}
 function resetDay(c,d,fromFamily){const ci=CITIES.indexOf(c),di=c.days.indexOf(d);d.s=JSON.parse(JSON.stringify(ORIG[ci][di]));if(EDITS[c.id]){delete EDITS[c.id][d.d]}delete EDV[c.id+"~"+d.d];edvSave();try{localStorage.setItem(LSP+"edits2",JSON.stringify(EDITS))}catch(e){}
   if(!fromFamily)famPush(c.id,d.d,null)}
@@ -1467,8 +1538,8 @@ function famPush(id,ds,stops){const k=famKey(id,ds),at=Date.now();EDAT[k]=at;if(
   PEND[k]={j:stops?JSON.stringify(stops):null,reset:!stops,at,v:PLANV};famSave();famFlush()}
 let flushing=false;
 function famFlush(){if(!FAM||flushing||!navigator.onLine)return;const ks=Object.keys(PEND);if(!ks.length)return;flushing=true;
-  Promise.all(ks.map(k=>{const sent=PEND[k];return fetch(`${FB}/families/${FAM}/days/${encodeURIComponent(k)}.json`,{method:"PUT",body:JSON.stringify(sent)}).then(r=>{if(!r.ok)throw 0;if(PEND[k]&&PEND[k].at===sent.at)delete PEND[k]})}))
-   .then(()=>{famStatus="on";famLast=Date.now()}).catch(()=>{famStatus=navigator.onLine?"error":"offline"}).finally(()=>{flushing=false;famSave();paintFam()})}
+  Promise.all(ks.map(k=>{const sent=PEND[k];return netFetch(`${FB}/families/${FAM}/days/${encodeURIComponent(k)}.json`,{method:"PUT",body:JSON.stringify(sent)}).then(r=>{if(PEND[k]&&PEND[k].at===sent.at)delete PEND[k]})}))
+   .then(()=>{famStatus="on";famLast=Date.now();delete WHY.fam}).catch(e=>{famStatus=navigator.onLine?"error":"offline";return whySet("fam",e)}).finally(()=>{flushing=false;famSave();paintFam()})}
 function famApply(k,v){if(!v||!v.at)return false;{const k2=swapKey(k,v.v||0);if(k2!==k){k=k2;v=Object.assign({},v,{v:PLANV})}}if((EDAT[k]||0)>=v.at)return false;
   const [id,ds]=k.split("~"),c=byId[id],d=c&&c.days.find(x=>x.d===ds);if(!d)return false;
   EDAT[k]=v.at;
@@ -1485,19 +1556,26 @@ function famMerge(all){let n=0;Object.entries(all||{}).forEach(([k,v])=>{if(famA
   famSave();famFlush();famSave();if(n){famRefresh();toast(n===1?"A family edit was added":"Family edits were added")}}
 let famES=null;
 function famStart(){if(!FAM||famES)return;
-  fetch(`${FB}/families/${FAM}/days.json`).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{famStatus="on";famLast=Date.now();famMerge(j||{});paintFam()})
-    .catch(()=>{famStatus=navigator.onLine?"error":"offline";paintFam()});
+  netGet(`${FB}/families/${FAM}/days.json`).then(j=>{famStatus="on";famLast=Date.now();delete WHY.fam;famMerge(j||{});paintFam()})
+    .catch(e=>{famStatus=navigator.onLine?"error":"offline";return whySet("fam",e).then(paintFam)});
   try{famES=new EventSource(`${FB}/families/${FAM}/days.json`);
     const on=e=>{try{const m=JSON.parse(e.data);if(!m)return;famStatus="on";famLast=Date.now();
       if(m.path==="/"){if(e.type==="put")famMerge(m.data||{});else Object.entries(m.data||{}).forEach(([k,v])=>{if(famApply(decodeURIComponent(k),v))famRefresh()})}
       else{const k=decodeURIComponent(m.path.slice(1).split("/")[0]);if(famApply(k,m.data)){famSave();famRefresh();toast("Updated by family")}}paintFam()}catch(x){}};
-    famES.addEventListener("put",on);famES.addEventListener("patch",on);famES.onerror=()=>{if(!navigator.onLine)famStatus="offline";else if(Date.now()-famLast>30e3)famStatus="connecting";paintFam()}}catch(e){}}
+    famES.addEventListener("put",on);famES.addEventListener("patch",on);famES.onerror=()=>{if(!navigator.onLine)famStatus="offline";else if(Date.now()-famLast>30e3){famStatus="connecting";famAsk()}paintFam()}}catch(e){}}
+// the live link dropped: find out why, at most once a minute
+let famAskT=0;function famAsk(){if(Date.now()-famAskT<6e4)return;famAskT=Date.now();netGet(`${FB}/families/${FAM}/days.json?shallow=true`).then(()=>{delete WHY.fam},e=>whySet("fam",e)).then(paintFam)}
+AGAIN.fam=()=>{famAskT=0;if(famES)try{famES.close()}catch(e){}famES=null;famStart();return Promise.all([famFlush(),new Promise(r=>setTimeout(r,2500))])};
 addEventListener("online",()=>{famFlush();if(FAM&&!famES)famStart()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")famFlush()});
-function paintFam(){document.querySelectorAll("#famBox,#setFam").forEach(paintFam1)}
+function paintFam(){document.querySelectorAll("#famBox,#setFam").forEach(paintFam1);
+  const n=Object.keys(PEND).length,w=(famStatus!=="on"||navigator.onLine===false)&&whyNow("fam"),h=FAM&&n&&w?`<p class="whyl">${n===1?"1 day you changed hasn’t":`${n} days you changed haven’t`} reached the family yet: ${whyShort(w)}. ${n===1?"It’s":"They’re"} safe on this phone and will send by ${n===1?"itself":"themselves"}.</p>`:"";
+  document.querySelectorAll("[data-famday]").forEach(e=>{if(e.__h!==h){e.__h=h;e.innerHTML=h}})}
+// like fetch, but a bad answer counts as a failure and keeps its reason
+const netFetch=(u,o)=>fetch(u,o).catch(()=>{throw netErr({lost:1})}).then(r=>{if(!r.ok)throw netErr({http:r.status});return r});
 function paintFam1(el){
   const st={on:"Edits are shared with everyone ✓",connecting:"Connecting to shared edits…",offline:"Offline: your edits will share when you're back online",error:"Couldn't reach shared edits. Will keep trying."}[famStatus]||"";
   const pend=Object.keys(PEND).length;
-  el.innerHTML=`<p class="famst ${famStatus}">${st}${pend&&famStatus!=="on"?` · ${pend} waiting to send`:""}</p>`}
+  const w=famStatus!=="on"||navigator.onLine===false?whyNow("fam"):null,h=w?whyBox("Edits aren’t being shared right now.",(w.k==="off"?"Your phone has no internet. Sharing starts again by itself when you’re back online.":whyLong(w,WHO_FAM))+(pend?` ${pend===1?"1 change is":`${pend} changes are`} waiting to send. ${pend===1?"It’s":"They’re"} safe on this phone.`:""),"fam","",w.k==="off"?0:w.t):`<p class="famst ${famStatus}">${st}${pend&&famStatus!=="on"?` · ${pend} waiting to send`:""}</p>`;if(el.__h!==h||!el.firstChild){el.__h=h;el.innerHTML=h}}
 const isEdited=(c,d)=>!!(EDITS[c.id]&&EDITS[c.id][d.d]);
 function cityForDate(ds){
   const hits=CITIES.filter(c=>c.days.some(d=>d.d===ds));if(hits.length<2)return hits[0]||null;
@@ -1672,7 +1750,8 @@ function nowCard(){
   const dp=nextDep();const dupe=dp&&tc&&(()=>{if(upT&&Math.abs(dp.d-upT)<6e5)return true;const day=tc.days.find(d=>d.d===td);return !dp.hasT&&dp.d.toDateString()===now.toDateString()&&day&&day.s.some(s=>/train|bus|ferry|flight|\bIC\b|ICE|EuroCity|railjet|Express|Silja|Finnair|Emirates/i.test(s[1])&&parts.join("").includes(esc(s[1])))})();
   if(dp&&!dupe){const sameDay=dp.d.toDateString()===now.toDateString();
     parts.push(`<div class="nowrow"><span class="lab">Next journey</span><b>${esc(dp.label)}</b><span class="when">${dp.hasT?`${dp.d.getHours()%12||12}:${String(dp.d.getMinutes()).padStart(2,"0")} ${dp.d.getHours()<12?"am":"pm"}, ${untilTxt(dp.d-now)}`:sameDay?"Today, time to confirm":`${shortD(todayStrOf(dp.d))}, ${untilTxt(dp.d.setHours(9)-now)}`}</span></div>`)}
-  if(tc){fetchWx(tc.id);const f=forecast(tc.id,td);if(f)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>${f[0]}° / ${f[1]}°, ${WXC(f[2])}</b><span class="when" style="color:inherit;opacity:.7">Feels like ${f[3]}°${f[4]!=null?`, ${f[4]}% chance of rain`:""}${f[5]>=.5?`, ${f[5]} cm snow`:""}</span></div>`)}
+  if(tc){fetchWx(tc.id);const f=forecast(tc.id,td);if(f)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>${f[0]}° / ${f[1]}°, ${WXC(f[2])}</b><span class="when" style="color:inherit;opacity:.7">Feels like ${f[3]}°${f[4]!=null?`, ${f[4]}% chance of rain`:""}${f[5]>=.5?`, ${f[5]} cm snow`:""}</span>${(o=>o?`<span class="whyl">${o}</span>`:"")(whyOld("wx:"+tc.id,(FC[tc.id]||{}).t))}</div>`);
+    else{const w=whyNow("wx:"+tc.id);if(w)parts.push(`<div class="nowrow"><span class="lab">Weather today</span><b>Didn’t load</b><span class="whyl">Reason: ${whyShort(w)}.</span></div>`)}}
   return parts.length?`<div class="now">${parts.join("")}</div>`:"";
 }
 function todayStrOf(t){return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
@@ -1818,18 +1897,29 @@ function nlTonight(t){t=t||Date.now();return NL_N.find(n=>t<nlH(n[0])+15*36e5)||
 function nlPlace(){const n=nlTonight();return n&&Date.now()>=nlH(n[0])-9*36e5?n[1]:Date.now()<nlH(NL_N[0][0])?"town":(n||NL_N[2])[1]}
 function nlSun(t,p){const r=Math.PI/180,d=t/864e5-10957.5,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),st=(280.46061837+360.98564736629*d+p[1])*r,la=p[0]*r;return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(st-ra))/r}
 const nlUTC=s=>{s=String(s).trim().replace(" ","T");return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(s)?s:s+"Z")};
-async function nlGet(u,txt){const go=async x=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),15000);try{const r=await fetch(x,{cache:"no-store",signal:c.signal});if(!r.ok)throw 0;const b=(await r.text()).replace(/\0+$/,"");return txt?b:JSON.parse(b)}finally{clearTimeout(k)}};
-  try{return await go(u)}catch(e){if(!/noaa|fmi\.fi/.test(u))throw e;const x=encodeURIComponent(u);return await go("https://api.allorigins.win/raw?url="+x).catch(()=>go("https://api.cors.lol/?url="+x))}}
+// each reading: what it's called, where it comes from, and how many minutes it stays useful
+const NL_S={kpf:["the Kp forecast",WHO_NOAA,360],kp:["the live Kp",WHO_NOAA,25],ov:["the aurora map",WHO_NOAA,25],mag:["the Finnish sensors",WHO_FMI,20],wind:["the solar wind",WHO_NOAA,20],obs:["the airport’s cloud reading",WHO_FMI,70],cltown:["the cloud forecast",WHO_WX,360]};
+const cap1=s=>s[0].toUpperCase()+s.slice(1),andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function nlLost(){const off=navigator.onLine===false;return Object.keys(NL_S).filter(k=>!(Date.now()-(NL.ok[k]||0)<NL_S[k][2]*6e4)&&(off||whyNow("nl_"+k)))}
+// one note for everything that's missing, grouped by reason
+function nlMiss(){if(!nlLive())return "";const L=nlLost();if(!L.length)return "";const all=L.length===Object.keys(NL_S).length,G={};L.forEach(k=>{const w=whyNow("nl_"+k),x=w.k==="off"||w.k==="weak"?whyLong(w):whyLong(w,NL_S[k][1]);(G[x]=G[x]||[]).push(NL_S[k][0])});
+  const K=Object.keys(G),t=navigator.onLine===false?0:Math.max(...L.map(k=>(whyNow("nl_"+k)||{}).t||0));
+  return whyBox(all?"No readings right now.":K.length>1?"Some readings are missing.":`${cap1(andList(L.map(k=>NL_S[k][0])))} ${L.length>1||L[0]==="mag"?"are":"is"} missing.`,K.length===1?K[0]+(all?"":" The rest is working."):K.map(x=>`<span>${cap1(andList(G[x]))}: ${whyShort(whyNow("nl_"+L.find(k=>NL_S[k][0]===G[x][0])))}.</span>`).join("")+(all?"":"<span>The rest is working.</span>"),"nl","",t).replace('"whyn"',K.length>1?'"whyn tall"':'"whyn"')}
+AGAIN.nl=()=>{Object.keys(NL_S).forEach(k=>{if(nlLost().includes(k)){nlErr[k]=0;NL.ok[k]=0}});return nlFetch(true)};
+// for one line that has no value: what's stopping it?
+function nlNone(ks){const k=ks.find(k=>whyNow("nl_"+k));return k?`Couldn’t check: ${whyShort(whyNow("nl_"+k))}`:ks.some(k=>nlBusy[k])?"Checking…":"No reading yet"}
+async function nlGet(u,txt){const go=async x=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),15000);try{const r=await fetch(x,{cache:"no-store",signal:c.signal});if(!r.ok)throw netErr({http:r.status});const b=(await r.text()).replace(/\0+$/,"");if(txt)return b;try{return JSON.parse(b)}catch(e){throw netErr({odd:1})}}catch(e){throw c.signal.aborted?netErr({slow:1}):e}finally{clearTimeout(k)}};
+  try{return await go(u)}catch(e){if(!/noaa|fmi\.fi/.test(u))throw e;const x=encodeURIComponent(u);return await go("https://api.allorigins.win/raw?url="+x).catch(()=>go("https://api.cors.lol/?url="+x)).catch(()=>{throw e})}}
 // Finland's own aurora index (R-index), measured every 5 minutes. Each station has two limits: above the lower one weak lights are possible,
 // above the upper one strong lights are likely. The stations each side of Rovaniemi are Pello and Ranua. Data: FMI, CC BY 4.0
 async function nlRidx(){const j=await nlRGet("https://space.fmi.fi/MIRACLE/RWC/data/r_index_latest_en.json"),pl=NL_P[nlPlace()],L=Object.values(j.data||{}).map(o=>({r:o["R-index"],lo:+o["Limit value lower"],hi:+o["Limit value higher"],t:nlUTC(o.Time),d:Math.hypot(o["Geographic latitude"]-pl[0],(o["Geographic longitude"]-pl[1])*.4)*111,n:o.Station})).filter(o=>typeof o.r==="number"&&o.r>=0&&o.lo>0&&o.hi>o.lo&&isFinite(o.t)&&Math.abs(Date.now()-o.t)<15e5).sort((a,b)=>a.d-b.d);NL.st=Object.values(j.data||{}).map(o=>[o.Station,typeof o["R-index"]==="number"&&Math.abs(Date.now()-nlUTC(o.Time))<18e5?o["R-index"]:null,+o["Limit value lower"],+o["Limit value higher"],+o["Geographic latitude"]]).filter(o=>typeof o[0]==="string"&&o[0].length<30&&o[2]>0&&o[4]>59).sort((a,b)=>b[4]-a[4]);NL.stT=Date.now();
   const near=L.filter(o=>o.d<130),use=near.length?near:L.filter(o=>o.d<260).slice(0,1);if(!use.length)throw 0;
   // put it on the same scale as the raw sensor, where 0.12 is a little, 0.25 is active and 0.5 is strong
   const g=o=>nlStep(o.r,[[0,0],[.6*o.lo,.08],[o.lo,.18],[(o.lo+o.hi)/2,.31],[o.hi,.52],[1.5*o.hi,1.1]]);return [Math.min(...use.map(o=>o.t)),+Math.max(...use.map(g)).toFixed(3)]}
-async function nlRGet(u){const go=async x=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch(x,{cache:"no-store",signal:c.signal});if(!r.ok)throw 0;const b=await r.text(),j0=JSON.parse(b.slice(b.indexOf("{"),b.lastIndexOf("}")+1)),j=typeof j0.contents==="string"?JSON.parse(j0.contents):j0;if(!j.data)throw 0;return j}finally{clearTimeout(k)}};
-  try{return await go(u)}catch(e){const v=u+"?t="+Math.floor(Date.now()/3e5),x=encodeURIComponent(v);return await new Promise((ok,no)=>{relay(v,go).then(ok,no)})}}
+async function nlRGet(u){const go=async x=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch(x,{cache:"no-store",signal:c.signal});if(!r.ok)throw netErr({http:r.status});const b=await r.text(),j0=JSON.parse(b.slice(b.indexOf("{"),b.lastIndexOf("}")+1)),j=typeof j0.contents==="string"?JSON.parse(j0.contents):j0;if(!j.data)throw netErr({odd:1});return j}catch(e){throw c.signal.aborted?netErr({slow:1}):e}finally{clearTimeout(k)}};
+  try{return await go(u)}catch(e){const v=u+"?t="+Math.floor(Date.now()/3e5),x=encodeURIComponent(v);return await new Promise((ok,no)=>{relay(v,go).then(ok,()=>no(e))})}}
 const nlRows=j=>{if(!Array.isArray(j)||!j.length)return [];if(Array.isArray(j[0])){const h=j[0].map(x=>String(x).toLowerCase());return j.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}return j.map(o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k.toLowerCase(),v])))};
-const nlSet=(k,fn)=>{const now=Date.now();if(nlBusy[k])return Promise.resolve();nlBusy[k]=1;return fn().then(()=>{NL.ok[k]=now;nlErr[k]=0;try{localStorage.setItem("nl1",JSON.stringify(NL))}catch(e){}}).catch(()=>{nlErr[k]=now}).finally(()=>{nlBusy[k]=0;nlPaint();if(!Object.values(nlBusy).some(Boolean))nlJudge()})};
+const nlSet=(k,fn)=>{const now=Date.now();if(nlBusy[k])return Promise.resolve();nlBusy[k]=1;const W="nl_"+k,late=setTimeout(()=>{WHY[W]={k:"wait",t:Date.now()};nlPaint()},15e3);return fn().then(()=>{NL.ok[k]=now;nlErr[k]=0;delete WHY[W];try{localStorage.setItem("nl1",JSON.stringify(NL))}catch(e){}}).catch(e=>{nlErr[k]=now;clearTimeout(late);return whySet(W,e)}).finally(()=>{clearTimeout(late);nlBusy[k]=0;nlPaint();if(!Object.values(nlBusy).some(Boolean))nlJudge()})};
 const nlOld=(k,m)=>Date.now()-Math.max(NL.ok[k]||0,(nlErr[k]||0)-(m-2)*6e4)>m*6e4;
 function nlFetch(full){if(!navigator.onLine||!nlLive())return Promise.resolve();const B="https://services.swpc.noaa.gov/",J=[];
   // NOAA's 27-day outlook: the highest Kp expected each day. Only an early guess, for nights the 3-day forecast doesn't reach yet
@@ -1896,13 +1986,13 @@ function nlNow(){const t=Date.now(),p=nlPlace(),sun=nlSun(t,NL_P[p]),okd=(k,m)=>
   let a=0,w=0;for(const [v,q] of[[M,.5],[O,.35],[K,.15]])if(v!=null){a+=v*q;w+=q}const s0=w?Math.max(a/w,M==null?0:.9*M):null,sky=cl==null?null:(sun<-9?1:sun<-6?.4:0)*Math.pow(Math.max(0,1-cl/100),.7),sc=s0==null||sky==null?null:sky*s0;
   return {t,p,sun,cl,ob,kp,ov,mg,M,W,s:sc,lev:nlCamLev(sc==null?null:nlLev(sc),cam,p),cam,held:H,soon:W!=null&&W>=.55&&(H==null||nlStep(H.e,[[0,.05],[.5,.3],[1.5,.6],[3,1]])>=.4)&&(M==null||M<.6)&&sky!=null&&sky>.45,sure:(M!=null&&M>=.75)||!!cam,fresh:!!cam||(mg!=null||ov!=null||kpL!=null)&&cl!=null}}
 const nlMw=x=>x.mg==null?"–":x.mg<.12?"Calm":x.mg<.25?"A little":x.mg<.5?"Active":x.mg<1?"Strong":"Very strong";
-function nlWords(x){if(x.sun>=-6)return ["Too light right now","The lights only show when it’s properly dark."];if(x.lev==null)return ["Waiting for data",navigator.onLine?"Getting the latest numbers…":"Connect to the internet to check."];if(x.cam)return [x.lev===3?"Go outside and look!":"Worth a look",nlCamTxt(x.cam)];
+function nlWords(x){if(x.sun>=-6)return ["Too light right now","The lights only show when it’s properly dark."];if(x.lev==null)return (m=>m==="Checking…"||m==="No reading yet"?["Waiting for data","Getting the latest numbers…"]:["Can’t tell right now",m+"."])(nlNone(x.cl==null?["cltown"]:["mag","ov","kp","kpf"]));if(x.cam)return [x.lev===3?"Go outside and look!":"Worth a look",nlCamTxt(x.cam)];
   const sky=x.cl>=80?"But it’s cloudy, so you probably won’t see them.":x.cl>=50?"There’s some cloud, so look for gaps.":"The sky is mostly clear.";
   return x.lev===3?["Go outside and look!",sky]:x.lev===2?["Worth a look",sky]:x.lev===1?["Small chance",x.soon?"But they could start in the next hour.":sky]:["Not likely right now",x.soon?"But they could start in the next hour.":x.cl>=80?"It’s too cloudy.":"The lights are quiet."]}
 const nlCl=c=>c==null?"–":c<25?"Clear":c<50?"Mostly clear":c<80?"Part cloudy":"Cloudy";
 function nlCard(){if(!nlLive())return "";return `<button type="button" class="nlcard" data-nl><span><small>Northern lights</small><b data-nlb></b><span data-nls></span></span><i class="chev">›</i></button>`}
 function nlCardTxt(){const n=nlTonight();if(!n)return ["Northern lights","See the forecast"];const x=nlNow(),on=Date.now()>=nlH(n[0])&&nlThere();if(on&&x.lev>=2&&x.fresh)return [nlWords(x)[0],nlWords(x)[1]];const r=nlNight(n),day=n[0]===todayStr()||on?"Tonight":fmtD(n[0]);
-  return r.lev==null?["Forecast and alarm",`${day}: forecast comes 2–3 days before`]:[`${day}: ${NL_L[r.lev][0].toLowerCase()}`,r.lev?`Best around ${nlT(r.best.t)}`:r.best.cl>=80?"Too cloudy":"Quiet night"]}
+  return r.lev==null&&nlNoF(n)?["Northern lights",`Forecast didn’t load: ${whyShort(nlNoF(n))}`]:r.lev==null?["Forecast and alarm",`${day}: forecast comes 2–3 days before`]:[`${day}: ${NL_L[r.lev][0].toLowerCase()}`,r.lev?`Best around ${nlT(r.best.t)}`:r.best.cl>=80?"Too cloudy":"Quiet night"]}
 // the dark hours still to come tonight (or this evening, if it's daytime), at the place we're looking at
 function nlAhead(p){const now=Date.now(),a=[];let t=Math.floor(now/36e5)*36e5+36e5;for(let i=0;i<30&&a.length<16;i++,t+=36e5){if(nlSun(t,NL_P[p])<-6)a.push(nlHour(t,p));else if(a.length)break}return a.filter(h=>h.cl!=null)}
 const nlStr=k=>k==null?"–":k<2?"Quiet":k<3?"Medium":k<5?"Strong":"Very strong";
@@ -1915,19 +2005,21 @@ let nlOpen=false;try{nlOpen=localStorage.getItem("nlopen")==="1"}catch(e){}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches(".nldt")||d.open===nlOpen)return;nlOpen=d.open;d.firstElementChild.textContent=nlOpen?"Hide details":"Show details";try{localStorage.setItem("nlopen",nlOpen?"1":"0")}catch(e){}},true);
 function nlTiles(x){const A=nlAhead(x.p),n=nlNextV(),cl=A.reduce((m,h)=>!m||h.cl<m.cl?h:m,null),b=A.reduce((m,h)=>h.s!=null&&(!m||h.s>m.s)?h:m,null),T=(v,l)=>`<span><b>${v}</b>${l}</span>`,why=nlWhy(x,A);
   return `${why?`<p>${why}</p>`:""}<details class="nldt"${nlOpen?" open":""}><summary>${nlOpen?"Hide details":"Show details"}</summary><div class="nl3">${T(nlMw(x),"Lights near you")}${T(x.cl==null?"–":x.cl+"%",`Cloud${x.ob==null?", forecast":", measured"}`)}${T(nlStr(x.kp),`Worldwide${x.kp==null?"":`, Kp ${x.kp.toFixed(1)}`}`)}${T(n[0],"Lights, next hour")}${T(!cl?"–":cl.cl>=80?"No gaps":nlT(cl.t),!cl?"Clearest time":cl.cl>=80?"Cloudy all night":`Clearest, ${cl.cl}% cloud`)}${T(x.lev>=2?"Now":!b?"–":nlLev(b.s)?nlT(b.t):"Not tonight","Best time to look")}</div>${A.length>1?`<div class="nlhrs"><small>Cloud while it’s dark</small><div>${A.filter((_,i)=>A.length>8?i%2===0:true).slice(0,8).map(h=>`<i><b>${h.cl}%</b><u><s style="height:${Math.max(3,Math.min(100,h.cl))}%"></s></u>${nlT(h.t)}</i>`).join("")}</div></div>`:""}`}
-function nlSheet(){return `<div class="nl"><div class="nlnow" data-nlnow></div><div class="nl2b"><button type="button" class="nltest" data-nlgosky>📡 Live sky</button><button type="button" class="nltest" data-nlgoph>📷 Photo settings</button></div><div class="nlal" data-nlal></div><div class="nlal" data-nlpush></div><div class="nlal" data-nlaa></div><h4>Your 3 nights</h4><div data-nlnights></div>
+function nlSheet(){return `<div class="nl"><div class="nlnow" data-nlnow></div><div data-nlmiss></div><div class="nl2b"><button type="button" class="nltest" data-nlgosky>📡 Live sky</button><button type="button" class="nltest" data-nlgoph>📷 Photo settings</button></div><div class="nlal" data-nlal></div><div class="nlal" data-nlpush></div><div class="nlal" data-nlaa></div><h4>Your 3 nights</h4><div data-nlnights></div>
   <div class="nlfold"><details class="nlmo"><summary>At the SnowHotel</summary><div><p>The Glass Igloos have their own northern lights alarm, from 11:30 pm to 6:30 am. Ask at reception how to turn it on. Use this app before 11:30 pm, and on your night in town.</p></div></details><details class="nlmo"><summary>How to see them</summary><div><ul><li>Go somewhere dark, away from street lights, and look north</li><li>Wait about 10 minutes for your eyes to get used to the dark</li><li>Faint lights can look like a pale grey cloud. Your phone’s Night mode shows the green</li><li>Dress very warmly, and take a grown-up</li></ul></div></details><details class="nlmo"><summary>What this page means</summary><div><p><b>Clouds matter most.</b> Thick cloud hides even strong lights.</p><p><b>Worldwide</b> is how strong the lights are across the whole world. Kp goes from 0 to 9, and 2 or more is usually enough in Rovaniemi. <b>Best time to look</b> uses the clouds, the dark and the Kp forecast together.</p><p><b>Lights near you</b> comes from the Finnish magnetic sensors each side of Rovaniemi, in Pello and Ranua. It’s the best sign that the lights are happening right now.</p><p data-nlsk></p></div></details></div>
   <p class="nlnote">Data: Finnish Meteorological Institute, NOAA, MET Norway, ECMWF, DWD and Open-Meteo. The chance is this app’s own estimate, so it can be wrong.</p></div>`}
 function nlPaint(){try{const c=nlCardTxt();document.querySelectorAll("[data-nlb]").forEach(e=>e.textContent=c[0]);document.querySelectorAll("[data-nls]").forEach(e=>e.textContent=c[1])}catch(e){}
-  const r=document.querySelector(".nl");if(r&&r.querySelector("[data-nlnow]")){const x=nlNow(),w=nlWords(x),bad=["kpf","kp","ov","mag","wind","obs","cltown"].filter(k=>nlErr[k]&&!(Date.now()-(NL.ok[k]||0)<2*36e5)).map(k=>({kpf:"Kp forecast",kp:"live Kp",ov:"aurora map",mag:"Finnish sensors",wind:"solar wind",obs:"airport cloud",cltown:"cloud forecast"})[k]),last=Math.max(NL.ok.kp||0,NL.ok.kpf||0);
+  const r=document.querySelector(".nl");if(r&&r.querySelector("[data-nlnow]")){const x=nlNow(),w=nlWords(x),xt={mntown:"Norwegian",fctown:"Finnish",mxtown:"European"},bad=Object.keys(xt).filter(k=>nlErr[k]&&!(Date.now()-(NL.ok[k]||0)<6*36e5)),last=Math.max(NL.ok.kp||0,NL.ok.kpf||0);
     const fo=document.activeElement&&document.activeElement.matches(".nldt>summary");
-    r.querySelector("[data-nlnow]").innerHTML=`<small>Right now ${x.p==="town"?"in":"at"} ${NL_P[x.p][2]}</small><b>${w[0]}</b>${x.sun>=-6||x.lev==null?`<p>${w[1]}</p>`:""}${nlTiles(x)}<em>${bad.length?`Missing: ${bad.join(", ")}. The rest is working. `:""}${last?`Checked ${nlAgo(last)}`:"Not checked yet"}</em></details>`;if(fo)r.querySelector(".nldt>summary").focus({preventScroll:true});
+    r.querySelector("[data-nlnow]").innerHTML=`<small>Right now ${x.p==="town"?"in":"at"} ${NL_P[x.p][2]}</small><b>${w[0]}</b>${x.sun>=-6||x.lev==null?`<p>${w[1]}</p>`:""}${nlTiles(x)}<em>${bad.length&&!nlLost().includes("cltown")?`The cloud forecast is a bit less sure, because the extra ${andList(bad.map(k=>xt[k]))} one${bad.length>1?"s":""} didn’t load (${whyShort(whyNow("nl_"+bad[0])||{})}). `:""}${last?`Checked ${nlAgo(last)}`:"Not checked yet"}</em></details>`;if(fo)r.querySelector(".nldt>summary").focus({preventScroll:true});
     r.querySelector("[data-nlal]").innerHTML=`<h4>When should it tell you?</h4><div class="nlseg" role="group" aria-label="When should it tell you?"><button type="button" data-nlsens="3" aria-pressed="${nlSens===3}">Only if likely</button><button type="button" data-nlsens="2" aria-pressed="${nlSens===2}">Maybes too</button></div><p>${nlSens===3?"<b>Fewer alerts.</b> Only when the lights are active and the sky is clear enough, so it says “Go outside and look!” Best when you’re asleep.":"<b>More alerts.</b> Also when it’s just “Worth a look”. You’ll miss less, but some will be for nothing. Best when you’re awake."}</p><p class="nlnote">This is for the loud alarm and for alerts when the app is closed.</p><h4>Loud alarm</h4><p>It checks every 3 minutes and rings when the lights are likely. It uses sensors near Rovaniemi that feel the lights as they happen.</p><button type="button" class="nlgo" data-nlstart>🔔 Start watching</button><button type="button" class="nltest" data-nltest>Test the sound</button><p class="nlnote">It only works while this screen stays open. Plug your phone in, turn the volume up, and don’t lock it.</p>`;
-    r.querySelector("[data-nlnights]").innerHTML=NL_N.filter(n=>Date.now()<nlH(n[0])+15*36e5).map(n=>{const q=nlNight(n),b=q.best,have=q.h.filter(h=>h.s!=null).length;return `<div class="nlnight"><div class="nlh"><span><b>${fmtD(n[0])}</b><small>${n[2]}</small></span>${q.lev==null?`<em>${nlEarly(n)==null?"No forecast yet":"Early guess"}</em>`:`<em style="--c:${NL_L[q.lev][1]}">${NL_L[q.lev][0]}</em>`}</div>${have?`<div class="nlbars" role="img" aria-label="Chance for each hour">${q.h.map((h,i)=>`<i><u style="height:${h.s==null?4:Math.max(4,Math.round(h.s*100))}%;background:${h.s==null?"transparent":NL_L[nlLev(h.s)][1]}"></u>${i%3===1?`<small>${nlT(h.t)}</small>`:""}</i>`).join("")}</div><p>${q.lev?`Best around <b>${nlT(b.t)}</b>. `:""}${b.kp<2?"Quiet":b.kp<3?"Medium":b.kp<5?"Strong":"Very strong"} lights, ${nlCl(b.cl).toLowerCase()} sky.${{2:" The cloud forecasts agree.",0:" The cloud forecasts disagree, so check again later."}[nlAgree(b.t,n[1])]||""}${have<13?" The rest of the night isn’t forecast yet.":""}</p>`:`<p>${nlClTxt(n)}</p>`}</div>`}).join("")}
+    r.querySelector("[data-nlnights]").innerHTML=NL_N.filter(n=>Date.now()<nlH(n[0])+15*36e5).map(n=>{const q=nlNight(n),b=q.best,have=q.h.filter(h=>h.s!=null).length;return `<div class="nlnight"><div class="nlh"><span><b>${fmtD(n[0])}</b><small>${n[2]}</small></span>${q.lev==null?`<em>${nlNoF(n)?"Didn’t load":nlEarly(n)==null?"No forecast yet":"Early guess"}</em>`:`<em style="--c:${NL_L[q.lev][1]}">${NL_L[q.lev][0]}</em>`}</div>${have?`<div class="nlbars" role="img" aria-label="Chance for each hour">${q.h.map((h,i)=>`<i><u style="height:${h.s==null?4:Math.max(4,Math.round(h.s*100))}%;background:${h.s==null?"transparent":NL_L[nlLev(h.s)][1]}"></u>${i%3===1?`<small>${nlT(h.t)}</small>`:""}</i>`).join("")}</div><p>${q.lev?`Best around <b>${nlT(b.t)}</b>. `:""}${b.kp<2?"Quiet":b.kp<3?"Medium":b.kp<5?"Strong":"Very strong"} lights, ${nlCl(b.cl).toLowerCase()} sky.${{2:" The cloud forecasts agree.",0:" The cloud forecasts disagree, so check again later."}[nlAgree(b.t,n[1])]||""}${have<13?" The rest of the night isn’t forecast yet.":""}</p>`:`<p>${nlClTxt(n)}</p>`}</div>`}).join("")}
+  const ms=document.querySelector("[data-nlmiss]");if(ms){const h=nlMiss();if(ms.__h!==h){ms.__h=h;ms.innerHTML=h}}
   const k=document.querySelector("[data-nlsk]");if(k)k.innerHTML=NL.sk?`<b>How good are the clouds?</b> The app checks itself against what Rovaniemi airport measured. Over the last 3 days, the cloud forecast was ${NL.sk.off}% off on average.`:"";
   nlPDraw();nlADraw();nlSkyPaint();if(nlW)nlWPaint()}
 const nlEarly=n=>{const k=NL.o27&&NL.o27[n[0]];return k==null?null:k};
-const nlClTxt=n=>{const v=[],k=nlEarly(n);for(let i=3;i<11;i++){const c=nlCloud(nlH(n[0])+i*36e5,n[1]);if(c!=null)v.push(c)}const c=v.length?` Clouds so far: ${nlCl(v.reduce((a,b)=>a+b)/v.length).toLowerCase()}.`:"";return (k!=null?`${k<2?"Quiet lights":k<3?"Medium lights at best":k<5?"Could be strong lights":"Could be very strong lights"} (up to Kp ${k}).`:"")+c+(k!=null||c?" ":"")+"The proper forecast comes 2–3 days before."};
+const nlNoF=n=>!NL.kpf.some(x=>x[0]>Date.now()-108e5)&&whyNow("nl_kpf")||n&&!NL.cl[n[1]]&&nlH(n[0])-Date.now()<3*864e5&&whyNow("nl_cl"+n[1]);
+const nlClTxt=n=>{const w=nlNoF(n);if(w)return `The forecast didn’t load. ${whyLong(w,w===WHY["nl_cl"+n[1]]?WHO_WX:WHO_NOAA)}`;const v=[],k=nlEarly(n);for(let i=3;i<11;i++){const c=nlCloud(nlH(n[0])+i*36e5,n[1]);if(c!=null)v.push(c)}const c=v.length?` Clouds so far: ${nlCl(v.reduce((a,b)=>a+b)/v.length).toLowerCase()}.`:"";return (k!=null?`${k<2?"Quiet lights":k<3?"Medium lights at best":k<5?"Could be strong lights":"Could be very strong lights"} (up to Kp ${k}).`:"")+c+(k!=null||c?" ":"")+"The proper forecast comes 2–3 days before."};
 const nlAgo=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:"over a day ago"};
 // ---- the alarm ----
 let nlAC=null,nlRing=null;
@@ -1946,7 +2038,7 @@ function nlJudge(){if(!nlW)return;const x=nlNow(),now=Date.now(),good=x.fresh&&x
   if(good&&(x.sure||nlW.hits>=2)&&now>nlW.quiet&&!nlRing){nlW.el.classList.add("ring");nlW.q("snz").hidden=false;nlChime();const st=Date.now();nlRing=setInterval(()=>{if(Date.now()-st>3e5){nlHush();if(nlW)nlW.quiet=Date.now()+12e5;nlWPaint();return}nlChime()},2200)}nlWPaint()}
 function nlWPaint(){if(!nlW)return;const x=nlNow(),w=nlWords(x),q=nlW.q,s=(k,v)=>{const e=q(k);if(e.textContent!==v)e.textContent=v},t=Date.now();s("t",nlT(t));
   const stale=t-Math.max(NL.ok.kp||0,NL.ok.ov||0,NL.ok.mag||0)>15e5;
-  if(nlRing){s("h","Northern lights!");s("p",(x.cam&&x.cam.pre?"Get ready. ":"Go outside and look north. ")+w[1])}else if(stale&&t-nlW.since>6e4){s("h","No new data");s("p","The alarm can’t work without the internet. Check your connection.")}else{s("h",t<nlW.quiet?"Snoozing":"Watching the sky");s("p",t<nlW.quiet?`Back on at ${nlT(nlW.quiet)}`:`${w[0].replace(/!$/,"")}${x.soon&&x.lev<2?", but they could start soon":""}. ${x.mg==null?(x.kp==null?"":`Kp ${x.kp.toFixed(1)}`):`Activity: ${nlMw(x).toLowerCase()}`}${x.cl==null?"":`, ${x.cl}% cloud`}`)}
+  if(nlRing){s("h","Northern lights!");s("p",(x.cam&&x.cam.pre?"Get ready. ":"Go outside and look north. ")+w[1])}else if(stale&&t-nlW.since>6e4){const k=["mag","ov","kp"].find(k=>whyNow("nl_"+k));s("h","The alarm can’t see the sky");s("p",k?whyLong(whyNow("nl_"+k),NL_S[k][1]):"No new readings have arrived. The app is still trying.")}else{s("h",t<nlW.quiet?"Snoozing":"Watching the sky");s("p",t<nlW.quiet?`Back on at ${nlT(nlW.quiet)}`:`${w[0].replace(/!$/,"")}${x.soon&&x.lev<2?", but they could start soon":""}. ${x.mg==null?(x.kp==null?"":`Kp ${x.kp.toFixed(1)}`):`Activity: ${nlMw(x).toLowerCase()}`}${x.cl==null?"":`, ${x.cl}% cloud`}`)}
   s("n",(nlW.awake?"":"Your phone may go to sleep. Set Auto-Lock to Never while you use this. ")+"Keep this screen open and plug your phone in.")}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&nlW){nlAudio();nlLock();nlFetch(true)}});
 document.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;if(q("[data-nl]")){openSheet("nl",byId.rovaniemi,NL_N[0][0]);nlFetch(true)}else if(b=q("[data-nlsens]")){nlSens=+b.dataset.nlsens;try{localStorage.setItem("nlsens",nlSens)}catch(x){}nlPaint()}else if(q("[data-nlstart]"))nlStart();else if(q("[data-nltest]"))nlChime()});
@@ -1955,13 +2047,17 @@ setInterval(()=>{if(document.hidden||!nlLive())return;if(document.querySelector(
 // A small Google script checks the sky every 5 minutes and sends a push. Each phone's address is kept in the family's shared data.
 let nlP={st:"",key:null,beat:null,sub:null,on:false,busy:false,msg:""};try{nlP.on=localStorage.getItem("nlpush")==="1"}catch(e){}
 const nlPU=p=>`${FB}/families/${FAM}/games/alerts${p}.json`,nlPCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
-const nlPJ=async(p,m,b)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch(nlPU(p),{method:m||"GET",cache:"no-store",signal:c.signal,...(b===undefined?{}:{body:JSON.stringify(b)})});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(k)}};
+const nlPJ=async(p,m,b)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch(nlPU(p),{method:m||"GET",cache:"no-store",signal:c.signal,...(b===undefined?{}:{body:JSON.stringify(b)})});if(!r.ok)throw netErr({http:r.status});return await r.json()}catch(e){throw c.signal.aborted?netErr({slow:1}):e}finally{clearTimeout(k)}};
 const nlPB=s=>{const b=atob(s.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const nlPId=async e=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("");
 async function nlPReg(){return await Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(()=>n(0),8000))])}
 async function nlPSave(s,test){const e=s.endpoint,id=await nlPId(e),o={e,lv:nlSens,at:Date.now()};if(test)o.test=nlP.asked=Date.now();await nlPJ("/subs/"+id,"PATCH",o);try{const c=await caches.open("trip-x");await c.put("push-cfg",new Response(JSON.stringify({u:nlPU("/subs/"+id).slice(0,-5)})));if(nlP.id&&nlP.id!==id)nlPJ("/subs/"+nlP.id,"DELETE").catch(()=>0);localStorage.setItem("nlpid",id)}catch(x){}nlP.id=id}
 async function nlPLook(){if(!nlFam()||!nlLive()||navigator.onLine===false)return;try{nlCallLook();const [k,b,w]=await Promise.all([nlPJ("/key"),nlPJ("/beat"),nlPJ("/oops").catch(()=>null)]);nlP.v=b&&b.v||1;nlP.oops=w&&Date.now()-w.at<18e5?String(w.e||"").replace(/[^\w .,:()\/-]/g," ").slice(0,160):"";nlP.key=k&&k.k||null;nlP.beat=b&&b.at||0;nlP.seen=true;
-    if(nlP.on&&nlPCan()){const r=await nlPReg(),s=await r.pushManager.getSubscription();if(!s||Notification.permission!=="granted"){nlP.on=false;try{localStorage.setItem("nlpush","0")}catch(e){}}else{const o=s.options&&s.options.applicationServerKey,a=o&&new Uint8Array(o),K=nlP.key?nlPB(nlP.key):null;nlP.stale=!!(a&&K&&(a.length!==K.length||a.some((v,i)=>v!==K[i])));const id=await nlPId(s.endpoint);nlP.id=nlP.id||id;const me=await nlPJ("/subs/"+id);nlP.id=id;if(!me||!me.e)await nlPSave(s);else nlP.me=me}}}catch(e){}nlPDraw()}
+    if(nlP.on&&nlPCan()){const r=await nlPReg(),s=await r.pushManager.getSubscription();if(!s||Notification.permission!=="granted"){nlP.on=false;try{localStorage.setItem("nlpush","0")}catch(e){}}else{const o=s.options&&s.options.applicationServerKey,a=o&&new Uint8Array(o),K=nlP.key?nlPB(nlP.key):null;nlP.stale=!!(a&&K&&(a.length!==K.length||a.some((v,i)=>v!==K[i])));const id=await nlPId(s.endpoint);nlP.id=nlP.id||id;const me=await nlPJ("/subs/"+id);nlP.id=id;if(!me||!me.e)await nlPSave(s);else nlP.me=me}}nlP.err=null}catch(e){nlP.err=e===0?{k:"sw"}:await whyOf(e)}nlPDraw()}
+// why this phone couldn't turn alerts on
+async function nlPWhy(e){if(e===0)return "The app hasn’t finished saving itself on this phone. Close it, open it again, and try once more.";
+  if(e&&/^(AbortError|NotAllowedError|InvalidStateError|NotSupportedError|InvalidAccessError)$/.test(e.name))return `Your phone wouldn’t sign up for alerts (${e.name}). Close the app, open it from its icon, and try again.`;
+  return "That didn’t work. "+whyLong(await whyOf(e),WHO_FAM)}
 async function nlPOn(){if(nlP.busy)return;nlP.msg="";if(!nlPCan())return;
   // the question must come first: iPhones only allow it straight after a tap
   const ask=Notification.requestPermission();nlP.busy=true;nlPDraw();
@@ -1969,9 +2065,9 @@ async function nlPOn(){if(nlP.busy)return;nlP.msg="";if(!nlPCan())return;
     if(!nlP.key)nlP.key=((await nlPJ("/key"))||{}).k;if(!nlP.key){nlP.msg="The Google script isn’t set up yet. Run it first, then try again.";return}
     const r=await nlPReg(),K=nlPB(nlP.key);let s=await r.pushManager.getSubscription();if(s){const o=s.options&&s.options.applicationServerKey,a=o&&new Uint8Array(o);if(!a||a.length!==K.length||a.some((v,i)=>v!==K[i])){await s.unsubscribe();s=null}}
     s=s||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:K});await nlPSave(s,true);nlP.on=true;nlP.stale=false;nlP.me=null;try{localStorage.setItem("nlpush","1")}catch(e){}
-  }catch(e){nlP.msg="That didn’t work. Check your internet and try again."}finally{nlP.busy=false;nlPDraw();nlPLook()}}
+  }catch(e){nlP.msg=await nlPWhy(e)}finally{nlP.busy=false;nlPDraw();nlPLook()}}
 async function nlPOff(){nlP.busy=true;nlPDraw();try{const r=await nlPReg(),s=await r.pushManager.getSubscription();if(s){const id=await nlPId(s.endpoint);await nlPJ("/subs/"+id,"DELETE").catch(()=>0);await s.unsubscribe()}}catch(e){}nlP.on=false;nlP.me=null;nlP.asked=0;try{localStorage.setItem("nlpush","0")}catch(e){}nlP.busy=false;nlPDraw()}
-async function nlPTest(){try{await nlPJ("/subs/"+nlP.id,"PATCH",{test:nlP.asked=Date.now()});nlP.me=null;nlP.msg=""}catch(e){nlP.msg="Couldn’t ask for a test. Check your internet."}nlPDraw()}
+async function nlPTest(){try{await nlPJ("/subs/"+nlP.id,"PATCH",{test:nlP.asked=Date.now()});nlP.me=null;nlP.msg=""}catch(e){nlP.msg="Couldn’t ask for a test. "+whyLong(await whyOf(e),WHO_FAM)}nlPDraw()}
 function nlPAck(){if(nlP.on&&nlP.id)nlPJ("/subs/"+nlP.id,"PATCH",{ack:Date.now()}).catch(()=>0)}
 function nlPHtml(){const ios=/iPhone|iPad/.test(navigator.userAgent),dead=nlP.beat&&Date.now()-nlP.beat>20*6e4,p=x=>`<p class="nlnote">${x}</p>`,B=(k,t,d)=>`<button type="button" class="${k==="on"?"nlgo":"nltest"}" data-nlp="${k}"${d?" disabled":""}>${t}</button>`;
   let h=`<h4>Alerts when the app is closed</h4>`;
@@ -1980,6 +2076,7 @@ function nlPHtml(){const ios=/iPhone|iPad/.test(navigator.userAgent),dead=nlP.be
   else{const t=nlP.me&&nlP.me.tested||0,q=Math.max(nlP.asked||0,nlP.me&&nlP.me.test||0),wait=q>t&&Date.now()-q<12*6e4;
     if(nlP.stale)return h+`<p><b>This phone needs to sign up again.</b> The Google script is new, so alerts can’t reach this phone yet.</p>`+B("on",nlP.busy?"Signing up…":"🔔 Sign up again",nlP.busy)+(nlP.msg?p(nlP.msg):"");const rs=nlP.me&&nlP.me.res,no=rs&&!(rs.c>=200&&rs.c<300);
     h+=(no?`<p><b>The last alert didn’t reach this phone</b> (code ${+rs.c||0}). Tap Turn off, then Turn on alerts.</p>`:"")+(nlP.oops?p("The Google script had a problem: "+nlP.oops):"")+`<p><b>Alerts are on for this phone.</b> ${dead?"But the Google script hasn’t checked for a while, so alerts may not come. Run it again.":nlP.beat?`The sky was last checked ${nlAgo(nlP.beat)}.`:""}</p>`+B("test",wait?"Test alert on its way…":"Send a test alert",wait)+B("off","Turn off")+p(wait?`It can take ${nlP.v>1?"a minute or two":"up to 5 minutes"}. Close the app and lock your phone while you wait.`:"If you don’t tap an alert, it comes again up to 2 more times. Silent mode, Sleep and Do Not Disturb can block the sound.")}
+  const w=navigator.onLine===false?{k:"off"}:nlP.err;if(w&&!nlP.msg)h+=p((nlP.on?"Couldn’t check if alerts are still working. ":"Couldn’t check the alert service. ")+(w.k==="sw"?"The app hasn’t finished saving itself on this phone. Close it and open it again.":whyLong(w,WHO_FAM)));
   return h+(nlP.msg?p(nlP.msg):"")}
 function nlPDraw(){const e=document.querySelector("[data-nlpush]");if(!e)return;const h=nlPHtml();if(e.__h!==h){e.__h=h;e.innerHTML=h}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nlp]");if(b)({on:nlPOn,off:nlPOff,test:nlPTest})[b.dataset.nlp]();else if(e.target.closest&&e.target.closest("[data-nlsens]")&&nlP.on&&nlP.id)nlPJ("/subs/"+nlP.id,"PATCH",{lv:+e.target.closest("[data-nlsens]").dataset.nlsens}).catch(()=>0);else if(e.target.closest&&e.target.closest("[data-nl]"))nlPLook()});
@@ -1993,16 +2090,16 @@ else if(nlP.on)setTimeout(nlPLook,5000);
 // The Aurora Alert app itself can't be read from here. Instead, a Shortcut on the iPhone that has it passes each alert on (iOS 27 can do that by itself).
 // The Google script then tells every phone. "last" is the newest sighting, "heard" is when the Shortcut last got through
 let nlA={heard:0,arm:0,msg:"",busy:false,open:false};
-async function nlCallLook(){if(!nlFam()||!nlLive()||navigator.onLine===false)return;try{const [l,h]=await Promise.all([nlPJ("/last"),nlPJ("/heard")]);nlA.heard=h&&+h.at||0;const was=NL.call&&NL.call.at;NL.call=l&&+l.at?{at:+l.at,by:l.by==="family"?"family":"aurora",pre:!!l.pre}:null;if((NL.call&&NL.call.at)!==was){nlPaint();if(nlW)nlJudge()}}catch(e){}nlADraw()}
+async function nlCallLook(){if(!nlFam()||!nlLive()||navigator.onLine===false)return;try{const [l,h]=await Promise.all([nlPJ("/last"),nlPJ("/heard")]);nlA.heard=h&&+h.at||0;const was=NL.call&&NL.call.at;NL.call=l&&+l.at?{at:+l.at,by:l.by==="family"?"family":"aurora",pre:!!l.pre}:null;if((NL.call&&NL.call.at)!==was){nlPaint();if(nlW)nlJudge()}nlA.got=true;nlA.err=null}catch(e){nlA.err=await whyOf(e)}nlADraw()}
 async function nlATell(){if(nlA.busy)return;nlA.msg="";if(!nlA.arm){nlA.arm=setTimeout(()=>{nlA.arm=0;nlADraw()},6000);nlADraw();return}
-  clearTimeout(nlA.arm);nlA.arm=0;nlA.busy=true;nlADraw();try{await nlPJ("/call","POST",{family:"1"});if(nlP.v>=3){nlA.msg="Sending to everyone. This can take a minute…";nlAWait(Date.now())}else{const H=+new Date().toLocaleString("en-GB",{timeZone:"Europe/Helsinki",hour:"2-digit",hourCycle:"h23"}),pr=Date.now()<nlH(NL_N[0][0])-6*36e5;nlA.msg=!pr?"Sent. Everyone with alerts on should get it in a minute or two.":H>=22||H<8?"Practice alerts don’t work between 10 pm and 8 am. Try again in the morning.":"Sent as a practice alert. Everyone with alerts on should get it in a minute or two."}}catch(e){nlA.msg="That didn’t send. Check your internet and try again."}nlA.busy=false;nlADraw()}
+  clearTimeout(nlA.arm);nlA.arm=0;nlA.busy=true;nlADraw();try{await nlPJ("/call","POST",{family:"1"});if(nlP.v>=3){nlA.msg="Sending to everyone. This can take a minute…";nlAWait(Date.now())}else{const H=+new Date().toLocaleString("en-GB",{timeZone:"Europe/Helsinki",hour:"2-digit",hourCycle:"h23"}),pr=Date.now()<nlH(NL_N[0][0])-6*36e5;nlA.msg=!pr?"Sent. Everyone with alerts on should get it in a minute or two.":H>=22||H<8?"Practice alerts don’t work between 10 pm and 8 am. Try again in the morning.":"Sent as a practice alert. Everyone with alerts on should get it in a minute or two."}}catch(e){nlA.msg="That didn’t send, so nobody has been told. "+whyLong(await whyOf(e),WHO_FAM)}nlA.busy=false;nlADraw()}
 // wait for the Google script to say how many phones it reached
 function nlAWait(from){clearInterval(nlA.iv);let n=0;nlA.iv=setInterval(async()=>{n++;let r=null;try{r=await nlPJ("/said")}catch(e){}
     if(r&&r.at>from-3e4&&r.at!==nlA.seen){clearInterval(nlA.iv);nlA.seen=r.at;const N=+r.n||0,k=+r.ok||0,pr=Date.now()<nlH(NL_N[0][0])-6*36e5;nlA.msg=r.dup?"Everyone was already told a few minutes ago.":!N?"No phones have alerts on yet. Tap Turn on alerts on each phone first.":k===N?`It went to ${N===1?"1 phone":N+" phones"}${pr?" as a practice alert":""}.${N===1?" Turn alerts on for the others too.":""}`:`It only reached ${k} of ${N} phones (code ${+r.bad||0}). On the ones that didn’t get it, tap Turn off, then Turn on alerts.`;nlADraw()}
     else if(n>=18){clearInterval(nlA.iv);nlA.msg="No answer from the Google script after 3 minutes. Open it and run setup again.";nlADraw()}},1e4)}
 function nlAHtml(){const old=nlP.seen&&nlP.v<2,url=nlPU("/call");
   return `<h4>When someone really sees them</h4>${NL.call&&Date.now()-NL.call.at<432e5?`<p><b>${NL.call.by==="family"?"The family":NL.call.pre?"Aurora Alert saw faint lights":"Aurora Alert’s camera"}${NL.call.by==="aurora"&&NL.call.pre?"":" saw them"} ${nlAgo(NL.call.at)}.</b></p>`:""}<p>Can you see the lights? Tell everyone at once.</p><button type="button" class="nlgo" data-nla="tell"${nlA.busy?" disabled":""}>${nlA.busy?"Sending…":nlA.arm?"Tap again to send":"📣 Tell everyone"}</button>${nlA.msg?`<p class="nlnote">${nlA.msg}</p>`:""}${old?'<p class="nlnote">This needs the new Google script. Paste it in and run setup again.</p>':""}
-  <p><b>Aurora Alert’s SnowHotel camera:</b> ${nlA.heard?`connected. It only sends a message when it sees the lights, so long gaps are normal. Last message: ${nlAgo(nlA.heard)}.`:"not connected yet."}</p><a class="nltest nlalink" href="${nlStore()}" target="_blank" rel="noopener">Open Aurora Alert</a>
+  <p><b>Aurora Alert’s SnowHotel camera:</b> ${nlA.heard?`connected. It only sends a message when it sees the lights, so long gaps are normal. Last message: ${nlAgo(nlA.heard)}.`:nlA.got?"not connected yet.":(w=>w?`couldn’t check. ${whyLong(w,WHO_FAM)}`:"checking…")(navigator.onLine===false?{k:"off"}:nlA.err)}</p><a class="nltest nlalink" href="${nlStore()}" target="_blank" rel="noopener">Open Aurora Alert</a>
   <details class="nlmo" data-nlahow${nlA.open?" open":""}><summary>Connect Aurora Alert</summary><div><p>Do this once, on the iPhone that has Aurora Alert. It needs iOS 27 or newer. When its camera spots the lights, everyone’s phone gets told.</p><ol><li>Tap this button to copy the address. <button type="button" class="nltest" data-nla="copy">${nlA.ok?"Copied":"Copy the address"}</button></li><li>Open <b>Shortcuts</b>, tap <b>+</b>, then <b>Edit</b>.</li><li>Under <b>Automation</b> or <b>Apps</b>, choose <b>Notification</b>. Set the app to <b>Aurora Alert</b>.</li><li>Below it, add the action <b>Get Contents of URL</b> and paste the address.</li><li>Open its options. Set <b>Method</b> to <b>POST</b> and <b>Request Body</b> to <b>JSON</b>.</li><li>Tap <b>Add new field</b>, then <b>Text</b>. For the key, type <b>aurora</b>. For the text, choose the notification’s message, or just type <b>yes</b>.</li><li>Leave <b>Notify</b> and <b>Confirm before running</b> off, so it runs by itself.</li><li>Tap the play button to try it. If it asks to connect or allow, choose <b>Always Allow</b>. Everyone with alerts on gets a practice message.</li></ol></div></details>`}
 function nlADraw(){const e=document.querySelector("[data-nlaa]");if(!e)return;const h=nlAHtml();if(e.__h!==h){e.__h=h;e.innerHTML=h}}
 document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-nlahow]"))nlA.open=e.target.open},true);
@@ -2070,38 +2167,43 @@ const NL_CP={rov:["https://nlalert.fi/aurora/camera/place/rovaniemi","Open the c
   all:["https://auroraalert.fi/","Open the cameras","Aurora Alert’s own cameras around Lapland, one after another. It opens on their web page. Check which place it’s showing."],
   apu:["https://www.youtube.com/watch?v=kaMZK9s1Gbw","Watch on YouTube","<b>May be offline.</b> 29 km from the igloo. Live video by Apukka Resort and Aurora Alert."],
   lap:["https://www.youtube.com/watch?v="+NL_LAP,"Watch on YouTube","Live video from around Lapland, by Aurora Alert. It moves between places, so it may not match your sky. The picture is dark in the daytime or if the camera is off. Video uses mobile data."]};
-const nlGo=(b,h,x)=>`<span><b>${b}</b><a class="nlgo" href="${h}" target="_blank" rel="noopener">${x}</a></span>`;
+const nlGo=(b,h,x,y)=>`<span><b>${b}</b>${y?`<small>${y}</small>`:""}<a class="nlgo" href="${h}" target="_blank" rel="noopener">${x}</a></span>`;
 const nlCams=()=>{const c=nlCv,p=NL_CP[c],on=navigator.onLine;
-  return `<div class="nlvid">${nlGo(on?NL_CV.find(x=>x[0]===c)[1]:"Connect to the internet to watch",p[0],p[1])}${on&&c==="lap"?`<iframe src="${NL_YT}/embed/${NL_LAP}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="Live sky camera" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:""}</div><div class="nlseg n4">${NL_CV.map(x=>`<button type="button" data-nlcv="${x[0]}" aria-pressed="${x[0]===c}">${x[1]}</button>`).join("")}</div><p class="nlnote">${p[2]}${on&&c==="lap"?` Not playing? <a href="${p[0]}" target="_blank" rel="noopener">Watch on YouTube</a>.`:""}</p>`};
+  return `<div class="nlvid">${nlGo(NL_CV.find(x=>x[0]===c)[1],p[0],p[1],on?"":"Your phone has no internet, so this can’t open yet.")}${on&&c==="lap"?`<iframe src="${NL_YT}/embed/${NL_LAP}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="Live sky camera" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:""}</div><div class="nlseg n4">${NL_CV.map(x=>`<button type="button" data-nlcv="${x[0]}" aria-pressed="${x[0]===c}">${x[1]}</button>`).join("")}</div><p class="nlnote">${p[2]}${on&&c==="lap"?` Not playing? <a href="${p[0]}" target="_blank" rel="noopener">Watch on YouTube</a>.`:""}</p>`};
 // the video sits on top of its message and button. If YouTube reports an error or can't be reached, the video is taken away and they show instead
 function nlCamDraw(){const h=document.querySelector("[data-nlcam2]");if(!h)return;h.innerHTML=nlCams();const f=h.querySelector("iframe");if(!f)return;let ok=false,n=0;
-  const stop=()=>{clearInterval(iv);removeEventListener("message",on)},fail=()=>{stop();if(!f.isConnected)return;f.previousElementSibling.querySelector("b").textContent="This camera isn’t loading right now";f.remove()};
+  const stop=()=>{clearInterval(iv);removeEventListener("message",on)},fail=x=>{stop();if(!f.isConnected)return;const s=f.previousElementSibling,m=document.createElement("small");s.querySelector("b").textContent="This camera isn’t loading";m.textContent=x;s.querySelector("b").after(m);f.remove()};
   const say=o=>{try{f.contentWindow.postMessage(JSON.stringify({id:"nl",channel:"widget",...o}),NL_YT)}catch(e){}};
-  const on=e=>{if(e.source!==f.contentWindow||e.origin!==NL_YT)return;let d=null;try{d=JSON.parse(e.data)}catch(x){}if(!d)return;if(!ok){ok=true;say({event:"command",func:"addEventListener",args:["onError"]})}if(d.event==="onError")fail()};
+  const on=e=>{if(e.source!==f.contentWindow||e.origin!==NL_YT)return;let d=null;try{d=JSON.parse(e.data)}catch(x){}if(!d)return;if(!ok){ok=true;say({event:"command",func:"addEventListener",args:["onError"]})}if(d.event==="onError")fail({100:"The video has been taken down or made private.",101:"Its owner has stopped it playing inside other apps.",150:"Its owner has stopped it playing inside other apps."}[+d.info]||`YouTube can’t play it in the app (error ${+d.info||0}).`)};
   const iv=setInterval(()=>{if(!f.isConnected)return stop();n++;if(!ok&&n<=12)say({event:"listening"});
-    if(n===12&&!ok){const a=new AbortController(),k=setTimeout(()=>a.abort(),15000);fetch(`${NL_YT}/embed/${NL_LAP}`,{mode:"no-cors",cache:"no-store",signal:a.signal}).catch(()=>{if(!ok)fail()}).finally(()=>clearTimeout(k))}},1000);
+    if(n===12&&!ok){const a=new AbortController(),k=setTimeout(()=>a.abort(),15000);fetch(`${NL_YT}/embed/${NL_LAP}`,{mode:"no-cors",cache:"no-store",signal:a.signal}).catch(async()=>{netAt=0;const on=await netReal();if(!ok)fail(whyTxt({k:navigator.onLine===false?"off":on?"none":"weak"},"YouTube")[0])}).finally(()=>clearTimeout(k))}},1000);
   addEventListener("message",on)}
 // Muonio, the Finnish Meteorological Institute's whole-sky camera. Its picture can stop for months, so it's only shown when the website says it's less than 1 hour old
-const NL_MUO=["https://space.fmi.fi/MIRACLE/RWC/latest_MUO.jpg","https://rwc-finland.fmi.fi/index.php/space-weather-in-finland"];let nlMu=null,nlMuN=0,nlMuB=false;
+const NL_MUO=["https://space.fmi.fi/MIRACLE/RWC/latest_MUO.jpg","https://rwc-finland.fmi.fi/index.php/space-weather-in-finland"];let nlMu=null,nlMuN=0,nlMuB=false,nlMuW="";
 const nlMuOk=t=>Date.now()-t<36e5&&t-Date.now()<6e5;
 const nlSkyCam=()=>nlMu&&nlMuOk(nlMu.t)?`<div class="nlvid nlsq"><img alt="Camera at Muonio, showing the whole sky" src="${nlMu.u}"></div><p class="nlnote"><b>See green here? Look north.</b> You could see the same lights low in your sky, if it’s clear. This camera is in Muonio, 190 km away. Taken ${nlAgo(nlMu.t)}. The time on the picture is 2 hours behind Finland. Picture: Finnish Meteorological Institute.</p>`
-  :`<div class="nlvid">${nlGo(nlMuB?"Checking for a picture…":"No recent picture",NL_MUO[1],"Open its page")}</div><p class="nlnote">This camera is in Muonio, 190 km away. Its picture only shows here if it’s less than 1 hour old. It’s off in the daytime.</p>`;
+  :`<div class="nlvid">${nlGo(nlMuB?"Checking for a picture…":"No recent picture",NL_MUO[1],"Open its page",nlMuB?"":nlMuW)}</div><p class="nlnote">This camera is in Muonio, 190 km away. Its picture only shows here if it’s less than 1 hour old. It’s off in the daytime.</p>`;
+const nlWhen=t=>{const d=new Date(t),s=Date.now()-t;return s<864e5?whyAgo(t):d.toLocaleDateString("en-AU",{day:"numeric",month:"long",...(d.getFullYear()===new Date().getFullYear()?{}:{year:"numeric"})})};
 function nlMuoDraw(){const h=document.querySelector("[data-nlsky2]");if(!h)return;const x=nlSkyCam();if(h.__h!==x){h.__h=x;h.innerHTML=x}}
 async function nlMuo(first){if(!document.querySelector("[data-nlsky2]"))return;const n=++nlMuN;nlMuB=!!first;nlMuoDraw();let g=null;const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);
-  try{if(navigator.onLine===false)throw 0;const r=await fetch(NL_MUO[0]+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal}),t=Date.parse(r.headers.get("last-modified")||"");
-    if(r.ok&&nlMuOk(t)){const u=URL.createObjectURL(await r.blob()),i=new Image();i.src=u;try{await i.decode();g={u,t}}catch(e){URL.revokeObjectURL(u)}}}catch(e){}
+  let why="";try{if(navigator.onLine===false)throw netErr({off:1});const r=await fetch(NL_MUO[0]+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal}),t=Date.parse(r.headers.get("last-modified")||"");if(!r.ok)throw netErr({http:r.status});
+    if(!t)why="Its website doesn’t say how old the picture is.";else if(!nlMuOk(t))why=`Its newest picture is from ${nlWhen(t)}.`;
+    if(nlMuOk(t)){const u=URL.createObjectURL(await r.blob()),i=new Image();i.src=u;try{await i.decode();g={u,t}}catch(e){URL.revokeObjectURL(u);why="The picture arrived damaged."}}}
+  catch(e){const a=c.signal.aborted,w=await whyOf(a?netErr({slow:1}):e);why=whyTxt(w,"The camera’s website")[0];
+    // the website may be fine, but not let the app read the picture's age
+    if(w.k==="none")try{await fetch(NL_MUO[0],{mode:"no-cors",cache:"no-store",referrerPolicy:"no-referrer"});why="Its website won’t let the app check how old the picture is."}catch(x){}}
   clearTimeout(k);if(n!==nlMuN){if(g)URL.revokeObjectURL(g.u);return}
-  nlMuB=false;const old=nlMu;if(g)nlMu=g;else if(nlMu&&!nlMuOk(nlMu.t))nlMu=null;nlMuoDraw();if(old&&old!==nlMu)URL.revokeObjectURL(old.u)}
+  nlMuB=false;nlMuW=why;const old=nlMu;if(g)nlMu=g;else if(nlMu&&!nlMuOk(nlMu.t))nlMu=null;nlMuoDraw();if(old&&old!==nlMu)URL.revokeObjectURL(old.u)}
 setInterval(()=>{if(!document.hidden)nlMuo()},18e4);
-addEventListener("online",()=>{const h=document.querySelector("[data-nlcam2]");if(h&&!h.querySelector("iframe"))nlCamDraw();nlMuo()});
+["online","offline"].forEach(x=>addEventListener(x,()=>{const h=document.querySelector("[data-nlcam2]");if(h&&!h.querySelector("iframe"))nlCamDraw();if(x==="online")nlMuo();nlPaint();paintFam()}));
 function nlMoon(t){const a=((t/864e5-10962.7597)/29.530589%1+1)%1;return [(1-Math.cos(2*Math.PI*a))/2,a<.5]}
 const NL_GO=["#c2413b","#b87514","#1f8a57"],nlRow=(n,v,g,t)=>`<div class="nlchk"><i style="background:${g==null?"var(--border)":NL_GO[g]}"></i><span><b>${n}</b><small>${t}</small></span><strong>${v}</strong></div>`;
 // three plain questions. The moon is only mentioned when it's bright enough to matter
 function nlChecks(){const x=nlNow(),m=Math.round(nlMoon(Date.now())[0]*100),g0=x.M!=null?(x.M>=.35?2:x.M>=.15?1:0):x.kp!=null?(x.kp>=3?2:x.kp>=2?1:0):null,g=g0===0&&x.lev>=2?1:g0;   // never "No" when the card above says it is worth a look
  
   return nlRow("Is it dark?",x.sun<-12?"Yes":x.sun<-6?"Nearly":"No",x.sun<-12?2:x.sun<-6?1:0,x.sun<-12?"Dark enough to see them":x.sun<-6?"Only bright lights will show":"Wait until the evening")
-  +nlRow("Is the sky clear?",x.cl==null?"–":x.cl<50?"Yes":x.cl<80?"Partly":"No",x.cl==null?null:x.cl<50?2:x.cl<80?1:0,x.cl==null?"No reading yet":`${x.cl}% cloud. ${x.cl<50?"Good":x.cl<80?"Look for gaps":"Clouds will hide the lights"}`)
-  +nlRow("Are the lights on?",g==null?"–":["No","Maybe","Yes"][g],g,g==null?"No reading yet":["It’s quiet near Rovaniemi","There are some signs, so keep checking","There’s activity near Rovaniemi"][g])
+  +nlRow("Is the sky clear?",x.cl==null?"–":x.cl<50?"Yes":x.cl<80?"Partly":"No",x.cl==null?null:x.cl<50?2:x.cl<80?1:0,x.cl==null?nlNone(["cltown","obs"]):`${x.cl}% cloud. ${x.cl<50?"Good":x.cl<80?"Look for gaps":"Clouds will hide the lights"}`)
+  +nlRow("Are the lights on?",g==null?"–":["No","Maybe","Yes"][g],g,g==null?nlNone(["mag","ov","kp","kpf"]):["It’s quiet near Rovaniemi","There are some signs, so keep checking","There’s activity near Rovaniemi"][g])
   +(m>=75?nlRow("Is the moon bright?","Yes",1,"Faint lights will be harder to see"):"")}
 function nlVerd(){const x=nlNow(),w=nlWords(x);return `<div class="nlnow"><small>Right now ${x.p==="town"?"in":"at"} ${NL_P[x.p][2]}</small><b>${w[0]}</b><p>${w[1]}</p></div>`}
 function nlNext(){return nlRow("The next hour",...nlNextV())}
@@ -2110,19 +2212,19 @@ const nlLag=sp=>sp>200?Math.max(5,Math.round(15e5/sp/60/5)*5):null;
 // has the wind just turned? Compares the newest 10 minutes with the 40 before. 1 = turned south (building), -1 = turned north (fading)
 function nlTurn(){const r=(NL.wh||[]).filter(o=>o[0]>Date.now()-50*6e4);if(r.length<20)return 0;const e=r[r.length-1][0];if(Date.now()-e>20*6e4)return 0;const m=a=>a.reduce((x,o)=>x+o[1],0)/a.length,n=r.filter(o=>o[0]>e-10*6e4),b=r.filter(o=>o[0]<=e-10*6e4);if(n.length<4||b.length<8)return 0;const N=m(n),B=m(b);return N<=-3&&B>-1?1:N>=1&&B<=-2?-1:0}
 function nlNextV(){const x=nlNow(),h=nlHeld(),w=NL.wind&&Date.now()-NL.wind[0]<27e5?NL.wind:null,bz=h?h.bz:w?w[1]:null,sp=w?w[2]:0;
-  const T=nlTurn(),lag=nlLag(sp);return bz==null?["–",null,"No reading yet"]:T>0?["Building",2,`The Sun’s wind just turned the right way. It gets here in about ${lag||45} min`]:T<0?["Fading",1,`The Sun’s wind just turned the wrong way. The lights could fade in about ${lag||45} min`]:bz<=-3||x.soon?["Good",2,"The Sun’s wind is right for starting the lights"]:bz<0?["Maybe",1,"The Sun’s wind is helping a little"]:["Quiet",0,"The Sun’s wind isn’t helping right now"]}
-function nlWindH(){const w=NL.wind;if(!w||Date.now()-w[0]>36e5)return `<p>No fresh reading. This needs the internet.</p>`;const [t,bz,sp,bt]=w,mn=Math.round(1.5e6/sp/60/5)*5;
+  const T=nlTurn(),lag=nlLag(sp);return bz==null?["–",null,nlNone(["wind"])]:T>0?["Building",2,`The Sun’s wind just turned the right way. It gets here in about ${lag||45} min`]:T<0?["Fading",1,`The Sun’s wind just turned the wrong way. The lights could fade in about ${lag||45} min`]:bz<=-3||x.soon?["Good",2,"The Sun’s wind is right for starting the lights"]:bz<0?["Maybe",1,"The Sun’s wind is helping a little"]:["Quiet",0,"The Sun’s wind isn’t helping right now"]}
+function nlWindH(){const w=NL.wind;if(!w||Date.now()-w[0]>36e5)return `<p>${nlNone(["wind"])}.</p>`;const [t,bz,sp,bt]=w,mn=Math.round(1.5e6/sp/60/5)*5;
   return nlRow("Direction (Bz)",bz.toFixed(1),bz<=-5?2:bz<0?1:0,bz<=-5?"Pointing south. A strong sign":bz<0?"Pointing a little south. Promising":"Pointing north, so it isn’t helping")
   +nlRow("Speed",Math.round(sp)+" km/s",sp>=500?2:sp>=400?1:0,sp>=500?"Fast":sp>=400?"A bit faster than normal":"Normal or slow")
   +(isFinite(bt)&&bt!=null?nlRow("Strength (Bt)",bt.toFixed(1),bt>=10?2:bt>=6?1:0,bt>=10?"Lots of energy, if Bz is below 0":"Normal"):"")
   +(d=>d>0&&d<200?nlRow("Density",d.toFixed(1),d>=10?2:d>=5?1:0,d>=10?"Thick. The lights could be brighter":d>=5?"Normal":"Thin"):"")(((NL.wh||[]).slice(-1)[0]||[])[3])
   +(H=>H?nlRow("Last 40 minutes",H.bz.toFixed(1),H.bz<=-3?2:H.bz<0?1:0,H.bz<=-3?"South for a while. This is what starts the lights":H.bz<0?"A little south on average":"Mostly north, so nothing is building up"):"")(nlHeld())
   +`<p class="nlnote">Measured ${nlAgo(t)} by a spacecraft 1.5 million km away. What it feels now reaches us in about ${mn} minutes.</p>`}
-function nlKp3(){const n=Date.now(),a=(NL.kpf||[]).filter(x=>x[0]>n-108e5&&x[0]<n+3*864e5);if(!a.length)return `<p>No forecast yet.</p>`;const D={};a.forEach(x=>{const d=new Date(x[0]+72e5).toISOString().slice(0,10);(D[d]=D[d]||[]).push(x)});
+function nlKp3(){const n=Date.now(),a=(NL.kpf||[]).filter(x=>x[0]>n-108e5&&x[0]<n+3*864e5);if(!a.length)return `<p>${nlNone(["kpf"])}.</p>`;const D={};a.forEach(x=>{const d=new Date(x[0]+72e5).toISOString().slice(0,10);(D[d]=D[d]||[]).push(x)});
   return Object.entries(D).slice(0,4).map(([d,r])=>{const m=Math.max(...r.map(x=>x[1]));return `<div class="nlkd"><b>${d===todayStr()?"Today":fmtD(d)}<small>Highest ${m.toFixed(1)}</small></b><div>${r.map(x=>`<i><u style="height:${Math.max(3,Math.round(x[1]/9*48))}px;background:${x[1]>=5?"#c2413b":x[1]>=3?"#1f8a57":x[1]>=2?"#d0962c":"#8296a8"}"></u><small>${new Date(x[0]+72e5).getUTCHours()}</small></i>`).join("")}</div></div>`}).join("")+`<p class="nlnote">Hours are Finnish time, 24-hour clock. Under 2 is quiet, 2 to 3 is possible here, 3 or more is good, 5 or more is a storm.</p>`}
 function nlSkyPaint(){const f=(k,h)=>{const e=document.querySelector(`[data-sk=${k}]`);if(e&&e.__h!==h){e.__h=h;e.innerHTML=h}};if(!document.querySelector("[data-sk]"))return;f("verd",nlVerd());f("chk",nlChecks()+nlNext());f("wind",nlWindH());f("kp",nlKp3())}
 function skySheet(){nlCv="rov";return `<div class="nl"><button type="button" class="nlback" data-nlback>‹ Northern lights</button>
-  <div data-sk="verd"></div><div data-sk="chk"></div>
+  <div data-sk="verd"></div><div data-nlmiss></div><div data-sk="chk"></div>
   <h4>Live cameras</h4><div data-nlcam2>${nlCams()}</div>
   <h4>Are they coming from the north?</h4><div data-nlsky2>${nlSkyCam()}</div>
   <div class="nlfold"><details class="nlmo"><summary>When and where to look</summary><div><ul><li><b>Best time:</b> 10 pm to 2 am, but they can come any time it’s dark</li><li><b>Where:</b> north, from low in the sky to about halfway up</li><li><b>In town:</b> Arctic Garden by Arktikum, or Ounasvaara hill</li><li><b>Getting comfy:</b> lie on something warm, so your neck doesn’t hurt</li></ul></div></details><details class="nlmo"><summary>Extra numbers</summary><div><h5>Wind from the Sun</h5><div data-sk="wind"></div><h5>Kp: how strong the lights are, 0 to 9</h5><div data-sk="kp"></div></div></details></div>
@@ -2264,10 +2366,11 @@ setInterval(()=>{if(document.hidden)return;hgPaint();hgFetch()},5e3);setTimeout(
 // the "up next" card shows the sky as it is right now where the trip is: day, low sun, dusk or night
 function skyPaint(){try{const c=cityForDate(todayStr())||CITIES[0],e=nlSun(Date.now(),[c.ll[1],c.ll[0]]);document.documentElement.dataset.land=c.id==="dubai"?"dunes":"forest";document.documentElement.dataset.sky=e>8?"day":e>-1?"low":e>-7?"dusk":c.id==="rovaniemi"?"aurora":"night"}catch(x){}}
 skyPaint();setInterval(skyPaint,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)skyPaint()});
-function renderOverview(){
+function renderOverview(){const f=document.getElementById("fault");if(f&&f.__r)f.innerHTML="";try{renderOverview0()}catch(e){console.error(e);fault0("fault",e)}}
+function renderOverview0(){
   const td=todayStr(),tc=cityForDate(td);
   const now=nowCard();
-  content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${hgCard()}${now}${nlThere()?nlCard():""}
+  content.innerHTML=`<div class="head"><h2>The route</h2><p>${CITIES.length} cities, ${new Set(CITIES.map(c=>c.country)).size} countries, ${Math.round((parseD(CITIES[CITIES.length-1].days.slice(-1)[0].d)-parseD(CITIES[0].days[0].d))/864e5)+1} days</p></div>${keepNote()}${hgCard()}${now}${nlThere()?nlCard():""}
   <ol class="tl">${CITIES.map(c=>{const l=nextLeg(c);return `<li class="${tc&&tc.id===c.id?"on":c.days[c.days.length-1].d<td?"past":""}"><div class="rail"><span class="dot"></span><span class="line"></span></div><div><button class="city" type="button" data-id="${c.id}"><span>${esc(c.name)}</span><span>${range(c)}</span></button>${l?`<div class="legi">${MODE[l[2]]}, ${esc(l[4])}</div>`:""}</div></li>`}).join("")}</ol>
   <div class="next">${WHO==="poppy"?"Fly Sydney to Paris on 23 Nov. Fly Vienna to Sydney via Dubai on 21 Dec, home 22 Dec.":"Fly Sydney to Paris on 25 Nov. Fly Dubai to Sydney on 9 Jan, home 10 Jan."}</div>
   <div class="next movedset">Saving maps for offline, checking pins, shared edits, whose trip and the app version have all moved to <b>Settings</b> (⚙ top right).<button type="button" class="savebtn" id="toSet">Open Settings</button></div>`;
@@ -2278,7 +2381,8 @@ function renderOverview(){
   const ts=document.getElementById("toSet");if(ts)ts.onclick=()=>openSheet("settings",CITIES[0]);
   const wb=document.getElementById("whoBtn");if(wb)wb.onclick=()=>{const to=WHO==="poppy"?"family":"poppy";if(IS_APP)try{localStorage.setItem("who2",to)}catch(e){}location.replace(location.pathname+"?trip="+to)};
 }
-function renderCity(){
+function renderCity(){const f=document.getElementById("fault");if(f&&f.__r)f.innerHTML="";try{renderCity0()}catch(e){console.error(e);fault0("fault",e)}}
+function renderCity0(){
   const c=byId[selected],d=dayObj(),td=todayStr(),nx=nextLeg(c);
   const pills=c.days.map(x=>{const t=parseD(x.d);return `<button class="pill${x.d===selDay?" on":""}${x.d<td?" past":""}" type="button" data-d="${x.d}">${WD[t.getDay()].slice(0,3)} ${t.getDate()}${x.d===td?`<i class="tdot" aria-label="today"></i>`:""}</button>`}).join("");
   let html=`<div class="head"><h2>${esc(c.name)}</h2><p>${range(c)}, ${esc(c.country)}</p></div>`;
@@ -2293,8 +2397,8 @@ function renderCity(){
   html+=renderStops(c,d);
   if(d.s.length&&d.s.every(s=>s[5]))html=html.replace('<ol class="stops">','<p class="empty">Nothing booked yet. Some ideas:</p><ol class="stops">');
   if(nx){const ji=JOURNEYS.findIndex(j=>j[0]===nx[0]&&j[1]===nx[1]);html+=`<div class="next"><b>Next: ${esc(byId[nx[1]].name)}</b><br>${MODE[nx[2]]}, ${esc(nx[3])}. ${esc(nx[4])}.${ji>=0?`<button type="button" class="aboutlink triplink" data-trip="${ji}">About this trip ›</button>`:""}</div>`}
-  html+=`<button type="button" class="editbtn bottom" id="editBtn">${editing?"Finish editing":"Edit this day"}</button>`;
-  content.innerHTML=html;
+  html+=`<div data-famday></div>${keepNote()}<button type="button" class="editbtn bottom" id="editBtn">${editing?"Finish editing":"Edit this day"}</button>`;
+  content.innerHTML=html;paintFam();
   content.querySelectorAll("#days .pill").forEach(b=>b.onclick=()=>selectDay(b.dataset.d));
   content.querySelectorAll("button.nm").forEach(b=>b.onclick=()=>focusStop(+b.dataset.n,true));
   content.querySelectorAll(".aboutlink:not(.triplink)").forEach(b=>b.onclick=()=>openAbout(c,d.d,b.dataset.name));
@@ -2312,7 +2416,9 @@ CUR.Austria="EUR";
 const SYM={EUR:"€",CZK:"Kč",PLN:"zł",AED:"AED"};
 let RATES={EUR:1/1.66,CZK:15.1,PLN:2.56,AED:2.40},ratesLive=false;   // 1 AUD = x
 try{const r=JSON.parse(localStorage.getItem("rates")||"null");if(r){RATES=r.r;ratesLive=r.t}}catch(e){}
-function fetchRates(){if(!navigator.onLine)return;if(ratesLive&&Date.now()-ratesLive<30*60e3)return;fetch("https://open.er-api.com/v6/latest/AUD").then(r=>r.json()).then(j=>{if(j&&j.rates&&j.rates.EUR){["EUR","CZK","PLN","AED"].forEach(k=>RATES[k]=j.rates[k]);ratesLive=Date.now();try{localStorage.setItem("rates",JSON.stringify({r:RATES,t:ratesLive}))}catch(e){}noteMarket();if(typeof sheetOpen==="function"&&sheetOpen("money"))renderSheet()}}).catch(()=>{})}
+function fetchRates(force){if(!navigator.onLine)return Promise.resolve();if(!force&&ratesLive&&Date.now()-ratesLive<30*60e3)return Promise.resolve();return netGet("https://open.er-api.com/v6/latest/AUD").then(j=>{if(!j||!j.rates||!j.rates.EUR)throw netErr({odd:1});{["EUR","CZK","PLN","AED"].forEach(k=>RATES[k]=j.rates[k]);ratesLive=Date.now();try{localStorage.setItem("rates",JSON.stringify({r:RATES,t:ratesLive}))}catch(e){}noteMarket();delete WHY.fx;if(typeof sheetOpen==="function"&&sheetOpen("money"))renderSheet()}}).catch(e=>whySet("fx",e).then(()=>{const x=document.getElementById("fxWhy");if(x)x.innerHTML=fxWhy()}))}
+AGAIN.fx=()=>fetchRates(1);
+function fxWhy(){const old=ratesLive&&Date.now()-ratesLive>12*36e5;if(ratesLive&&!old)return "";return whyNote("fx",old?`This rate is from ${whyAgo(ratesLive)}.`:"No live exchange rate.","The exchange rate website","fx","",old?"":"Until then, it uses your last real payment or a rough rate.")}
 const fmt=(v,dp=2)=>isFinite(v)?v.toLocaleString("en-AU",{minimumFractionDigits:dp,maximumFractionDigits:dp}):"";
 // Revolut Australia, Standard plan (fee schedule v3.0.0): free weekday exchange up to A$2,000 per rolling month,
 // 1% outside market hours (Fri 5pm to Sun 6pm New York time); above A$2,000: 0.5% weekdays, 1.5% outside market hours.
@@ -2337,7 +2443,7 @@ function audPer(cur){
   if(!ratesLive&&r)return r.rate/(1+r.fee)*(1+revFee());                       // offline: your last real rate is the best guess
   return (1/RATES[cur])*spread()*(1+revFee());                                 // otherwise: live market rate, adjusted to match your payments
 }
-function rateSource(cur){const r=REAL[cur];if(r&&(realAge(cur)<=1||!ratesLive))return `your real Revolut payment on ${shortD(r.date)}`;return ratesLive?`the live market rate${spread()!==1?", matched to your real Revolut payments":""}`:"an approximate rate"}
+function rateSource(cur){const r=REAL[cur];if(r&&(realAge(cur)<=1||!ratesLive))return `your real Revolut payment on ${shortD(r.date)}`;return ratesLive?`the ${Date.now()-ratesLive>12*36e5?"saved":"live"} market rate${spread()!==1?", matched to your real Revolut payments":""}`:"an approximate rate"}
 function feeTxt(){const f=revFee(),c=nyClosed();
   if(!f)return "No Revolut fee right now (weekday, under your A$2,000 monthly allowance)";
   return `Includes Revolut’s ${+(f*100).toFixed(1)}% fee: ${c?"weekend rate (Fri 5pm to Sun 6pm New York time)":""}${c&&overLimit?", ":""}${overLimit?"over your A$2,000 monthly allowance":""}`}
@@ -2452,18 +2558,20 @@ async function placeSearch(q,city){const [x,y]=city.ll,bb=[x-.35,y-.22,x+.35,y+.
       const street=p.street?(p.street+(p.housenumber?" "+p.housenumber:"")):"",area=p.district||p.locality||"",town=p.city||p.county||p.state||"";
       return {lon:+l[0],lat:+l[1],name:nm,where:[street!==nm?street:"",area,town,town&&town!==city.name&&p.country?p.country:""].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(", ")}};
   const nm=r=>{const parts=r.display_name.split(",").map(s=>s.trim());return {lon:+r.lon,lat:+r.lat,name:(r.name||parts[0]),where:parts.slice(1,4).join(", ")}};
-  const get=u=>Promise.race([fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),new Promise((_,no)=>setTimeout(()=>no(0),8000))]);
+  const get=u=>netGet(u,{ms:8000});let bad=null,heard=false;
   const tries=[
     ()=>get(`https://photon.komoot.io/api/?q=${E}&limit=7&lang=en&lat=${y}&lon=${x}&bbox=${bb.join(",")}`).then(j=>(j.features||[]).map(ph)),
     ()=>get(`https://nominatim.openstreetmap.org/search?format=json&limit=7&accept-language=en&bounded=1&viewbox=${bb[0]},${bb[3]},${bb[2]},${bb[1]}&q=${E}`).then(j=>j.map(nm)),
     ()=>get(`https://photon.komoot.io/api/?q=${E}&limit=7&lang=en&lat=${y}&lon=${x}`).then(j=>(j.features||[]).map(ph)),
     ()=>get(`https://nominatim.openstreetmap.org/search?format=json&limit=7&accept-language=en&q=${E}`).then(j=>j.map(nm))];
-  for(const t of tries){try{let r=await t();r=r.filter(p=>isFinite(p.lon)&&isFinite(p.lat));
+  for(const t of tries){try{let r=await t();heard=true;r=r.filter(p=>isFinite(p.lon)&&isFinite(p.lat));
       if(r.length){r.forEach(p=>p.km=d3.geoDistance([p.lon,p.lat],city.ll)*6371);
         const seen=new Set();r=r.filter(p=>{const k=p.name+"|"+p.lon.toFixed(3)+p.lat.toFixed(3);if(seen.has(k))return false;seen.add(k);return true});
-        return r.slice(0,6)}}catch(e){}}
+        return r.slice(0,6)}}catch(e){bad=bad||e}}
+  if(!heard&&bad)throw bad;   // nobody answered, which isn't the same as "nothing found"
   return []}
 const kmAway=(p,city)=>p.km<.95?Math.max(50,Math.round(p.km*1000/50)*50)+" m from the centre":p.km<30?p.km.toFixed(1)+" km from the centre":Math.round(p.km)+" km from "+city.name;
+const srchWhy=async e=>{const w=await whyOf(e);return `The search didn’t work. ${whyTxt(w,"The place search website")[0]} You can use “Pick on map” instead.`};
 // ---- the stop editor ----
 function openEditor(c,d,i,keep){
   const s=i>=0?d.s[i]:["","",null,null,""];
@@ -2495,7 +2603,7 @@ function openEditor(c,d,i,keep){
   dlg.querySelector("#cancelEd").onclick=()=>dlg.close();
   dlg.querySelector("#pickIt").onclick=()=>{const k=keepState(),from=k.ll||(d.s.find(x=>x[2]!=null)?[d.s.find(x=>x[2]!=null)[2],d.s.find(x=>x[2]!=null)[3]]:c.ll);dlg.close();
     pickOnMap(from,ll=>{if(ll)k.ll=ll;openEditor(c,d,i,k);if(ll)setTimeout(()=>{const t=document.getElementById("locTxt");t&&(t.textContent="Pin set ✓")},50)})};
-  dlg.querySelector("#hereIt").onclick=()=>{lt.textContent="Finding you…";navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{st.ll=[+p.coords.longitude.toFixed(5),+p.coords.latitude.toFixed(5)];lt.textContent="Your current location ✓"},()=>lt.textContent="Location not allowed",{enableHighAccuracy:true,timeout:10000}):lt.textContent="Not available"};
+  dlg.querySelector("#hereIt").onclick=()=>{lt.textContent="Finding you…";navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{st.ll=[+p.coords.longitude.toFixed(5),+p.coords.latitude.toFixed(5)];lt.textContent="Your current location ✓"},e=>lt.textContent=geoWhy(e),{enableHighAccuracy:true,timeout:10000}):lt.textContent="This browser can’t give the app your location."};
   const np=dlg.querySelector("#noPin");if(np)np.onclick=()=>{st.ll=null;lt.textContent="No pin"};
   const msg=t=>res.innerHTML=`<p class="edhint">${t}</p>`;
   const setPin=(ll,label,nm)=>{st.ll=ll;lt.textContent=label+" ✓";if(nm&&!f.n.value.trim())f.n.value=nm};
@@ -2513,17 +2621,18 @@ function openEditor(c,d,i,keep){
     msg("Reading the link… (a few seconds)");let info=isShortMaps(u)?await unshortMaps(u):mapsInfo(u);
     const extra=v.replace(u,"").trim();                   // shared text can include the name and address
     if(!info&&extra)info={ll:null,name:extra.split("\n")[0].trim(),q:extra.replace(/\n+/g,", ")};
+    if(!info&&!await netReal()){msg(`Couldn’t read the link. ${whyTxt({k:navigator.onLine===false?"off":"weak"})[0]}`);return}
     if(!info){msg("Couldn’t open that short link here. In Google Maps, copy the address instead and paste it here, or use “Pick on map”.");return}
     if(info.ll){setPin(info.ll,"Pin from Google Maps"+(info.name?": "+info.name:""),info.name);msg("Pin set from the link. Tap Save.");return}
     if(!info.q){msg("That link doesn’t show a place. Open the place in Google Maps, tap Share, then Copy, and paste it here.");return}
     msg("Finding it…");
     try{let j=await placeSearch(info.q,cityNow());if(!j.length&&info.q.includes(","))j=await placeSearch(info.q.split(",").slice(1).join(",").trim(),cityNow());
       if(!j.length){msg("Couldn’t find that place. Try typing its name or address.");return}showHits(j,info.name||true)}
-    catch(e){msg("Search failed. Try “Pick on map”.")}};
+    catch(e){msg(await srchWhy(e))}};
   const search=()=>{const v=f.q.value.trim();if(!v){f.q.focus();return}
     if(linkIn(v)){lastLink="";fromLink(v);return}
     if(!navigator.onLine){msg("Searching needs internet. Use “Pick on map” instead.");return}
-    msg("Searching…");placeSearch(v,cityNow()).then(j=>showHits(j,false)).catch(()=>msg("Search failed. Try “Pick on map”."))};
+    msg("Searching…");const late=setTimeout(()=>msg("Still searching. The place search website is slow…"),12e3);placeSearch(v,cityNow()).then(j=>{clearTimeout(late);showHits(j,false)}).catch(async e=>{clearTimeout(late);msg(await srchWhy(e))})};
   dlg.querySelector("#findIt").onclick=search;
   f.q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();f.q.blur();search()}});
   // pasting shared text (name, address and link on separate lines): keep the lines, show just the link
@@ -2592,31 +2701,35 @@ function setHeading(h){if(h==null||isNaN(h))return;const ang=(screen.orientation
   if(smooth==null)smooth=h;else{let d=((h-smooth+540)%360)-180;smooth=(smooth+d*.25+360)%360}heading=smooth;
   if(!hq)hq=requestAnimationFrame(()=>{hq=0;const b=gMe.select("path.beam");if(!b.empty())b.attr("transform",`rotate(${heading})`).style("display",null)})}
 function onOrient(e){if(e.webkitCompassHeading!=null)setHeading(e.webkitCompassHeading);else if(e.absolute&&e.alpha!=null)setHeading(360-e.alpha)}
-function startCompass(){if(compassOn)return;compassOn=true;setCompassBtn();
+function startCompass(ask){if(compassOn)return;compassOn=true;setCompassBtn();
+  if(ask)setTimeout(()=>{if(compassOn&&heading==null)toast("Your phone isn’t sending its compass direction to the app. Close the app, open it again, and tap Allow if it asks.")},4000);
   const go=()=>{addEventListener("deviceorientationabsolute",onOrient);addEventListener("deviceorientation",onOrient)};
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
-    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{compassOn=false;setCompassBtn();toast("To show which way you're facing, tap Allow when your phone asks")}}).catch(()=>{compassOn=false;setCompassBtn()})}
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{compassOn=false;setCompassBtn();toast("To show which way you're facing, tap Allow when your phone asks")}}).catch(()=>{compassOn=false;setCompassBtn();toast("Your phone didn’t let the app use the compass. Close the app, open it again, then tap this button and choose Allow.")})}
   else go()}
 // compass button: tap to show which way you're facing, tap again to turn it off
 function setCompassBtn(){const b=document.getElementById("compassBtn");if(b){b.classList.toggle("on",compassOn);b.setAttribute("aria-pressed",compassOn)}}
 function stopCompass(){compassOn=false;removeEventListener("deviceorientationabsolute",onOrient);removeEventListener("deviceorientation",onOrient);heading=null;smooth=null;gMe.select("path.beam").style("display","none");setCompassBtn();try{localStorage.setItem("compassPref","0")}catch(e){}}
 document.getElementById("compassBtn").onclick=()=>{if(compassOn){stopCompass();return}
-  startCompass();setTimeout(setCompassBtn,600);try{localStorage.setItem("compassPref","1")}catch(e){}
+  startCompass(true);setTimeout(setCompassBtn,600);try{localStorage.setItem("compassPref","1")}catch(e){}
   if(watchId===null)locate();else if(myPos)fitPoints(box(myPos,.012,.007),6000,44)};
+// why the phone couldn't find you
+const GEO_ON=()=>/Android/i.test(navigator.userAgent)?"Turn it on in Chrome: ⋮, Settings, Site settings, Location.":"Turn it on in your phone’s Settings, under Privacy & Security, Location Services.";
+const geoWhy=e=>!e||e.code===1?"Location is turned off for this app. "+GEO_ON():e.code===3?"Your phone took too long to find you. Try near a window or outside.":"Your phone can’t tell where it is right now. Try near a window or outside, and check that Location is on.";
 function locate(quiet){
   quiet=quiet===true;const btn=document.getElementById("locate");
-  if(!navigator.geolocation){toast("Location isn’t available on this device");return}
+  if(!navigator.geolocation){if(!quiet)toast("This browser can’t give the app your location.");return}
   if(watchId!==null&&myPos){if(!quiet)fitPoints(box(myPos,.012,.007),6000,44);return}
   btn.classList.add("busy");firstFix=true;
-  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];myFix={t:Date.now(),v:p.coords.speed};if(compassOn&&smooth==null&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;try{localStorage.setItem("locUsed","1")}catch(x){}btn.classList.remove("busy");btn.classList.add("on");drawMe();
+  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.longitude,p.coords.latitude];myFix={t:Date.now(),v:p.coords.speed};if(compassOn&&smooth==null&&p.coords.heading!=null&&!isNaN(p.coords.heading)&&p.coords.speed>.5)heading=p.coords.heading;myAcc=p.coords.accuracy;try{localStorage.setItem("locUsed","1")}catch(x){}btn.classList.remove("busy","warn");btn.classList.add("on");drawMe();
       if(firstFix){firstFix=false;if(!quiet)fitPoints(box(myPos,.012,.007),6000,44)}
       tripTick();
       if(selected&&!editing&&!document.querySelector(".stops input"))renderCityKeepScroll()},
-    e=>{btn.classList.remove("busy");watchId=null;if(quiet)return;toast(e.code===1?"Location is turned off for this site. Allow it in Settings → Safari → Location.":"Couldn’t find your location. Try again outside.")},
+    e=>{btn.classList.remove("busy");watchId=null;btn.classList.remove("on");btn.classList.add("warn");btn.title=geoWhy(e);if(!quiet)toast(geoWhy(e))},
     {enableHighAccuracy:true,maximumAge:15000,timeout:20000});
 }
 let lastRC=0;function renderCityKeepScroll(){if(Date.now()-lastRC<20000)return;lastRC=Date.now();const pn=document.getElementById("panel"),st=pn.scrollTop;renderCity();pn.scrollTop=st}
-function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el)}el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),4000)}
+function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el)}el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),Math.max(4000,String(t).length*75))}
 document.getElementById("locate").onclick=()=>locate();
 // ---------- journey bar: while you travel between places it shows how far along you are and when you'll arrive ----------
 // Times are the booked ones (with each place's time zone). With location on, progress comes from where you really are on the route.
@@ -2817,9 +2930,9 @@ function queueTiles(now){if(now){clearTimeout(tileTimer);renderTiles();return}if
 function tileFrame(){const s=proj.scale()*T.k,ww=2*Math.PI*s,c=T.apply(proj([0,0]));return {ww,left:c[0]-ww/2,top:c[1]-ww/2}}
 function repositionTiles(){if(!proj)return;const f=tileFrame();gTiles.selectAll("image").each(function(d){if(!d)return;const tsz=f.ww/2**d.z;this.setAttribute("x",f.left+d.x*tsz);this.setAttribute("y",f.top+d.y*tsz);this.setAttribute("width",tsz+.6);this.setAttribute("height",tsz+.6)})}
 function renderTiles(){
-  if(!proj)return;if(failed.size&&Date.now()-(renderTiles.last||0)>20000){failed.clear();retries.clear()}renderTiles.last=Date.now();const online=navigator.onLine&&tilesOn;document.body.classList.toggle("online",online);
+  if(!proj)return;if(failed.size&&Date.now()-(renderTiles.last||0)>20000){failed.clear();retries.clear()}renderTiles.last=Date.now();const net=navigator.onLine!==false,online=tilesOn;document.body.classList.toggle("online",online);
   if(!online||T.k<2.6){gTiles.selectAll("image").remove();curTiles=[];prevTiles=[];curZ=null;document.body.classList.remove("tilesup");return}
-  const sat=document.body.classList.contains("sat"),pre=sat?"s":"m",url=(z,x,y)=>sat?TILE.sat(z,x,y):TILE.map(z,x,y);
+  const sat=document.body.classList.contains("sat"),pre=sat?"s":"m",url=(z,x,y)=>sat?TILE.sat(z,x,y,net?prov:0):TILE.map(z,x,y,net?prov:0);   // maps are saved from the first source
   const {ww,left,top}=tileFrame();
   let z=Math.round(Math.log2(ww/256))+(devicePixelRatio>1?1:0);z=Math.max(1,Math.min(19,z));
   const n=2**z,ts=ww/n,list=[];
@@ -2832,15 +2945,15 @@ function renderTiles(){
   curTiles=list;
   // fill any gap straight away with a blurrier version that's already downloaded (a zoomed-out tile), until the sharp one arrives
   const back=new Map();
-  list.forEach(t=>{if(loaded.has(t.k))return;for(let dz=1;dz<=6&&z-dz>=1;dz++){const pz=z-dz,pn=2**pz,px=Math.floor(t.x/2**dz),py=Math.floor(t.y/2**dz),pxx=((px%pn)+pn)%pn,k=`${pre}/${pz}/${pxx}/${py}`;
-    if(loaded.has(k)){if(!back.has(k+"@"+px))back.set(k+"@"+px,{k,z:pz,x:px,y:py,u:url(pz,pxx,py),back:1});break}}});
+  list.forEach(t=>{if(loaded.has(t.k))return;const gone=!net&&failed.has(t.k);for(let dz=1;dz<=6&&z-dz>=1;dz++){const pz=z-dz,pn=2**pz,px=Math.floor(t.x/2**dz),py=Math.floor(t.y/2**dz),pxx=((px%pn)+pn)%pn,k=`${pre}/${pz}/${pxx}/${py}`;
+    if(loaded.has(k)||gone&&!failed.has(k)){if(!back.has(k+"@"+px))back.set(k+"@"+px,{k,z:pz,x:px,y:py,u:url(pz,pxx,py),back:1});break}}});
   prevTiles.filter(t=>t.z!==z).forEach(t=>back.set(t.k+"@"+t.x,{...t,back:1}));
   const all=[...[...back.values()].sort((a,b)=>a.z-b.z),...list];
   gTiles.attr("class","tiles "+(sat?"t-sat":"t-map"));
   gTiles.selectAll("image").data(all,d=>d.k+"@"+d.x).join(e=>e.append("image").attr("preserveAspectRatio","none").style("opacity",d=>loaded.has(d.k)?1:0)
       .on("load",function(e,d){loaded.add(d.k);failed.delete(d.k);d3.select(this).style("opacity",1);checkTiles()})
       .on("error",function(e,d){const el=this,tries=(retries.get(d.k)||0)+1;retries.set(d.k,tries);
-        if(!navigator.onLine){failed.add(d.k);checkTiles();return}
+        if(!navigator.onLine){const first=!failed.has(d.k);failed.add(d.k);checkTiles();if(first)queueTiles();return}   // not saved: look for a saved zoomed-out piece
         if(tries===1){setTimeout(()=>{if(el.isConnected)el.setAttribute("href",d.u+(d.u.includes("?")?"&":"?")+"r=1")},700);return}
         // this source keeps failing: after a few tiles, switch every tile to the next source
         if(++provFails>=3&&nextProv()){showMapMsg();queueTiles(true);return}
@@ -2855,8 +2968,16 @@ function renderTiles(){
 }
 // if the street map still won't come, say so and offer a retry (built-in roads and towns stay visible meanwhile)
 let msgT=0;
-function showMapMsg(fail){const m=document.getElementById("mapmsg");if(!m)return;m.onclick=retryTiles;m.textContent=fail?"Street map can't load right now · Tap to retry":"Street map slow · trying another source…";m.hidden=false;m.classList.toggle("tap",!!fail);clearTimeout(msgT);if(!fail)msgT=setTimeout(()=>m.hidden=true,3500)}
-function retryTiles(){prov=0;provFails=0;try{sessionStorage.removeItem("prov")}catch(e){}failed.clear();retries.clear();gTiles.selectAll("image").filter(d=>d&&!loaded.has(d.k)).remove();document.getElementById("mapmsg").hidden=true;queueTiles(true)}
+let mapSaid=false;
+function mapSay(x,tap){const m=document.getElementById("mapmsg");if(!m)return;clearTimeout(msgT);m.textContent=x;m.onclick=tap||null;m.hidden=false;m.classList.toggle("tap",!!tap);mapSaid=true}
+function mapHush(){const m=document.getElementById("mapmsg");if(m)m.hidden=true;mapSaid=false}
+function showMapMsg(fail,some){const m=document.getElementById("mapmsg");if(!m)return;
+  if(!fail){if(WHY.map)return;mapSay("Street map slow · trying another source…");msgT=setTimeout(mapHush,3500);return}
+  if(WHY.map&&!DETAIL)return;const what=some?"Part of the street map didn’t load":"The street map didn’t load";
+  // offline: say it once, then get out of the way. The Offline badge stays at the top
+  if(navigator.onLine===false){const at=selected||"all";if(showMapMsg.off===at)return;showMapMsg.off=at;mapSay(what+": your phone has no internet, and this area isn’t saved on it.");msgT=setTimeout(mapHush,9000);return}
+  netReal().then(ok=>mapSay(`${what}: ${whyShort({k:navigator.onLine===false?"off":ok?"none":"weak"})}. Tap to try again.`,retryTiles))}
+function retryTiles(){prov=0;provFails=0;netAt=0;try{sessionStorage.removeItem("prov")}catch(e){}failed.clear();retries.clear();gTiles.selectAll("image").filter(d=>d&&!loaded.has(d.k)).remove();mapHush();queueTiles(true)}
 let curTiles=[],prevTiles=[],curZ=null;const loaded=new Set(),failed=new Set(),retries=new Map();
 function checkTiles(){
   const ok=curTiles.filter(t=>loaded.has(t.k)).length,bad=curTiles.filter(t=>failed.has(t.k)).length;
@@ -2864,9 +2985,12 @@ function checkTiles(){
   if(done&&prevTiles.length&&bad===0){prevTiles=[];gTiles.selectAll("image").filter(d=>d&&d.back).remove()}
   // only hide the built-in roads once the street map has fully loaded; if any tile fails they stay as a backup
   document.body.classList.toggle("tilesup",!!done&&bad===0);
-  if(done&&bad>curTiles.length/2&&prov>=2&&navigator.onLine)showMapMsg(true);
+  // a missing piece is fine if a saved, zoomed-out one covers it
+  const holes=()=>curTiles.filter(t=>{if(!failed.has(t.k))return false;const p=t.k.split("/");for(let d=1;d<=6&&t.z-d>=1;d++)if(loaded.has(`${p[0]}/${t.z-d}/${Math.floor(p[2]/2**d)}/${Math.floor(p[3]/2**d)}`))return false;return true}).length;
+  clearTimeout(checkTiles.t);if(done&&bad)checkTiles.t=setTimeout(()=>{const n=holes();if(n)showMapMsg(true,n<curTiles.length)},navigator.onLine?0:1600);
+  else if(done&&mapSaid&&!WHY.map)mapHush();
 }
-function setOnline(){fetchRates();document.body.classList.toggle("offline",!navigator.onLine);renderTiles();applyLOD();renderOverlay();if(selected)fetchWx(selected)}
+function setOnline(){showMapMsg.off=0;failed.clear();retries.clear();fetchRates();document.body.classList.toggle("offline",!navigator.onLine);renderTiles();applyLOD();renderOverlay();if(selected)fetchWx(selected)}
 addEventListener("online",setOnline);setInterval(()=>{if(document.visibilityState==="visible")fetchRates()},10*60e3);addEventListener("offline",setOnline);
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>queueTiles(true));
 
@@ -2877,22 +3001,29 @@ try{Object.assign(FC,JSON.parse(localStorage.getItem("fc2")||"{}"))}catch(e){}
 try{Object.assign(CLIM,JSON.parse(localStorage.getItem("clim")||"{}"))}catch(e){}
 const wxBusy={};
 // Live forecast from Open-Meteo (it blends the national weather services, e.g. Météo-France, DWD, FMI), refreshed every hour
-function fetchWx(id){
-  const c=byId[id];if(!c||!navigator.onLine)return;const f=FC[id];
-  if(!(f&&Date.now()-f.t<3600e3)&&!wxBusy["f"+id]){wxBusy["f"+id]=1;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_probability_max,snowfall_sum,wind_speed_10m_max&timezone=auto&forecast_days=16`)
-   .then(r=>r.json()).then(j=>{const D=j.daily,d={};D.time.forEach((t,i)=>d[t]=[Math.round(D.temperature_2m_max[i]),Math.round(D.temperature_2m_min[i]),D.weather_code[i],Math.round(D.apparent_temperature_min[i]),D.precipitation_probability_max[i],D.snowfall_sum[i],Math.round(D.wind_speed_10m_max[i])]);
-     FC[id]={t:Date.now(),d};try{localStorage.setItem("fc2",JSON.stringify(FC))}catch(e){}wxDone(id)}).catch(()=>{}).finally(()=>wxBusy["f"+id]=0)}
+// after a failure it waits a minute before asking again, unless someone taps Try again
+const wxHold=(k,force)=>!force&&WHY[k]&&WHY[k].k!=="off"&&Date.now()-WHY[k].t<6e4;
+function wxAsk(k,busy,force,url,use,show){if(wxBusy[busy]||wxHold(k,force))return Promise.resolve();wxBusy[busy]=1;const was=(WHY[k]||{}).k;
+  return netGet(url).then(use).then(()=>{delete WHY[k]},e=>whySet(k,e)).then(()=>{wxBusy[busy]=0;if(force||(WHY[k]||{}).k!==was||!WHY[k])show()})}
+function fetchWx(id,force){
+  const c=byId[id];if(!c||!navigator.onLine)return Promise.resolve();const f=FC[id],J=[],show=()=>wxDone(id);
+  if(force||!(f&&Date.now()-f.t<3600e3))J.push(wxAsk("wx:"+id,"f"+id,force,`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_probability_max,snowfall_sum,wind_speed_10m_max&timezone=auto&forecast_days=16`,j=>{
+     const D=j.daily,d={};D.time.forEach((t,i)=>d[t]=[Math.round(D.temperature_2m_max[i]),Math.round(D.temperature_2m_min[i]),D.weather_code[i],Math.round(D.apparent_temperature_min[i]),D.precipitation_probability_max[i],D.snowfall_sum[i],Math.round(D.wind_speed_10m_max[i])]);
+     FC[id]={t:Date.now(),d};try{localStorage.setItem("fc2",JSON.stringify(FC))}catch(e){}},show));
   // Beyond the 16-day forecast: the real average for these dates over the last 10 years (Open-Meteo historical weather)
-  if(!CLIM[id]&&!wxBusy["c"+id]){wxBusy["c"+id]=1;
-  fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.ll[1]}&longitude=${c.ll[0]}&start_date=2015-11-01&end_date=2025-01-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=auto`)
-   .then(r=>r.json()).then(j=>{const D=j.daily,out={};
+  if(!CLIM[id])J.push(wxAsk("clim:"+id,"c"+id,force,`https://archive-api.open-meteo.com/v1/archive?latitude=${c.ll[1]}&longitude=${c.ll[0]}&start_date=2015-11-01&end_date=2025-01-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=auto`,j=>{
+     const D=j.daily,out={};
      c.days.forEach(day=>{const md=day.d.slice(5),hi=[],lo=[],wet=[],snow=[];
        D.time.forEach((t,i)=>{const dd=new Date(t+"T12:00Z"),ref=new Date(t.slice(0,4)+"-"+md+"T12:00Z"),diff=Math.abs(dd-ref)/864e5;
          if(diff<=3&&D.temperature_2m_max[i]!=null){hi.push(D.temperature_2m_max[i]);lo.push(D.temperature_2m_min[i]);wet.push(D.precipitation_sum[i]>=1?1:0);snow.push(D.snowfall_sum[i]>=.5?1:0)}});
        if(hi.length>20){const av=a=>a.reduce((x,y)=>x+y,0)/a.length;out[day.d]=[Math.round(av(hi)),Math.round(av(lo)),Math.round(av(wet)*100),Math.round(av(snow)*100)]}});
-     CLIM[id]=out;try{localStorage.setItem("clim",JSON.stringify(CLIM))}catch(e){}wxDone(id)}).catch(()=>{}).finally(()=>wxBusy["c"+id]=0)}
+     CLIM[id]=out;try{localStorage.setItem("clim",JSON.stringify(CLIM))}catch(e){}},show));
+  return Promise.all(J)
 }
+AGAIN.wx=id=>Promise.all([fetchWx(id,1),sheetOpen("weather")?fetchHourly(id,1):0]);
+// is this day close enough to have a real forecast?
+const wxNear=ds=>{const n=Math.round((parseD(ds)-parseD(todayStr()))/864e5);return n>=0&&n<=15};
+const wxWhy=(id,ds)=>{const w=whyNow("wx:"+id);return !wxNear(ds)?"":w?`No forecast: ${whyShort(w)}.`:wxBusy["f"+id]?"Loading the forecast…":""};
 function wxDone(id){if(typeof sheetOpen==="function"&&sheetOpen("weather")&&sheetState.id===id)renderSheet();const pn=document.getElementById("panel"),st=pn?pn.scrollTop:0;if(selected===id)renderCity();else if(!selected)renderOverview();if(pn)pn.scrollTop=st}
 function forecast(id,ds){const f=FC[id];return f&&f.d[ds]}
 // Daylight for a place and date, worked out from the sun's position (no internet needed)
@@ -2904,12 +3035,12 @@ function daylight(ll,ds){
   const hrs=2*Math.acos(x)*180/Math.PI/15,h=Math.floor(hrs),m=Math.round((hrs-h)*60);
   return `${h} hr${h===1?"":"s"}${m?` ${m} min`:""} of daylight`;
 }
-function wxCard(c,ds){
+function wxCard(c,ds){const old=wxNear(ds)?whyOld("wx:"+c.id,(FC[c.id]||{}).t):"",ww=wxWhy(c.id,ds);
   const f=forecast(c.id,ds),cl=CLIM[c.id]&&CLIM[c.id][ds],dl=daylight(c.ll,ds);
   if(f){const extra=f[5]>=.5?`${Math.round(f[5]*10)/10} cm of snow`:f[4]!=null?`${f[4]}% chance of rain`:"";
-    return `<div class="fact" data-sheet="weather" role="button" tabindex="0"><span class="lab">Forecast<i class="chev">Hour by hour ›</i></span><b>${f[0]}° / ${f[1]}°</b><span>${WXC(f[2])}${extra?", "+extra:""}. Feels like ${f[3]}°. ${dl}</span></div>`}
-  if(cl)return `<div class="fact" data-sheet="weather" role="button" tabindex="0"><span class="lab">Usual for this date<i class="chev">More ›</i></span><b>${cl[0]}° / ${cl[1]}°</b><span>Rain on ${cl[2]}% of days${cl[3]?`, snow on ${cl[3]}%`:""}. ${dl}. Real forecast from ${shortD(todayStrOf(new Date(parseD(ds).getTime()-15*864e5)))}</span></div>`;
-  const wx=WX[c.id];return wx?`<div class="fact" data-sheet="weather" role="button" tabindex="0"><span class="lab">Rough average<i class="chev">More ›</i></span><b>${wx[0]}° / ${wx[1]}°</b><span>${dl}. Go online for the real figures</span></div>`:"";
+    return `<div class="fact" data-sheet="weather" role="button" tabindex="0"><span class="lab">Forecast<i class="chev">Hour by hour ›</i></span><b>${f[0]}° / ${f[1]}°</b><span>${WXC(f[2])}${extra?", "+extra:""}. Feels like ${f[3]}°. ${dl}</span>${old?`<span class="whyl">${old}</span>`:""}</div>`}
+  if(cl)return `<div class="fact" data-sheet="weather" role="button" tabindex="0"><span class="lab">Usual for this date<i class="chev">More ›</i></span><b>${cl[0]}° / ${cl[1]}°</b><span>Rain on ${cl[2]}% of days${cl[3]?`, snow on ${cl[3]}%`:""}. ${dl}.${wxNear(ds)||ds<todayStr()?"":` Real forecast from ${shortD(todayStrOf(new Date(parseD(ds).getTime()-15*864e5)))}`}</span>${ww?`<span class="whyl">${ww}</span>`:""}</div>`;
+  const wx=WX[c.id];return wx?`<div class="fact" data-sheet="weather" role="button" tabindex="0"><span class="lab">Rough average<i class="chev">More ›</i></span><b>${wx[0]}° / ${wx[1]}°</b><span>${dl}.</span><span class="whyl">${ww||(w=>w?`No real figures: ${whyShort(w)}.`:"Loading the real figures…")(whyNow("clim:"+c.id))}</span></div>`:"";
 }
 
 // ---------- pop-up sheets: weather, money, phrases ----------
@@ -2963,7 +3094,9 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
 function openSheet(kind,c,ds){sheetState={kind,id:c.id,ds:ds||selDay};const d=document.getElementById("sheet");renderSheet();if(!d.open)d.showModal();document.getElementById("sheetBody").scrollTop=0}
 function openAbout(c,ds,name){if(!INFO[name])return false;sheetState={kind:"about",id:c.id,ds,stop:name};const d=document.getElementById("sheet");renderSheet();if(!d.open)d.showModal();document.getElementById("sheetBody").scrollTop=0;return true}
 function closeSheet(){const d=document.getElementById("sheet");if(d.open)d.close();if(window.speechSynthesis)speechSynthesis.cancel()}
-function renderSheet(){
+function renderSheet(){const f=document.getElementById("sheetFault");if(f&&f.__r)f.innerHTML="";try{renderSheet0()}catch(e){console.error(e);fault0("sheetFault",e)}}
+const fault0=(id,e)=>{const f=document.getElementById(id);if(f){f.__r=1;f.innerHTML=faultHtml(faultTxt(e))}};
+function renderSheet0(){
   if(!sheetState)return;const c=byId[sheetState.id],k=sheetState.kind,body=document.getElementById("sheetBody"),st=body.scrollTop,t=document.getElementById("sheetTitle");
   if(k==="about"){const c2=byId[sheetState.id],d2=c2.days.find(x=>x.d===sheetState.ds),st2=d2&&d2.s.find(x=>x[1]===sheetState.stop);t.textContent=sheetState.stop;
     body.innerHTML=`<p class="about">${esc(INFO[sheetState.stop]||"")}</p>${st2&&st2[0]?`<p class="aboutwhen">${esc(st2[0])}${st2[4]?" · "+esc(st2[4]):""}</p>`:""}<div class="aboutbtns">${st2&&st2.num?`<button type="button" class="savebtn" id="abMap">Show on map</button>`:""}<a class="savebtn" target="_blank" rel="noopener" href="${mapsUrl(sheetState.stop,c2,st2)}">Directions</a></div>`;
@@ -2986,10 +3119,11 @@ function renderSheet(){
 const sayPref=()=>{try{return localStorage.getItem("voice1")==="phone"?"phone":"google"}catch(e){return "google"}};
 function setSeg(k,opts){return `<div class="setseg">${opts.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${v}" class="${SET[k]===v?"on":""}">${l}</button>`).join("")}</div>`}
 const setRow=(label,k,opts,hint)=>`<div class="setrow"><span>${label}</span>${setSeg(k,opts)}${hint?`<p class="sethint">${hint}</p>`:""}</div>`;
-function settingsSheet(){moreFonts();const v=sayPref();return `
-  <div class="setgrp"><h4>Fun</h4><button type="button" class="savebtn" id="setGames">🎮 Play games</button><p class="sethint">26 games made for this trip. Play online with the family, see the family leaderboard, and get a new Jingle Words every day. Most work offline.</p><button type="button" class="savebtn" id="setShow" ${todayStr()>="2026-12-25"?"":"hidden"} onclick="closeSheet();playIntro(\'xmas\',{ds:\'2026-12-25\'})">🎁 Play the Christmas show</button></div>
+AGAIN.fonts=()=>new Promise(r=>{moreFonts();setTimeout(()=>{if(sheetOpen("settings"))renderSheet();r()},2500)});
+function settingsSheet(){if(!window.__noFonts)moreFonts();else moreFonts();const v=sayPref();return `
+  <div class="setgrp"><h4>Fun</h4><button type="button" class="savebtn" id="setGames">🎮 Play games</button><div id="gmWhy"></div><p class="sethint">26 games made for this trip. Play online with the family, see the family leaderboard, and get a new Jingle Words every day. Most work offline.</p><button type="button" class="savebtn" id="setShow" ${todayStr()>="2026-12-25"?"":"hidden"} onclick="closeSheet();playIntro(\'xmas\',{ds:\'2026-12-25\'})">🎁 Play the Christmas show</button></div>
   <div class="setgrp"><h4>Whose trip</h4><div class="setseg"><button type="button" data-who="family" class="${WHO==="family"?"on":""}">Family</button><button type="button" data-who="poppy" class="${WHO==="poppy"?"on":""}">Grandma &amp; Poppy</button></div></div>
-  <div class="setgrp"><h4>Style</h4><div class="stys">${STYLES.map(s=>`<button type="button" data-sty="${s[0]}" aria-pressed="${(SET.style||"classic")===s[0]}"><i aria-hidden="true" style="background:${s[2]};color:${s[3]};--r:${s[4]};font-family:${s[5]},system-ui;font-weight:${s[6]}">Aa</i>${s[1]}</button>`).join("")}</div><p class="sethint">Only changes this phone. Each style has a light and a dark version.</p></div>
+  <div class="setgrp"><h4>Style</h4><div class="stys">${STYLES.map(s=>`<button type="button" data-sty="${s[0]}" aria-pressed="${(SET.style||"classic")===s[0]}"><i aria-hidden="true" style="background:${s[2]};color:${s[3]};--r:${s[4]};font-family:${s[5]},system-ui;font-weight:${s[6]}">Aa</i>${s[1]}</button>`).join("")}</div><p class="sethint">Only changes this phone. Each style has a light and a dark version.</p>${window.__noFonts?whyBox("Some lettering didn’t load.",`The styles still work, but they’ll look plainer. ${navigator.onLine===false?"Your phone has no internet.":"The app’s website didn’t send it."}`,"fonts"):""}</div>
     <div class="setgrp"><h4>Look</h4>
     ${setRow("Light or dark","theme",[["auto","Auto"],["light","Light"],["dark","Dark"]],SET.theme==="auto"?"Auto follows your phone.":"")}
     ${setRow("Text size","size",[["normal","Normal"],["large","Large"]])}
@@ -3008,7 +3142,7 @@ function settingsSheet(){moreFonts();const v=sayPref();return `
     ${setRow("How to say it","pron",[["on","Show"],["off","Hide"]])}</div>
   <div class="setgrp"><h4>Location</h4>
     ${setRow("Use my location","loc",[["on","On"],["off","Off"]],SET.loc==="off"?"No blue dot or live train tracking. Saves battery. The 📍 button still works if you tap it.":"Shows where you are and tracks your train.")}</div>
-  <div class="setgrp"><h4>Offline</h4><button type="button" class="savebtn" id="setSave"></button><button type="button" class="savebtn" id="setSnap"></button><div id="setSnapOut"></div></div>
+  <div class="setgrp"><h4>Offline</h4><button type="button" class="savebtn" id="setSave"></button><div id="saveWhy"></div><button type="button" class="savebtn" id="setSnap"></button><div id="setSnapOut"></div></div>
   <div class="setgrp"><h4>Shared edits</h4><div id="setFam" class="fambox"></div></div>
   <div class="setgrp"><h4>App</h4><button type="button" class="savebtn" id="setUpd">Check for a new version</button><p class="sethint" id="updHint" role="status"></p><p class="sethint">You have version ${APPV}.${(()=>{try{const b=JSON.parse(localStorage.getItem("boot1")||"null");return b&&b.ready?` Last start took ${(b.ready/1000).toFixed(1)} s.`:""}catch(e){return ""}})()}</p></div>`}
 function setSet(k,val){if(SET[k]===val)return;SET[k]=val;try{localStorage.setItem("set1",JSON.stringify(SET))}catch(e){}
@@ -3042,10 +3176,15 @@ function santaMod(){return {art:SANTA_ART,waiting:()=>false}}
 // the games live in their own file, which is only read when someone opens them
 let gmLoad=null;
 function gamesMod(){if(window.TripGames)return Promise.resolve();return gmLoad||(gmLoad=new Promise((ok,no)=>{const s=document.createElement("script");s.src="games.js";s.onload=()=>window.TripGames?ok():no();s.onerror=()=>{s.remove();no()};document.head.appendChild(s)}).catch(e=>{gmLoad=null;throw e}))}
-function openGamesUI(){try{closeSheet()}catch(e){}gamesMod().then(()=>TripGames.open()).catch(()=>{try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}alert("The games couldn’t load. Connect to the internet and try again.")})}
+async function openGamesUI(){const at=document.getElementById("gmWhy"),say=h=>{const e=document.getElementById("gmWhy");if(e)e.innerHTML=h},late=setTimeout(()=>say('<p class="sethint">Still loading the games. The signal may be weak.</p>'),8e3);
+  try{await gamesMod();clearTimeout(late);say("");try{closeSheet()}catch(e){}TripGames.open()}
+  catch(e){clearTimeout(late);if(isBug(e)){say(faultHtml(faultTxt(e)));return}
+    let w;try{const r=await fetch("games.js",{method:"HEAD",cache:"no-store"});w=r.ok?{k:"odd"}:await whyOf(netErr({http:r.status}))}catch(x){netAt=0;w=await whyOf(netErr({lost:1}))}
+    const h=whyBox("The games didn’t load.",whyLong(w,WHO_APP),w.k==="gone"?"":"games");if(at)say(h);else toast("The games didn’t load. "+whyTxt(w,WHO_APP)[0])}}
+AGAIN.games=()=>openGamesUI();
 // gets the newest version straight away. Compares three things: this phone, the live website, and what was last uploaded to GitHub.
 const verOf=t=>+((String(t).match(/trip-v(\d+)/)||[])[1]||0);
-async function verLive(){const r=await fetch(`sw.js?fresh=${Date.now()}`,{cache:"no-store"});if(!r.ok)throw 0;const v=verOf(await r.text());if(!v)throw 0;return v}
+async function verLive(){const v=verOf(await netGet(`sw.js?fresh=${Date.now()}`,{text:1,opts:{cache:"no-store"}}));if(!v)throw netErr({odd:1});return v}
 async function verUp(){try{const r=await fetch("https://api.github.com/repos/TimeCut123/Trip/contents/sw.js?ref=main",{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}});return r.ok?verOf(await r.text()):0}catch(e){return 0}}
 let updRun=0;
 async function checkUpdate(btn,quiet){
@@ -3063,9 +3202,9 @@ async function checkUpdate(btn,quiet){
     let gone=false;const go=()=>{if(!gone){gone=true;location.reload()}};navigator.serviceWorker.addEventListener("controllerchange",go);
     for(let i=0;i<9;i++){try{await r.update()}catch(e){}const w=r.installing||r.waiting;if(w){w.addEventListener("statechange",()=>{if(w.state==="activated")go()});if(r.waiting)go()}await wait(10000);if(gone||!here())return}
     btn.disabled=false;say("Try again","The download didn’t finish. Check your signal, then try again.")}
-  catch(e){btn.disabled=false;say("Check for a new version","Couldn’t reach the website. Check your signal, then try again.")}
+  catch(e){btn.disabled=false;const w=await whyOf(e);say("Check for a new version","Couldn’t check. "+whyLong(w,WHO_APP))}
   finally{if(here()&&!quiet&&!/Getting|Waiting/.test(btn.textContent))btn.disabled=false}}
-const nlClock=()=>{const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0");return SET.clock==="24"?String(h).padStart(2,"0")+":"+m:(h%12||12)+":"+m+(h<12?" am":" pm")};
+const nlClock=t=>{const d=t?new Date(t):new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0");return SET.clock==="24"?String(h).padStart(2,"0")+":"+m:(h%12||12)+":"+m+(h<12?" am":" pm")};
 // after an update: say so, or say what went wrong
 {const f=()=>{if(window.__appReady!==true)return setTimeout(f,300);let v=0;try{v=+sessionStorage.getItem("updTo");sessionStorage.removeItem("updTo")}catch(e){}if(!v)return;
   const t=document.createElement("div");t.className="updtoast";t.setAttribute("role","status");t.textContent=APPV>=v?`Updated to version ${APPV} ✓`:`Version ${v} isn’t complete. Upload both index.html and sw.js, then check again.`;document.body.appendChild(t);setTimeout(()=>t.remove(),APPV>=v?4500:12000)};f()}
@@ -3073,14 +3212,13 @@ const nlClock=()=>{const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).pa
 // ---- weather: hour by hour ----
 const HR={};try{Object.assign(HR,JSON.parse(localStorage.getItem("hr")||"{}"))}catch(e){}
 const hrBusy={};
-function fetchHourly(id){
-  const c=byId[id];if(!c||!navigator.onLine||hrBusy[id])return;const h=HR[id];if(h&&Date.now()-h.t<3600e3)return;hrBusy[id]=1;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,snow_depth,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_probability_max,precipitation_hours,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=16`)
-   .then(r=>r.json()).then(j=>{if(!j.hourly)return;HR[id]={t:Date.now(),h:j.hourly,d:j.daily};
+function fetchHourly(id,force){
+  const c=byId[id];if(!c||!navigator.onLine)return Promise.resolve();const h=HR[id];if(!force&&h&&Date.now()-h.t<3600e3)return Promise.resolve();
+  return wxAsk("hr:"+id,"h"+id,force,`https://api.open-meteo.com/v1/forecast?latitude=${c.ll[1]}&longitude=${c.ll[0]}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,snow_depth,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_probability_max,precipitation_hours,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=16`,j=>{
+     if(!j.hourly||!j.hourly.time||!j.daily)throw netErr({odd:1});HR[id]={t:Date.now(),h:j.hourly,d:j.daily};
      // keep the 4 most recently loaded cities on the phone for offline use
      const keep=Object.entries(HR).sort((a,b)=>b[1].t-a[1].t).slice(0,4);const o=Object.fromEntries(keep);
-     try{localStorage.setItem("hr",JSON.stringify(o))}catch(e){}
-     if(sheetOpen("weather")&&sheetState.id===id)renderSheet()}).catch(()=>{}).finally(()=>hrBusy[id]=0);
+     try{localStorage.setItem("hr",JSON.stringify(o))}catch(e){}},()=>{if(sheetOpen("weather")&&sheetState.id===id)renderSheet()});
 }
 const WXI=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=57?"🌦️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":c<=86?"🌨️":"⛈️";
 const hhmm=s=>{const [h,m]=s.slice(11,16).split(":").map(Number);return `${h%12||12}${m?":"+String(m).padStart(2,"0"):""} ${h<12?"am":"pm"}`};
@@ -3124,15 +3262,16 @@ function weatherSheet(c,ds){
     </div>${wxChart(H.h,idx,nowH)}
     ${nowH>0?`<button type="button" class="linkbtn earlier" id="wxEarlier">Show earlier hours</button>`:""}<ol class="hours${nowH>0?" hidepast":""}">${idx.map(i=>{const hr=+H.h.time[i].slice(11,13),p=H.h.precipitation_probability[i],mm=H.h.precipitation[i],sn=H.h.snowfall[i];
       return `<li class="${hr===nowH?"nowh":""}${hr<nowH?" past":""}"><span class="hh">${hr===nowH?"Now":hhmm(H.h.time[i])}</span><span class="wi">${WXI(H.h.weather_code[i])}</span><span class="tt"><b>${Math.round(H.h.temperature_2m[i])}°</b><small>feels ${Math.round(H.h.apparent_temperature[i])}°</small></span><span class="pp"><b>${p??"–"}%</b><small>${sn>=.1?`${Math.round(sn*10)/10} cm snow`:mm>=.1?`${Math.round(mm*10)/10} mm`:"dry"}</small></span><span class="ww">${Math.round(H.h.wind_speed_10m[i])}<small> km/h</small></span></li>`}).join("")}</ol>
-    <p class="sheetnote">Forecast from Open-Meteo, which combines the national weather services (Météo-France, DWD, FMI and others). Updated ${new Date(H.t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})}. Rain chance is for any rain in that hour.</p>`;
+    <p class="sheetnote">Forecast from Open-Meteo, which combines the national weather services (Météo-France, DWD, FMI and others). Updated ${todayStrOf(new Date(H.t))===todayStr()?"":shortD(todayStrOf(new Date(H.t)))+", "}${new Date(H.t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})}. Rain chance is for any rain in that hour.</p>`;
+    const old=whyOld("hr:"+c.id,H.t);if(old)h=h.replace('<div class="wxtop">',whyBox("This is a saved forecast.",old,"wx",c.id)+'<div class="wxtop">');
   }else{
     const cl=CLIM[c.id]&&CLIM[c.id][ds],from=todayStrOf(new Date(parseD(ds).getTime()-15*864e5));
     const inRange=(parseD(ds)-parseD(todayStr()))/864e5<=15&&ds>=todayStr();
-    if(inRange&&navigator.onLine)h+=`<p class="empty">Loading the hour-by-hour forecast…</p>`;
-    else if(inRange)h+=`<p class="empty">Go online to load the hour-by-hour forecast.</p>`;
+    if(inRange)h+=whyNote("hr:"+c.id,"No hour-by-hour weather.",WHO_WX,"wx",c.id)||(H&&Date.now()-H.t<36e5?whyBox("No hour-by-hour weather for this day yet.","The weather website hasn’t published it. Look again tomorrow."):`<p class="empty">Loading the hour-by-hour forecast…</p>`);
     else if(ds<todayStr())h+=`<p class="empty">This day has passed.</p>`;
     if(cl)h+=`<div class="wxgrid"><div><span class="lab">Usual high / low</span><b>${cl[0]}° / ${cl[1]}°</b></div><div><span class="lab">Days with rain</span><b>${cl[2]}%</b></div><div><span class="lab">Days with snow</span><b>${cl[3]}%</b></div></div>`;
     h+=`<div class="wxgrid"><div style="grid-column:1/-1"><span class="lab">Daylight</span><b>${daylight(c.ll,ds)}</b></div></div>`;
+    if(!inRange&&ds>todayStr()&&!cl)h+=whyNote("clim:"+c.id,"The usual weather for this date is missing.",WHO_WX,"wx",c.id);
     if(!inRange&&ds>todayStr())h+=`<p class="sheetnote">The hour-by-hour forecast appears from ${shortD(from)}, 16 days before. Until then, these are the real averages for this date over the last 10 years.</p>`;
   }
   return h;
@@ -3177,7 +3316,7 @@ function moneySheet(c){
   const amts=cur==="CZK"?[50,100,200,500,1000,2000]:cur==="PLN"||cur==="AED"?[10,20,50,100,200,500]:[1,5,10,20,50,100];
   return `<div class="conv"><div class="convhead"><span class="rev">Revolut rate</span><span>${per}</span></div>
   <label><span>${sym}</span><input id="cvF" inputmode="decimal" value="${cur==="CZK"?100:10}" aria-label="Amount in ${CURNAME[cur]}"></label><span class="eq">=</span><label><span>A$</span><input id="cvA" inputmode="decimal" value="${fmt((cur==="CZK"?100:10)*a)}" aria-label="Amount in Australian dollars"></label>
-  <div class="convnote" id="convRate">${feeTxt()}. Based on ${rateSource(cur)}.</div>
+  <div id="fxWhy">${fxWhy()}</div><div class="convnote" id="convRate">${feeTxt()}. Based on ${rateSource(cur)}.</div>
   <label class="convover"><input type="checkbox" id="cvOver"${overLimit?" checked":""}> I’ve exchanged over A$2,000 in the last month</label></div>
   <h4 class="sh">Quick prices</h4><table class="qt">${amts.map(v=>`<tr><td>${cur==="EUR"?"€"+v:fmt(v,0)+" "+sym}</td><td>A$${fmt(v*a)}</td></tr>`).join("")}</table>
   <h4 class="sh">Your real Revolut rate</h4>
@@ -3216,10 +3355,11 @@ let voicesReady=false;
 function loadVoices(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();if(v.length)voicesReady=true}
 if(window.speechSynthesis){loadVoices();speechSynthesis.addEventListener?.("voiceschanged",loadVoices)}
 function gtUrl(lang,text){return `https://translate.google.com/?sl=${lang.split("-")[0]}&tl=en&text=${encodeURIComponent(text)}&op=translate`}
-function sayFallback(b,P,text,why){
+function sayFallback(b,P,text,why,net){
   const li=b.closest("li")||b.closest(".nums").parentNode,old=b.closest("li")?li.querySelector(".gt"):li.querySelector(".nums+.gt");if(old)old.remove();
-  const a=document.createElement("a");a.className="gt";a.href=gtUrl(P.lang,text);a.target="_blank";a.rel="noopener";
-  a.textContent=why==="novoice"?`This phone has no ${P.name} voice. Hear it on Google Translate ›`:"Can’t hear it? Check the silent switch and volume, or hear it on Google Translate ›";
+  const off=navigator.onLine===false,a=document.createElement(off?"span":"a");a.className="gt";if(!off){a.href=gtUrl(P.lang,text);a.target="_blank";a.rel="noopener"}
+  const me=why==="novoice"?`this phone has no ${P.name} voice`:"this phone’s own voice didn’t start",g=off?"Google’s voice needs the internet":net==="timeout"?"Google’s voice took too long to answer":net==="NotAllowedError"?"your phone blocked Google’s voice":"Google’s voice isn’t answering";
+  a.textContent=`No sound: ${g}, and ${me}. ${off?"Connect to the internet and try again.":"Hear it on Google Translate ›"}`;
   if(b.closest("li"))li.querySelector("div").appendChild(a);else b.closest(".nums").after(a);
 }
 // With internet, every phone plays Google Translate's recording of the phrase, right here in the app (a native
@@ -3244,7 +3384,7 @@ function wireSay(c){const P=PHRASES[c.country];if(!P)return;
   document.querySelectorAll("#sheetBody [data-say]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.say,r=k[0]==="n"?[String(+k.slice(1)+1),NUMS[c.country][+k.slice(1)][0]]:(k[0]==="g"?P.g:P.u)[+k.slice(1)],text=(r[1].includes(" · ")?r[1].split(" · ")[0]:r[1]).split(" / ").join(", ");
     const synth=window.speechSynthesis;
-    const online=why=>playOnline(P.lang,text,b).catch(()=>sayFallback(b,P,text,why));
+    const online=why=>playOnline(P.lang,text,b).catch(n=>sayFallback(b,P,text,why,n));
     const native=()=>{
       if(!synth){online("novoice");return}
       loadVoices();const v=voiceFor(P.lang);
@@ -3268,7 +3408,7 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
 document.getElementById("setBtn").onclick=()=>openSheet("settings",byId[selected]||CITIES[0]);
 document.getElementById("sheetClose").onclick=closeSheet;
 document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
-document.getElementById("sheet").addEventListener("close",()=>{if(window.speechSynthesis)speechSynthesis.cancel()});
+document.getElementById("sheet").addEventListener("close",()=>{document.getElementById("sheetFault").innerHTML="";if(window.speechSynthesis)speechSynthesis.cancel()});
 
 
 // ---------- details panel: three positions (map only, normal, full screen) ----------
@@ -3317,10 +3457,11 @@ function saveLabel(){try{const v=JSON.parse(localStorage.getItem(SAVEKEY)||"null
   if(SAVE.running)return `Saving maps… ${SAVE.total?Math.round(SAVE.done/SAVE.total*100):0}%`;
   if(v&&v.done)return `Street maps saved for offline ✓ <small>${v.date}</small>`;
   if(v&&v.started)return "Finish saving street maps";}catch(e){}return "Save street maps for offline"}
-function paintSave(){document.querySelectorAll("#saveBtn,#setSave").forEach(b=>{b.innerHTML=saveLabel();b.classList.toggle("saved",/✓/.test(b.textContent))})}
+function paintSave(){document.querySelectorAll("#saveBtn,#setSave").forEach(b=>{b.innerHTML=saveLabel();b.classList.toggle("saved",/✓/.test(b.textContent))});const e=document.getElementById("saveWhy"),w=WHY.save,h=w&&!SAVE.running?whyBox(w.head,w.body,"save","",w.t):"";if(e&&e.__h!==h){e.__h=h;e.innerHTML=h}}
+AGAIN.save=()=>{saveOffline();return new Promise(r=>setTimeout(r,600))};
 async function saveOffline(){
   if(SAVE.running)return;
-  if(!navigator.onLine){document.querySelectorAll("#saveBtn,#setSave").forEach(b=>b.textContent="Connect to the internet first");setTimeout(paintSave,2500);return}
+  if(!navigator.onLine){document.querySelectorAll("#saveBtn,#setSave").forEach(b=>b.textContent="No internet, so maps can’t be saved yet");setTimeout(paintSave,2500);return}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const urls=new Set();
   CITIES.forEach(c=>{const pts=[];c.days.forEach(d=>d.s.forEach(s=>{if(s.num&&d3.geoDistance([s[2],s[3]],c.ll)*6371<20)pts.push([s[2],s[3]])}));if(!pts.length)pts.push(c.ll);
@@ -3328,9 +3469,15 @@ async function saveOffline(){
     for(let z=10;z<=15;z++){const a=lon2t(b[0],z),bx=lon2t(b[2],z),ay=lat2t(b[3],z),by=lat2t(b[1],z);
       for(let x=a;x<=bx;x++)for(let y=ay;y<=by;y++)urls.add(TILE.map(z,x,y,0))}});
   try{localStorage.setItem(SAVEKEY,JSON.stringify({started:1}))}catch(e){}
-  const all=[...urls];SAVE={running:true,done:0,total:all.length};paintSave();let bad=0;
-  const next=async()=>{while(all.length){const u=all.pop();try{const r=await fetch(u);if(!r.ok&&r.type!=="opaque")bad++}catch(e){bad++}SAVE.done++;if(SAVE.done%10===0)paintSave()}};
-  await Promise.all(Array.from({length:6},next));SAVE.running=false;
+  const all=[...urls];SAVE={running:true,done:0,total:all.length};delete WHY.save;paintSave();let bad=0,code=0;const some=all.filter((_,i)=>i%Math.ceil(all.length/40)===0);
+  const next=async()=>{while(all.length){const u=all.pop();try{const r=await fetch(u);if(!r.ok&&r.type!=="opaque"){bad++;code=r.status}}catch(e){bad++}SAVE.done++;if(SAVE.done%10===0)paintSave()}};
+  await Promise.all(Array.from({length:6},next));
+  // did they really stay on the phone? Look for a few of them
+  let kept=some.length;try{await new Promise(r=>setTimeout(r,800));const c=await caches.open("trip-tiles2");kept=0;for(const u of some)if(await c.match(u))kept++}catch(e){kept=0}
+  const lost=bad<=SAVE.total*.1&&kept<some.length*.8;
+  if(bad>SAVE.total*.1){netAt=0;const w=await whyOf(netErr(code&&code!==504?{http:code}:{lost:1}));WHY.save={t:Date.now(),head:bad===SAVE.total?"None of the street maps downloaded.":`${bad.toLocaleString("en-AU")} of ${SAVE.total.toLocaleString("en-AU")} map pieces didn’t download.`,body:whyLong(w,WHO_MAP)+(bad===SAVE.total?"":" The rest are saved.")}}
+  else if(lost){let full=false;try{const s=await navigator.storage.estimate();full=s.quota-s.usage<5e7}catch(e){}WHY.save={t:Date.now(),head:"The maps downloaded, but this phone didn’t keep them.",body:full?"It’s out of space. Delete a few things, then try again.":!(navigator.serviceWorker&&navigator.serviceWorker.controller)?"The app hasn’t finished setting up. Close it, open it again, then try again.":"It may be low on space. Free some up, then try again."}}
+  SAVE.running=false;if(lost)bad=SAVE.total;
   const d=new Date();try{localStorage.setItem(SAVEKEY,JSON.stringify(bad>SAVE.total*.1?{started:1}:{done:1,n:SAVE.total,date:d.toLocaleDateString("en-AU",{day:"numeric",month:"short"})}))}catch(e){}
   paintSave();
 }
@@ -3340,15 +3487,15 @@ setTimeout(()=>{try{const v=JSON.parse(localStorage.getItem(SAVEKEY)||"null");if
 // ---------- quietly save street maps for today and tomorrow ----------
 function autoSave(){
   if(!navigator.onLine||!("serviceWorker" in navigator))return;const td=todayStr(),t2=new Date(parseD(td).getTime()+864e5),tm=todayStrOf(t2);
-  const ids=[...new Set([cityForDate(td),cityForDate(tm)].filter(Boolean).map(c=>c.id))];let done={};try{done=JSON.parse(localStorage.getItem("autosave2")||"{}")}catch(e){}
-  const dark=isDark(),urls=[];
-  ids.forEach(id=>{const key=id;if(done[key])return;done[key]=1;const c=byId[id],pts=[];
+  const ids=[...new Set([cityForDate(td),cityForDate(tm)].filter(Boolean).map(c=>c.id))];let done={};try{done=JSON.parse(localStorage.getItem("autosave3")||"{}")}catch(e){}
+  const urls=[];
+  ids.forEach(id=>{if(done[id])return;const c=byId[id],pts=[];
     c.days.forEach(d=>d.s.forEach(s=>{if(s.num&&d3.geoDistance([s[2],s[3]],c.ll)*6371<15)pts.push([s[2],s[3]])}));if(!pts.length)pts.push(c.ll);
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[Math.min(...xs)-.008,Math.min(...ys)-.005,Math.max(...xs)+.008,Math.max(...ys)+.005];
     for(let z=11;z<=16;z++){const a=lon2t(b[0],z),bx=lon2t(b[2],z),ay=lat2t(b[3],z),by=lat2t(b[1],z);if((bx-a+1)*(by-ay+1)>160)continue;
-      for(let x=a;x<=bx;x++)for(let y=ay;y<=by;y++)urls.push(TILE.map(z,x,y,dark))}});
-  try{localStorage.setItem("autosave2",JSON.stringify(done))}catch(e){}
-  let i=0;const next=()=>{if(i>=urls.length||!navigator.onLine)return;fetch(urls[i++]).catch(()=>{}).finally(()=>setTimeout(next,60))};setTimeout(next,4000);
+      for(let x=a;x<=bx;x++)for(let y=ay;y<=by;y++)urls.push(TILE.map(z,x,y,0))}});
+  let i=0,bad=0;const next=()=>{if(!navigator.onLine)return;if(i>=urls.length){if(urls.length&&bad<=urls.length*.1&&navigator.serviceWorker.controller){ids.forEach(id=>done[id]=1);try{localStorage.setItem("autosave3",JSON.stringify(done))}catch(e){}}return}
+    fetch(urls[i++]).then(r=>{if(!r.ok&&r.type!=="opaque")bad++},()=>{bad++}).finally(()=>setTimeout(next,60))};setTimeout(next,4000);
 }
 onLoaded(()=>setTimeout(autoSave,3000));
 // ---------- move pins onto the real buildings (OpenStreetMap lookup) ----------
@@ -3378,13 +3525,13 @@ async function geoCheck(manual){
     const g=o[2].toFixed(4)+","+o[3].toFixed(4);if(!groups.has(g))groups.set(g,{ll:[o[2],o[3]],stops:[],addr:null,name:null});const G=groups.get(g);G.stops.push([c,d,st]);
     if(st[6]&&!G.addr)G.addr=st[6];if(!G.name&&!(GENERIC.test(st[1])&&!st[6]))G.name=cleanName(st[1])})));
   const list=[...groups.values()].filter(G=>G.addr||(G.name&&G.name.length>3));
-  let done=0,moved=0,same=0,miss=[];GEOP={done:0,total:list.length};paintSnap();
+  let done=0,moved=0,same=0,miss=[],fails=0,err=null;GEOP={done:0,total:list.length};paintSnap();
   for(const G of list){
     if(!navigator.onLine)break;
     const q=G.addr||G.name,r=G.addr?.3:.05,v=[G.ll[0]-r,G.ll[1]+r*.6,G.ll[0]+r,G.ll[1]-r*.6].map(x=>x.toFixed(4)).join(",");
     let best=null;
-    try{const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=${v}&q=${encodeURIComponent(q)}`,{headers:{"Accept-Language":"en"}});
-      const a=await res.json();a.forEach(x=>{const p=[+x.lon,+x.lat],m=d3.geoDistance(p,G.ll)*6371000;if(!best||m<best.m)best={p,m}})}catch(e){}
+    try{const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=${v}&q=${encodeURIComponent(q)}`,{headers:{"Accept-Language":"en"}}).catch(()=>{throw netErr({lost:1})});if(!res.ok)throw netErr({http:res.status});
+      const a=await res.json();a.forEach(x=>{const p=[+x.lon,+x.lat],m=d3.geoDistance(p,G.ll)*6371000;if(!best||m<best.m)best={p,m}})}catch(e){fails++;err=err||e;done++;GEOP={done,total:list.length};paintSnap();await new Promise(r=>setTimeout(r,1100));continue}
     done++;GEOP={done,total:list.length};paintSnap();if(stat){stat.hidden=false;stat.textContent=`Checking pins ${done}/${list.length}`}
     if(best&&best.m<(G.addr?8000:2500)){
       if(best.m>8)moved++;else same++;
@@ -3394,11 +3541,13 @@ async function geoCheck(manual){
   }
   try{localStorage.setItem(LSP+"geo1",JSON.stringify(GEO));localStorage.setItem(LSP+"geoDone1",String(Date.now()))}catch(e){}
   applyGeo();renumber();draw();if(selected)renderCity();else renderOverview();
+  const left=list.length-done+fails,w=left?await whyOf(err||netErr({lost:1})):null,wt=w?`${left} couldn’t be checked. ${whyTxt(w,"The place search website")[0]}`:"";
   geoRunning=false;GEOP=null;paintSnap();if(stat)stat.hidden=true;
-  toast(`Pins checked: ${moved} moved onto the real place, ${same} already right${miss.length?`, ${miss.length} not found`:""}`);
-  document.querySelectorAll("#snapOut,#setSnapOut").forEach(o=>o.innerHTML=`<p class="edhint">Moved ${moved} pins onto the real place. ${same} were already right.${miss.length?` Couldn’t find: ${miss.map(esc).join(", ")}.`:""}</p>`+(moved?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:""));
+  toast(`Pins checked: ${moved} moved onto the real place, ${same} already right${miss.length?`, ${miss.length} not found`:""}${wt?`. ${wt}`:""}`);
+  document.querySelectorAll("#snapOut,#setSnapOut").forEach(o=>o.innerHTML=`<p class="edhint">Moved ${moved} pins onto the real place. ${same} were already right.${miss.length?` Couldn’t find: ${miss.map(esc).join(", ")}.`:""}</p>`+(wt?whyBox(`${left} pins couldn’t be checked.`,whyLong(w,"The place search website"),"pins"):"")+(moved?`<button type="button" class="linkbtn" id="copyFix">Copy the fixes to send to Claude</button>`:""));
   const cf=document.getElementById("copyFix");if(cf)cf.onclick=()=>{const t=JSON.stringify(GEO);navigator.clipboard?.writeText(t).then(()=>cf.textContent="Copied ✓ Paste it into your chat with Claude").catch(()=>prompt("Copy this:",t))};
 }
+AGAIN.pins=()=>{geoCheck(true);return new Promise(r=>setTimeout(r,600))};
 // first time online with this version: check every pin by itself, a few seconds after opening
 onLoaded(()=>setTimeout(()=>{let d=null;try{d=localStorage.getItem(LSP+"geoDone1")}catch(e){}if(!d)geoCheck(false)},6000));
 addEventListener("online",()=>{let d=null;try{d=localStorage.getItem(LSP+"geoDone1")}catch(e){}if(!d)setTimeout(()=>geoCheck(false),3000)});
@@ -3408,7 +3557,9 @@ addEventListener("online",()=>{let d=null;try{d=localStorage.getItem(LSP+"geoDon
 function signalReady(){if(window.__appSignal)return;window.__appSignal=1;const t0=performance.now();
   const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__appReady=true;dispatchEvent(new Event("appready"))}));
   (function wait(){const n=performance.now();if(n-(window.__busyAt||0)>200||n-t0>1600)go();else setTimeout(wait,60)})()}
-function loadData(){const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};fetch("map-data.json").then(r=>{P(.68);return r.json()}).then(j=>{P(.8);DETAIL=j.detail;PLACES=j.places;WORLD=j.world;initGeo();draw();P(.92);signalReady()}).catch(()=>signalReady())}
+function loadData(){const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};const late=setTimeout(()=>{if(!DETAIL)mapSay("Still loading the detailed map. The signal may be weak.")},15e3);
+  return fetch("map-data.json").catch(()=>{throw netErr({lost:1})}).then(r=>{if(!r.ok)throw netErr({http:r.status});P(.68);return r.json()}).then(j=>{P(.8);DETAIL=j.detail;PLACES=j.places;WORLD=j.world;delete WHY.map;if(mapSaid)mapHush();initGeo();draw();P(.92);signalReady()})
+    .catch(async e=>{signalReady();await whySet("map",e);mapSay(`This is a simpler map. The detailed one didn’t load: ${whyShort(WHY.map)}. Tap to try again.`,()=>{mapSay("Trying again…");netAt=0;loadData()})}).finally(()=>clearTimeout(late))}
 // ---------- holiday intro: plays the first time the app is opened on Christmas Day and New Year's Day ----------
 // Uses each phone's own date, so family at home see it on their own Christmas morning.
 (function(){
@@ -3856,7 +4007,9 @@ layout();setOnline();requestAnimationFrame(()=>setTimeout(loadData,50));
 (function(){let started=false;const P=v=>{try{window.__prog&&window.__prog(v)}catch(e){}};function run(){if(started)return;started=true;P(.22);const l=document.createElement("script");l.src="libs.js";
   l.onload=()=>{P(.4);const s=document.createElement("script");s.textContent=document.getElementById("appcode").textContent;document.body.appendChild(s);P(.55);
     setTimeout(()=>{if(!window.__appReady){window.__appReady=true;dispatchEvent(new Event("appready"))}},2500)};
+  l.onerror=()=>{l.remove();const n=document.getElementById("nojs"),off=navigator.onLine===false;if(n)n.innerHTML='<div><div style="font-size:1.4rem;margin-bottom:.6rem">The app couldn’t start</div><div style="font-size:1rem;line-height:1.5;max-width:22rem">'+(off?"Your phone has no internet, and the app isn’t fully saved on it yet. Connect, then try again.":"Part of it didn’t download. The signal may be weak, or the app’s website may have a fault.")+'</div><button type="button" onclick="location.reload()" style="margin-top:1.2rem;min-height:48px;padding:.6rem 1.4rem;border:0;border-radius:999px;background:#0d2238;color:#fff;font:600 1rem system-ui">Try again</button></div>';window.__appReady=true;dispatchEvent(new Event("appready"))};
   document.body.appendChild(l)}
+  setTimeout(()=>{const n=document.getElementById("nojs");if(n&&!n.querySelector("button"))n.innerHTML='<div><div style="font-size:1.4rem;margin-bottom:.6rem">Still loading…</div><div style="font-size:1rem;line-height:1.5;max-width:22rem">This is taking a while. The signal may be weak. Keep the app open, or try somewhere with better signal.</div></div>'},12000);
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)));setTimeout(run,600)})();
 </script>
 </body>
