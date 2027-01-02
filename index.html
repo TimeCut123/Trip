@@ -9,17 +9,17 @@
 .wxchart .k3{display:inline-block;width:10px;height:10px;border-radius:2px;background:#cfe3ff;margin:0 .35rem 0 .7rem;vertical-align:-1px;box-shadow:inset 0 0 0 1px #9cc3f0}
 #snapBtn.running{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,transparent) var(--pc,0%),transparent var(--pc,0%));font-variant-numeric:tabular-nums}
 #trip{position:fixed;left:50%;transform:translateX(-50%);top:100px;z-index:7;width:min(420px,calc(100% - 28px));display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:.6rem;row-gap:.45rem;
-  padding:.6rem .8rem .65rem;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,#0a1524 88%,transparent);color:#ecf4fb;text-align:left;font:inherit;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;animation:tripIn .5s cubic-bezier(.2,.8,.2,1)}
+  padding:.6rem .8rem .65rem;border-radius:16px;border:0;background:var(--isl,#1f5a99);color:#fff;text-align:left;font:inherit;--tg:#ffe0a6;--tf:linear-gradient(90deg,#e8a94f,#ffdf9f);
+  box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;animation:tripIn .5s cubic-bezier(.2,.8,.2,1)}
 #trip[hidden]{display:none}
 @keyframes tripIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 #trip .tr-i{font-size:1.15rem;line-height:1}
 #trip .tr-t{display:flex;flex-direction:column;min-width:0}
 #trip .tr-t b{font-weight:500;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#trip .tr-t small{font-size:.76rem;color:#b9cde0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-variant-numeric:tabular-nums}
-#trip .tr-p{font-weight:300;font-size:1.35rem;color:#ffd595;font-variant-numeric:tabular-nums}
-#trip .tr-bar{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(255,213,149,.18);overflow:hidden}
-#trip .tr-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#e8a94f,#ffdf9f);transition:width 1s ease}
+#trip .tr-t small{font-size:.76rem;color:rgba(255,255,255,.84);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-variant-numeric:tabular-nums}
+#trip .tr-p{font-weight:300;font-size:1.35rem;color:var(--tg);font-variant-numeric:tabular-nums}
+#trip .tr-bar{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+#trip .tr-bar i{display:block;height:100%;border-radius:4px;background:var(--tf);transition:width 1s ease}
 body.tripOn #mapmsg{top:calc(env(safe-area-inset-top,0px) + 150px)}
 
 .trow{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
@@ -828,8 +828,8 @@ header h1{font-family:var(--fb),system-ui,sans-serif;font-weight:300;font-size:1
 .tj-date{color:var(--muted);font-size:.85rem;margin:.2rem 0 .55rem}
 .tj-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}.tj-chips i{font-style:normal;color:var(--muted)}
 .chip{display:inline-block;padding:.08rem .45rem;border:1px solid var(--border);border-radius:6px;font-size:.8rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;color:var(--ink)}
-.chip.far{background:#0d2238;border-color:rgba(143,193,234,.45);color:#ffd595}
-.tj-live{position:relative;display:flex;align-items:center;gap:.65rem;margin:0 0 1.1rem;padding:.7rem .8rem 1rem;border:1px solid var(--gold-2);border-radius:14px;background:rgba(143,193,234,.08)}
+.chip.far{background:var(--isl,#0d2238);border-color:transparent;color:#fff}
+.tj-live{position:relative;display:flex;align-items:center;gap:.65rem;margin:0 0 1.1rem;padding:.7rem .8rem 1rem;border:1px solid var(--gold-2);border-radius:14px;background:color-mix(in srgb,var(--gold) 9%,var(--card))}
 .tj-ic{font-size:1.2rem}.tj-lt{flex:1;min-width:0}.tj-lt b{display:block;font-weight:500}.tj-lt small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
 .tj-pc{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:500}
 .tj-bar{position:absolute;left:.8rem;right:.8rem;bottom:.45rem;height:3px;border-radius:2px;background:var(--border);overflow:hidden}.tj-bar i{display:block;height:100%;background:var(--gold)}
@@ -1225,6 +1225,13 @@ header h1,.head h2,.daytitle,.tl .city span:first-child,.sheethead h3,.setgrp h4
 .locate.warn::after{content:"!";position:absolute;top:-2px;right:-2px;width:17px;height:17px;border-radius:50%;background:#c4203f;color:#fff;font:700 12px/17px system-ui,sans-serif;text-align:center}
 #toast{width:max-content;max-width:min(calc(100% - 2rem),26rem);line-height:1.4;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #fault:empty,#sheetFault:empty{display:none}#fault,#sheetFault{padding:0 1.1rem}
+:root[data-style=classic] #trip{padding-left:1rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44' preserveAspectRatio='none'%3E%3Cpath d='M22 0L44 22L22 44L0 22Z M22 8L36 22L22 36L8 22Z' fill='none' stroke='%23c9a46c' stroke-opacity='.13'/%3E%3C/svg%3E") right -6px top -6px/44px 44px,#2a2521;box-shadow:inset 4px 0 0 #c9a46c,0 8px 24px rgba(0,0,0,.22);--tf:linear-gradient(90deg,#c9a46c,#ffe0a6)}
+[data-style=classic] #trip .tr-t small{color:#d9b981}[data-style=classic] #trip .tr-bar{background:rgba(201,164,108,.28)}
+:root[data-style=winter] #trip,:root:not([data-style]) #trip{background:linear-gradient(100deg,#0b1b30 30%,#1d4f63)}
+:root[data-style=christmas] #trip{--tf:linear-gradient(90deg,#e0474f,#ffd36b)}
+:root[data-style=aurora] #trip{background:linear-gradient(100deg,#1a1348 30%,#3a2690);--tg:#a8f5d2;--tf:linear-gradient(90deg,#55e6aa,#a8f5d2)}
+:root[data-style=candy] #trip{background:linear-gradient(100deg,#8d1845 30%,#b82a5c);--tg:#ffe9c7;--tf:linear-gradient(90deg,#ff9dc0,#ffe9c7)}
+:root[data-style=simple] #trip{background:#0059cf;--tg:#fff;--tf:#fff}
 </style>
 </head>
 <body>
@@ -1306,7 +1313,7 @@ document.getElementById("nojs").remove();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)soon()});
   if(window.visualViewport){visualViewport.addEventListener("resize",soon);visualViewport.addEventListener("scroll",()=>{if(!typing())setTimeout(fix,60)})}
   document.addEventListener("pointerdown",fix,{capture:true,passive:true});document.addEventListener("pointerup",()=>setTimeout(fix,0),{capture:true,passive:true})})();
-const APPV=149;
+const APPV=150;
 // ---------- when something can't load: why, and what to do about it ----------
 // WHY keeps the last failure of each part. k is the reason:
 // off = no internet, weak = connected but nothing gets through, slow, busy = asked too often, down = the website has a fault, gone, deny,

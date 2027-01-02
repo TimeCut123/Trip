@@ -1,5 +1,5 @@
 // Trip Map offline support
-const V="trip-v149", CORE=["index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="trip-v150", CORE=["index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const TILES="trip-tiles2", MAXT=9000;let puts=0;
 // Big files that hardly ever change stay on the phone between updates. The code after each name is its fingerprint: it's only downloaded again when that changes
 const KEEP="trip-keep", BIG={"map-data.json":"5f5d2a4817b0a50d","libs.js":"e143e97439e84292","games.js":"88fff8ba1f39dead","fonts.css":"7cab7181fefbd2ea"}, MUST=["map-data.json","libs.js"];
